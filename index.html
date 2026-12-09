@@ -227,7 +227,7 @@
 
     @media (min-width: 900px) {
       .grid-vendedor {
-        grid-template-columns: 380px 1fr;
+        grid-template-columns: 390px 1fr;
       }
     }
 
@@ -250,6 +250,15 @@
       gap: 10px;
     }
 
+    .form-admin label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--cor-primaria);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
     .form-admin input,
     .form-admin select,
     .form-admin textarea {
@@ -258,6 +267,28 @@
       border-radius: 8px;
       font-size: 0.9rem;
       background-color: #fff;
+      font-family: inherit;
+    }
+
+    .preview-upload-box {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: 1px dashed var(--borda);
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+
+    .preview-upload-box.visivel {
+      display: flex;
+    }
+
+    .preview-upload-box img {
+      width: 52px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 6px;
     }
 
     .lista-admin-itens {
@@ -434,17 +465,19 @@
       transform: scale(1.06);
     }
 
-    .selo-destaque {
+    .selo-novo {
       position: absolute;
       top: 12px;
       left: 12px;
-      background-color: rgba(58, 38, 24, 0.92);
-      color: var(--cor-dourado);
+      background-color: var(--cor-verde);
+      color: #FFFFFF;
       font-size: 0.72rem;
-      font-weight: 700;
+      font-weight: 800;
       padding: 4px 10px;
       border-radius: 999px;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
     }
 
     .card-corpo {
@@ -472,14 +505,32 @@
     .card-produto p {
       font-size: 0.9rem;
       color: var(--cor-texto-suave);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .card-avaliacao {
       font-size: 0.82rem;
       color: #B67B1B;
-      font-weight: 600;
+      font-weight: 700;
       margin-bottom: 6px;
+    }
+
+    .btn-avaliar-link {
+      background: none;
+      border: none;
+      color: var(--cor-texto-suave);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 0;
+      margin-bottom: 10px;
+      display: inline-block;
+      text-align: left;
+    }
+
+    .btn-avaliar-link:hover {
+      color: var(--cor-primaria);
     }
 
     .card-preco {
@@ -806,7 +857,7 @@
       to { transform: rotate(360deg); }
     }
 
-    /* ================= MODAIS (LOGIN E CHECKOUT) ================= */
+    /* ================= MODAIS (LOGIN, CHECKOUT E AVALIAÇÕES) ================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -825,9 +876,10 @@
     .modal-box {
       background: var(--cor-superficie);
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
       border-radius: 16px;
-      overflow: hidden;
       box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
     }
 
@@ -879,20 +931,13 @@
     }
 
     .form-checkout input,
-    .form-checkout select {
+    .form-checkout select,
+    .form-checkout textarea {
       padding: 10px 12px;
       border: 1px solid var(--borda);
       border-radius: 8px;
       font-size: 0.94rem;
-    }
-
-    .dica-vendedor {
-      background-color: #F6ECD9;
-      border: 1px dashed var(--cor-dourado);
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      color: var(--cor-primaria);
+      font-family: inherit;
     }
 
     .resumo-checkout {
@@ -900,6 +945,23 @@
       padding: 16px 22px;
       border-bottom: 1px solid var(--borda);
       font-size: 0.9rem;
+    }
+
+    .lista-comentarios {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .comentario-item {
+      background: #fff;
+      border: 1px solid var(--borda);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
     }
 
     /* ================= TOAST ================= */
@@ -1005,7 +1067,6 @@
       <a href="#" class="marca-texto">Vargem do Itacolomi</a>
 
       <div class="navbar-acoes">
-        <!-- Botão de acesso rápido ao Painel do Vendedor ou Comprador quando logado -->
         <button type="button" class="btn-painel-nav" id="btn-abrir-painel">
           Meu Painel
         </button>
@@ -1089,7 +1150,7 @@
     </section>
   </main>
 
-  <!-- MODAL DE LOGIN E CADASTRO (COMPRADOR OU VENDEDOR) -->
+  <!-- MODAL DE LOGIN E CADASTRO -->
   <div class="modal-backdrop" id="modal-auth">
     <div class="modal-box">
       <div class="modal-topo">
@@ -1102,7 +1163,6 @@
         <button type="button" class="tab-auth" id="tab-cadastro">Criar Conta</button>
       </div>
 
-      <!-- Formulário de Login -->
       <form id="form-login" class="form-checkout">
         <label>
           E-mail
@@ -1114,15 +1174,9 @@
           <input type="password" id="login-senha" required placeholder="••••••••">
         </label>
 
-        <div class="dica-vendedor">
-          <strong>Acesso Vendedor (Teste):</strong><br>
-          E-mail: <code>vendedor@itacolomi.com</code> | Senha: <code>123456</code>
-        </div>
-
         <button type="submit" class="btn-finalizar">Entrar na Conta</button>
       </form>
 
-      <!-- Formulário de Cadastro -->
       <form id="form-cadastro" class="form-checkout" style="display: none;">
         <label>
           Nome Completo
@@ -1148,6 +1202,45 @@
         </label>
 
         <button type="submit" class="btn-finalizar">Criar Conta e Entrar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DE AVALIAÇÃO E COMENTÁRIOS -->
+  <div class="modal-backdrop" id="modal-avaliacao">
+    <div class="modal-box">
+      <div class="modal-topo">
+        <h3 id="titulo-modal-avaliacao">Avaliar Produto</h3>
+        <button type="button" class="btn-fechar" id="fechar-avaliacao">&times;</button>
+      </div>
+
+      <div class="resumo-checkout" id="comentarios-existentes-box"></div>
+
+      <form id="form-avaliacao" class="form-checkout">
+        <input type="hidden" id="aval-produto-id">
+
+        <label>
+          Seu Nome
+          <input type="text" id="aval-autor" required placeholder="Ex: Carlos Souza">
+        </label>
+
+        <label>
+          Sua Nota (Estrelas)
+          <select id="aval-estrelas" required>
+            <option value="5">★★★★★ (5 estrelas)</option>
+            <option value="4">★★★★☆ (4 estrelas)</option>
+            <option value="3">★★★☆☆ (3 estrelas)</option>
+            <option value="2">★★☆☆☆ (2 estrelas)</option>
+            <option value="1">★☆☆☆☆ (1 estrela)</option>
+          </select>
+        </label>
+
+        <label>
+          Seu Comentário
+          <textarea id="aval-texto" rows="3" required placeholder="Conte o que achou do produto..."></textarea>
+        </label>
+
+        <button type="submit" class="btn-finalizar">Enviar Avaliação</button>
       </form>
     </div>
   </div>
@@ -1253,51 +1346,54 @@
   <script>
     const WHATSAPP_LOJA = "5531999999999";
     const META_FRETE_GRATIS = 120.00;
+    const DIAS_PARA_SER_NOVO = 7;
+    const UM_DIA_MS = 24 * 60 * 60 * 1000;
 
+    // Produtos iniciais com data antiga (> 7 dias) e sem comentários iniciais
     const produtosIniciais = [
       {
         id: 1,
         categoria: "Apiário",
-        selo: "Lote Fresco",
-        avaliacao: "★★★★★ (48)",
         nome: "Mel Puro Silvestre 500g",
         preco: 38.00,
         imagem: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=600&q=80",
-        descricao: "Colhido artesanalmente na serra, 100% puro e sem aditivos."
+        descricao: "Colhido artesanalmente na serra, 100% puro e sem aditivos.",
+        criadoEm: Date.now() - (30 * UM_DIA_MS),
+        comentarios: []
       },
       {
         id: 2,
         categoria: "Laticínios",
-        selo: "Mais Vendido",
-        avaliacao: "★★★★★ (64)",
         nome: "Queijo Artesanal Curado",
         preco: 45.00,
         imagem: "https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?auto=format&fit=crop&w=600&q=80",
-        descricao: "Textura macia e sabor marcante, produzido com leite fresco."
+        descricao: "Textura macia e sabor marcante, produzido com leite fresco.",
+        criadoEm: Date.now() - (25 * UM_DIA_MS),
+        comentarios: []
       },
       {
         id: 3,
         categoria: "Granja Caipira",
-        selo: "Colhido Hoje",
-        avaliacao: "★★★★★ (39)",
         nome: "Dúzia de Ovos Caipiras",
         preco: 18.00,
         imagem: "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=600&q=80",
-        descricao: "Gema amarelinha e casca firme, de galinhas criadas soltas."
+        descricao: "Gema amarelinha e casca firme, de galinhas criadas soltas.",
+        criadoEm: Date.now() - (20 * UM_DIA_MS),
+        comentarios: []
       },
       {
         id: 4,
         categoria: "Alambique",
-        selo: "Edição Limitada",
-        avaliacao: "★★★★★ (27)",
         nome: "Cachaça Artesanal 700ml",
         preco: 65.00,
         imagem: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=600&q=80",
-        descricao: "Envelhecida com tradição mineira, aroma suave e equilibrado."
+        descricao: "Envelhecida com tradição mineira, aroma suave e equilibrado.",
+        criadoEm: Date.now() - (15 * UM_DIA_MS),
+        comentarios: []
       }
     ];
 
-    // Banco local de usuários (já inclui a conta padrão do vendedor)
+    // Altere aqui o e-mail e a senha padrão da conta de vendedor
     const usuariosPadrao = [
       {
         nome: "Vendedor Itacolomi",
@@ -1317,6 +1413,7 @@
     let itensCheckoutAtual = [];
     let categoriaAtiva = "Todos";
     let termoBusca = "";
+    let imagemUploadBase64 = "";
 
     function formatarMoeda(valor) {
       return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -1330,6 +1427,26 @@
     function salvarCarrinho() {
       localStorage.setItem("carrinho_itacolomi", JSON.stringify(carrinho));
       atualizarInterfaceCarrinho();
+    }
+
+    function ehProdutoNovo(produto) {
+      if (!produto.criadoEm) return false;
+      const diasPassados = (Date.now() - Number(produto.criadoEm)) / UM_DIA_MS;
+      return diasPassados >= 0 && diasPassados <= DIAS_PARA_SER_NOVO;
+    }
+
+    function renderizarAvaliacaoHtml(produto) {
+      const lista = Array.isArray(produto.comentarios) ? produto.comentarios : [];
+      if (lista.length === 0) {
+        return `<div class="card-avaliacao" style="color: var(--cor-texto-suave); font-weight: 500;">Sem avaliações ainda</div>`;
+      }
+
+      const soma = lista.reduce((acc, c) => acc + Number(c.estrelas || 0), 0);
+      const media = soma / lista.length;
+      const cheias = Math.round(media);
+      const estrelasVisual = "★".repeat(cheias) + "☆".repeat(Math.max(0, 5 - cheias));
+
+      return `<div class="card-avaliacao">${estrelasVisual} ${media.toFixed(1)} (${lista.length} ${lista.length === 1 ? "avaliação" : "avaliações"})</div>`;
     }
 
     /* ================= AUTENTICAÇÃO E PAINÉIS ================= */
@@ -1370,6 +1487,7 @@
       if (!usuarioLogado) return;
       const titulo = document.getElementById("titulo-painel");
       const conteudo = document.getElementById("conteudo-painel");
+      imagemUploadBase64 = "";
 
       if (usuarioLogado.perfil === "vendedor") {
         titulo.innerHTML = `Olá, ${usuarioLogado.nome} <span class="tag-perfil">Vendedor</span>`;
@@ -1378,17 +1496,49 @@
             <div class="card-admin">
               <h3>+ Cadastrar Novo Produto</h3>
               <form id="form-novo-produto" class="form-admin">
-                <input type="text" id="prod-nome" required placeholder="Nome do produto (ex: Doce de Leite 400g)">
-                <select id="prod-categoria">
-                  <option value="Apiário">Apiário</option>
-                  <option value="Laticínios">Laticínios</option>
-                  <option value="Granja Caipira">Granja Caipira</option>
-                  <option value="Alambique">Alambique</option>
-                </select>
-                <input type="number" id="prod-preco" step="0.01" min="1" required placeholder="Preço (R$) ex: 29.90">
-                <input type="text" id="prod-selo" placeholder="Selo (ex: Lote Novo)" value="Artesanal">
-                <input type="url" id="prod-imagem" placeholder="Link da foto (opcional)">
-                <textarea id="prod-desc" rows="2" required placeholder="Descrição curta do produto"></textarea>
+                <label>
+                  Nome do Produto
+                  <input type="text" id="prod-nome" required placeholder="Ex: Doce de Leite 400g">
+                </label>
+
+                <label>
+                  Categoria
+                  <select id="prod-categoria">
+                    <option value="Apiário">Apiário</option>
+                    <option value="Laticínios">Laticínios</option>
+                    <option value="Granja Caipira">Granja Caipira</option>
+                    <option value="Alambique">Alambique</option>
+                  </select>
+                </label>
+
+                <label>
+                  Preço (R$)
+                  <input type="number" id="prod-preco" step="0.01" min="1" required placeholder="Ex: 29.90">
+                </label>
+
+                <label>
+                  Foto do Computador ou Celular
+                  <input type="file" id="prod-arquivo" accept="image/*">
+                </label>
+
+                <div class="preview-upload-box" id="preview-upload-box">
+                  <img id="preview-upload-img" src="" alt="Prévia da foto">
+                  <div style="flex:1; font-size:0.8rem;">
+                    <div id="preview-upload-nome" style="font-weight:700;"></div>
+                    <button type="button" id="btn-limpar-arquivo" class="btn-remover" style="margin-left:0;">Remover foto</button>
+                  </div>
+                </div>
+
+                <label>
+                  Ou Link da Foto (opcional)
+                  <input type="url" id="prod-imagem" placeholder="https://...">
+                </label>
+
+                <label>
+                  Descrição
+                  <textarea id="prod-desc" rows="2" required placeholder="Descrição curta do produto"></textarea>
+                </label>
+
                 <button type="submit" class="btn-finalizar">Publicar na Loja</button>
               </form>
             </div>
@@ -1401,6 +1551,7 @@
                     <div>
                       <strong>${p.nome}</strong> <small style="color:#665344;">(${p.categoria})</small><br>
                       <span style="color:#5F7A38; font-weight:700;">${formatarMoeda(p.preco)}</span>
+                      ${ehProdutoNovo(p) ? `<small style="color:#5F7A38; font-weight:700;"> • Novo</small>` : ""}
                     </div>
                     <button type="button" class="btn-remover" onclick="excluirProdutoVendedor(${p.id})">Remover</button>
                   </div>
@@ -1423,25 +1574,65 @@
           </div>
         `;
 
+        const inputArquivo = document.getElementById("prod-arquivo");
+        const previewBox = document.getElementById("preview-upload-box");
+        const previewImg = document.getElementById("preview-upload-img");
+        const previewNome = document.getElementById("preview-upload-nome");
+        const btnLimparArquivo = document.getElementById("btn-limpar-arquivo");
+
+        inputArquivo.addEventListener("change", (e) => {
+          const arquivo = e.target.files && e.target.files[0];
+          if (!arquivo) return;
+
+          if (!arquivo.type.startsWith("image/")) {
+            mostrarToast("Arquivo inválido", "Escolha uma imagem (JPG, PNG, WEBP etc.).");
+            inputArquivo.value = "";
+            return;
+          }
+
+          const leitor = new FileReader();
+          leitor.onload = () => {
+            imagemUploadBase64 = String(leitor.result || "");
+            previewImg.src = imagemUploadBase64;
+            previewNome.textContent = arquivo.name;
+            previewBox.classList.add("visivel");
+          };
+          leitor.readAsDataURL(arquivo);
+        });
+
+        btnLimparArquivo.addEventListener("click", () => {
+          imagemUploadBase64 = "";
+          inputArquivo.value = "";
+          previewImg.src = "";
+          previewNome.textContent = "";
+          previewBox.classList.remove("visivel");
+        });
+
         document.getElementById("form-novo-produto").addEventListener("submit", (e) => {
           e.preventDefault();
+          const linkInformado = document.getElementById("prod-imagem").value.trim();
+          const imagemFinal =
+            imagemUploadBase64 ||
+            linkInformado ||
+            "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80";
+
           const novo = {
             id: Date.now(),
             nome: document.getElementById("prod-nome").value.trim(),
             categoria: document.getElementById("prod-categoria").value,
             preco: parseFloat(document.getElementById("prod-preco").value),
-            selo: document.getElementById("prod-selo").value.trim() || "Artesanal",
-            avaliacao: "★★★★★ (Novo)",
-            imagem: document.getElementById("prod-imagem").value.trim() || "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80",
-            descricao: document.getElementById("prod-desc").value.trim()
+            imagem: imagemFinal,
+            descricao: document.getElementById("prod-desc").value.trim(),
+            criadoEm: Date.now(),
+            comentarios: []
           };
+
           produtos.unshift(novo);
           salvarProdutos();
           renderizarPainelUsuario();
           mostrarToast("Produto publicado!", `${novo.nome} já está visível na loja.`);
         });
       } else {
-        // Painel do Comprador
         const meusPedidos = pedidos.filter((p) => p.email === usuarioLogado.email || p.cliente === usuarioLogado.nome);
         titulo.innerHTML = `Olá, ${usuarioLogado.nome} <span class="tag-perfil" style="background:#D9A74A; color:#3A2618;">Comprador</span>`;
         conteudo.innerHTML = `
@@ -1472,6 +1663,49 @@
       mostrarToast("Produto removido", "O item foi retirado do catálogo.");
     }
 
+    /* ================= AVALIAÇÕES E COMENTÁRIOS ================= */
+    function abrirModalAvaliacao(id) {
+      const produto = produtos.find((p) => p.id === id);
+      if (!produto) return;
+
+      document.getElementById("aval-produto-id").value = produto.id;
+      document.getElementById("titulo-modal-avaliacao").textContent = `Avaliar — ${produto.nome}`;
+
+      const campoAutor = document.getElementById("aval-autor");
+      if (usuarioLogado && !campoAutor.value) {
+        campoAutor.value = usuarioLogado.nome;
+      }
+
+      const comentarios = Array.isArray(produto.comentarios) ? produto.comentarios : [];
+      const box = document.getElementById("comentarios-existentes-box");
+
+      if (comentarios.length === 0) {
+        box.innerHTML = `<strong>Comentários</strong><p style="color:#665344; margin-top:6px;">Ainda não há comentários neste produto. Seja o primeiro a avaliar!</p>`;
+      } else {
+        box.innerHTML = `
+          <strong>Comentários (${comentarios.length})</strong>
+          <div class="lista-comentarios">
+            ${comentarios.map((c) => `
+              <div class="comentario-item">
+                <div style="display:flex; justify-content:space-between; font-weight:700; color:#3A2618;">
+                  <span>${c.autor}</span>
+                  <span style="color:#B67B1B;">${"★".repeat(c.estrelas)}${"☆".repeat(5 - c.estrelas)}</span>
+                </div>
+                <p style="margin-top:4px; color:#2B1D12;">${c.texto}</p>
+                <small style="color:#665344;">${c.data}</small>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      document.getElementById("modal-avaliacao").classList.add("aberto");
+    }
+
+    function fecharModalAvaliacao() {
+      document.getElementById("modal-avaliacao").classList.remove("aberto");
+    }
+
     /* ================= CATÁLOGO E CARRINHO ================= */
     function renderizarProdutos() {
       const lista = document.getElementById("lista-produtos");
@@ -1493,7 +1727,7 @@
         <article class="card-produto">
           <div>
             <div class="card-imagem-box">
-              <span class="selo-destaque">${p.selo}</span>
+              ${ehProdutoNovo(p) ? `<span class="selo-novo">Novo</span>` : ""}
               <img src="${p.imagem}" alt="${p.nome}" loading="lazy">
             </div>
 
@@ -1501,7 +1735,10 @@
               <div>
                 <span class="card-categoria">${p.categoria}</span>
                 <h3>${p.nome}</h3>
-                <div class="card-avaliacao">${p.avaliacao}</div>
+                ${renderizarAvaliacaoHtml(p)}
+                <button type="button" class="btn-avaliar-link" onclick="abrirModalAvaliacao(${p.id})">
+                  Avaliar / Ver comentários
+                </button>
                 <p>${p.descricao}</p>
               </div>
 
@@ -1751,6 +1988,36 @@
       });
 
       document.getElementById("fechar-pagamento").addEventListener("click", fecharModalPagamento);
+
+      /* ===== EVENTOS DE AVALIAÇÃO ===== */
+      document.getElementById("fechar-avaliacao").addEventListener("click", fecharModalAvaliacao);
+
+      document.getElementById("form-avaliacao").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const idProduto = Number(document.getElementById("aval-produto-id").value);
+        const autor = document.getElementById("aval-autor").value.trim();
+        const estrelas = Number(document.getElementById("aval-estrelas").value);
+        const texto = document.getElementById("aval-texto").value.trim();
+
+        const produto = produtos.find((p) => p.id === idProduto);
+        if (!produto) return;
+
+        if (!Array.isArray(produto.comentarios)) {
+          produto.comentarios = [];
+        }
+
+        produto.comentarios.unshift({
+          autor,
+          estrelas,
+          texto,
+          data: new Date().toLocaleDateString("pt-BR")
+        });
+
+        salvarProdutos();
+        document.getElementById("aval-texto").value = "";
+        fecharModalAvaliacao();
+        mostrarToast("Avaliação enviada!", `Obrigado por avaliar ${produto.nome}.`);
+      });
 
       /* ===== EVENTOS DE LOGIN / CADASTRO / PAINEL ===== */
       const modalAuth = document.getElementById("modal-auth");
