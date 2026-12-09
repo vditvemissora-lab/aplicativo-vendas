@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -289,6 +289,9 @@
       width: 44px; height: 44px; border-radius: 8px; object-fit: cover;
       border: 1px solid var(--border); background: #fff; flex-shrink: 0;
     }
+    .sugestao-cat {
+      font-size: 0.72rem; color: var(--accent); font-weight: 700; margin-top: 4px;
+    }
     .toast {
       position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
       background: var(--primary); color: #fff; padding: 9px 18px; border-radius: 999px;
@@ -301,7 +304,7 @@
   <div id="telaLogin">
     <div class="login-box">
       <h2 style="font-size: 1.7rem; color: var(--primary);" id="loginTituloLoja">Produtos Vargem do Itacolomi</h2>
-      <p style="font-size: 0.82rem; color: var(--muted);">Escolha como deseja aceder à plataforma:</p>
+      <p style="font-size: 0.82rem; color: var(--muted);">Escolha como deseja acessar a plataforma:</p>
 
       <div class="login-tabs">
         <button type="button" id="tabComprador" class="login-tab active" onclick="mudarTipoLogin('comprador')">Sou Comprador</button>
@@ -310,7 +313,7 @@
 
       <div id="formLoginComprador">
         <div style="margin-bottom: 10px;">
-          <label class="field-label">O seu Nome</label>
+          <label class="field-label">Seu Nome</label>
           <input id="loginNome" class="input" type="text" placeholder="Ex.: João Silva" />
         </div>
         <div style="margin-bottom: 10px;">
@@ -321,20 +324,20 @@
           <label class="field-label">CEP de Entrega (ajusta preços MG / Outros Estados)</label>
           <input id="loginCep" class="input" type="text" maxlength="9" placeholder="Ex.: 35420-000" oninput="verificarCepDigitado(this.value)" />
         </div>
-        <div id="cepFeedback" class="cep-status">Informe o seu CEP para calcular a tabela de preços da sua região.</div>
+        <div id="cepFeedback" class="cep-status">Informe seu CEP para calcular a tabela de preços da sua região.</div>
         <button type="button" class="btn btn-primary" style="width: 100%; margin-top: 14px;" onclick="entrarComoComprador()">Entrar na Loja</button>
       </div>
 
       <div id="formLoginAdmin" class="hidden">
         <div style="margin-bottom: 10px;">
-          <label class="field-label">Utilizador Administrador</label>
+          <label class="field-label">Usuário Administrador</label>
           <input id="adminUserLogin" class="input" type="text" value="admin" />
         </div>
         <div style="margin-bottom: 12px;">
-          <label class="field-label">Palavra-passe / PIN de Administrador</label>
+          <label class="field-label">Senha / PIN de Administrador</label>
           <input id="adminPassLogin" class="input" type="password" placeholder="Padrão: 1234" onkeydown="if(event.key==='Enter') entrarComoAdmin()" />
         </div>
-        <button type="button" class="btn btn-accent" style="width: 100%;" onclick="entrarComoAdmin()">Aceder ao Painel do Vendedor</button>
+        <button type="button" class="btn btn-accent" style="width: 100%;" onclick="entrarComoAdmin()">Acessar Painel do Vendedor</button>
       </div>
     </div>
   </div>
@@ -372,7 +375,7 @@
         <span class="regiao-pill" id="pillRegiaoHero">Tabela: Minas Gerais (Local)</span>
         <h1 style="font-size: 2.1rem; margin: 10px 0 8px; color: var(--primary);" id="tituloHeroLoja">Bem-vindo à nossa vitrine</h1>
         <p style="font-size: 0.9rem; color: var(--muted);">
-          Preços ajustados automaticamente pelo seu CEP. Compre direto no produto ou monte o seu carrinho com Pix, cartão ou pagamento na entrega.
+          Preços ajustados automaticamente pelo seu CEP. Compre direto no produto ou monte seu carrinho com Pix, cartão ou pagamento na entrega.
         </p>
       </div>
       <img id="imgCapaLoja" class="hero-cover" src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80" alt="Capa da Loja" />
@@ -416,12 +419,12 @@
       </div>
 
       <div class="footer-box">
-        <strong style="font-size: 0.92rem;">Contacto & Informações</strong>
+        <strong style="font-size: 0.92rem;">Contato & Informações</strong>
         <p style="font-size: 0.82rem; margin-top: 8px;">WhatsApp / Vendedor: <span id="footerFone">(31) 98247-7418</span></p>
         <p style="font-size: 0.82rem; margin-top: 4px;">Origem: Vargem do Itacolomi, Mariana - MG</p>
         <p style="font-size: 0.82rem; margin-top: 4px;">Pix Oficial (CPF): <strong id="footerPix">000.000.000-00</strong></p>
         <button type="button" class="btn btn-soft" style="margin-top: 12px; width: 100%;" onclick="abrirPainelVendedor()">
-          Abrir Ecrã do Vendedor (Admin)
+          Abrir Painel do Vendedor (Admin)
         </button>
       </div>
 
@@ -453,7 +456,7 @@
       <div id="listaItensPagamento" class="card-panel"></div>
 
       <div class="card-panel">
-        <strong style="font-size: 0.85rem;">Dados do Comprador & Morada (via CEP)</strong>
+        <strong style="font-size: 0.85rem;">Dados do Comprador & Endereço (via CEP)</strong>
         <div class="grid-2" style="margin-top: 8px;">
           <div>
             <label class="field-label">Nome</label>
@@ -464,7 +467,7 @@
             <input id="pagCep" class="input" type="text" maxlength="9" onchange="atualizarCepPagamento(this.value)" />
           </div>
           <div class="col-span-2">
-            <label class="field-label">Morada Completa (extraída do CEP + número/complemento)</label>
+            <label class="field-label">Endereço Completo (extraído do CEP + número/complemento)</label>
             <input id="pagEndereco" class="input" type="text" placeholder="Rua, Bairro, Cidade - UF, Número" />
           </div>
         </div>
@@ -508,8 +511,8 @@
       <div id="loaderPagamento" class="loader-wrap hidden">
         <div class="spinner"></div>
         <div>
-          <strong style="font-size: 0.85rem;">A processar pedido...</strong>
-          <div style="font-size: 0.75rem; color: var(--muted);">A guardar no Firebase e a gerar recibo com morada</div>
+          <strong style="font-size: 0.85rem;">Processando pedido...</strong>
+          <div style="font-size: 0.75rem; color: var(--muted);">Salvando no Firebase e gerando recibo com endereço</div>
         </div>
       </div>
 
@@ -541,8 +544,8 @@
           <div>
             <label class="field-label">Layout da Vitrine</label>
             <select id="cfgLayout" class="input" onchange="aplicarPreviewAoVivo()">
-              <option value="padrao">Padrão (3 cartões)</option>
-              <option value="compacto">Compacto (4 cartões)</option>
+              <option value="padrao">Padrão (3 cards)</option>
+              <option value="compacto">Compacto (4 cards)</option>
             </select>
           </div>
           <div class="col-span-2">
@@ -583,10 +586,10 @@
             <input id="cfgTelefoneVendedor" class="input" type="text" placeholder="(31) 99999-9999" oninput="aplicarPreviewAoVivo()" />
           </div>
           <div class="col-span-2">
-            <label class="field-label">Novo Login / Palavra-passe Admin</label>
+            <label class="field-label">Novo Login / Senha Admin</label>
             <div style="display: flex; gap: 6px;">
-              <input id="cfgAdminUser" class="input" type="text" placeholder="Utilizador" />
-              <input id="cfgAdminPass" class="input" type="text" placeholder="Palavra-passe" />
+              <input id="cfgAdminUser" class="input" type="text" placeholder="Usuário" />
+              <input id="cfgAdminPass" class="input" type="text" placeholder="Senha" />
             </div>
           </div>
 
@@ -626,9 +629,10 @@
             </div>
           </div>
         </div>
-        <button type="button" class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="salvarConfigVisual()">Guardar Aparência e Configurações</button>
+        <button type="button" class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="salvarConfigVisual()">Salvar Aparência e Configurações</button>
       </div>
 
+      <!-- Cadastrar / Editar Produto -->
       <div class="card-panel">
         <div style="display: flex; justify-content: space-between; align-items: center;">
           <strong style="font-size: 0.88rem;" id="tituloFormProd">Cadastrar Produto</strong>
@@ -638,17 +642,30 @@
         <div class="grid-2" style="margin-top: 8px;">
           <div class="col-span-2">
             <label class="field-label">Nome do Produto</label>
-            <input id="prodNome" class="input" type="text" />
+            <input id="prodNome" class="input" type="text" placeholder="Ex.: Queijo Minas Canastra, Mel Silvestre..." oninput="sugerirCategoriaPeloNome()" />
+            <div id="sugestaoCategoriaBox" class="sugestao-cat hidden"></div>
           </div>
-          <div>
-            <label class="field-label">Categoria</label>
-            <input id="prodCat" class="input" type="text" />
+
+          <div class="col-span-2">
+            <label class="field-label">Categoria (pré-definidas ou criada por você)</label>
+            <div style="display: flex; gap: 6px;">
+              <select id="prodCat" class="input" onchange="sugestaoManualUsuario = true; document.getElementById('sugestaoCategoriaBox').classList.add('hidden');"></select>
+              <button type="button" class="btn btn-soft" style="white-space: nowrap;" onclick="adicionarNovaCategoria()">+ Nova</button>
+            </div>
           </div>
+
           <div>
             <label class="field-label">Disponibilidade</label>
             <select id="prodDisponivel" class="input">
               <option value="sim">Disponível</option>
               <option value="nao">Indisponível (Bloqueia compra)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Promoção Ativa?</label>
+            <select id="prodPromoAtiva" class="input">
+              <option value="nao">Não</option>
+              <option value="sim">Sim (Ativar desconto)</option>
             </select>
           </div>
           <div>
@@ -659,14 +676,7 @@
             <label class="field-label">Preço Outros Estados (R$)</label>
             <input id="prodPrecoFora" class="input" type="number" step="0.01" />
           </div>
-          <div>
-            <label class="field-label">Promoção Ativa?</label>
-            <select id="prodPromoAtiva" class="input">
-              <option value="nao">Não</option>
-              <option value="sim">Sim (Ativar desconto)</option>
-            </select>
-          </div>
-          <div>
+          <div class="col-span-2">
             <label class="field-label">Preço Promocional (R$)</label>
             <input id="prodPrecoPromo" class="input" type="number" step="0.01" />
           </div>
@@ -682,11 +692,16 @@
             </div>
           </div>
           <div class="col-span-2">
-            <label class="field-label">Descrição do Produto</label>
-            <textarea id="prodDesc" class="input" rows="2"></textarea>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+              <label class="field-label" style="margin-bottom: 0;">Descrição do Produto</label>
+              <button type="button" class="btn btn-soft" style="padding: 4px 10px; font-size: 0.72rem;" onclick="gerarDescricaoComIA()">
+                ✨ Gerar Descrição com IA
+              </button>
+            </div>
+            <textarea id="prodDesc" class="input" rows="3" placeholder="Escreva uma descrição ou clique em Gerar Descrição com IA..."></textarea>
           </div>
         </div>
-        <button type="button" class="btn btn-accent" style="width: 100%; margin-top: 10px;" onclick="salvarProduto()">Guardar Produto</button>
+        <button type="button" class="btn btn-accent" style="width: 100%; margin-top: 10px;" onclick="salvarProduto()">Salvar Produto</button>
       </div>
 
       <div class="card-panel">
@@ -710,17 +725,17 @@
     <div class="confirm-box" onclick="event.stopPropagation()">
       <h3 style="font-size: 1.45rem; color: var(--primary); margin-bottom: 6px;">Confirmar saída da edição</h3>
       <p style="font-size: 0.84rem; color: var(--muted); margin-bottom: 16px;">
-        Tem a certeza de que pretende sair da página de edição? Escolha se deseja manter as alterações anteriores e guardar como está.
+        Você tem certeza que deseja sair da página de edição? Escolha se deseja manter as alterações anteriores e salvar do jeito que está.
       </p>
       <div style="display: grid; gap: 8px;">
         <button type="button" class="btn btn-green" style="width: 100%;" onclick="salvarESairEdicao()">
-          Sim, manter alterações e guardar como está
+          Sim, manter alterações e salvar do jeito que está
         </button>
         <button type="button" class="btn btn-soft" style="width: 100%; color: #b91c1c;" onclick="sairSemSalvarEdicao()">
-          Sair sem guardar alterações
+          Sair sem salvar alterações
         </button>
         <button type="button" class="btn btn-primary" style="width: 100%;" onclick="cancelarSaidaEdicao()">
-          Continuar a editar
+          Continuar editando
         </button>
       </div>
     </div>
@@ -745,7 +760,7 @@
       const fbApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
       rtdb = fbApp.database();
     } catch (err) {
-      console.warn("Firebase RTDB indisponível no momento, a usar cache local:", err);
+      console.warn("Firebase RTDB indisponível no momento, usando cache local:", err);
     }
 
     const DB = {
@@ -755,9 +770,20 @@
       },
       set: (k, v) => {
         try { localStorage.setItem(k, JSON.stringify(v)); return true; }
-        catch (e) { toast("Aviso: imagem demasiado grande para a cache local."); return false; }
+        catch (e) { toast("Aviso: imagem muito grande para o cache local."); return false; }
       }
     };
+
+    const CATEGORIAS_PADRAO = [
+      "Laticínios",
+      "Mel & Apicultura",
+      "Ovos & Aves",
+      "Cachaça & Bebidas",
+      "Hortifrúti",
+      "Grãos & Farinhas",
+      "Doces & Quitandas",
+      "Geral"
+    ];
 
     const CONFIG_PADRAO = {
       nomeLoja: "Produtos Vargem do Itacolomi",
@@ -777,6 +803,7 @@
     };
 
     let config = DB.get("loja_cfg_v14", { ...CONFIG_PADRAO });
+    let categorias = DB.get("loja_cats_v14", [...CATEGORIAS_PADRAO]);
     let produtos = DB.get("loja_prods_v14", []);
     let usuario = DB.get("loja_user_v14", { tipo: "comprador", nome: "Visitante", tel: "", cep: "35420-000", uf: "MG", endereco: "Mariana - MG" });
     let carrinho = DB.get("loja_cart_v14", []);
@@ -787,6 +814,7 @@
     let pausarAutoSlide = false;
     let adminLogado = false;
     let salvandoLocal = false;
+    let sugestaoManualUsuario = false;
 
     const moeda = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     function toast(msg) {
@@ -802,19 +830,145 @@
         || !document.getElementById("telaLogin").classList.contains("hidden");
     }
 
+    /* ================= CATEGORIAS, SUGESTÃO POR NOME & IA DE DESCRIÇÃO ================= */
+    function sincronizarCategoriasComProdutos() {
+      const setCats = new Set([...CATEGORIAS_PADRAO, ...categorias]);
+      produtos.forEach(p => { if (p && p.categoria) setCats.add(p.categoria); });
+      categorias = Array.from(setCats);
+      DB.set("loja_cats_v14", categorias);
+    }
+
+    function popularSelectCategorias(valorSelecionado = null) {
+      sincronizarCategoriasComProdutos();
+      const sel = document.getElementById("prodCat");
+      if (!sel) return;
+      const atual = valorSelecionado || sel.value || "Laticínios";
+      sel.innerHTML = categorias.map(c => `<option value="${c}">${c}</option>`).join("");
+      if (categorias.includes(atual)) sel.value = atual;
+      else if (categorias.length) sel.value = categorias[0];
+    }
+
+    function adicionarNovaCategoria() {
+      const nova = prompt("Digite o nome da nova categoria:");
+      if (!nova) return;
+      const limpa = nova.trim();
+      if (!limpa) return;
+      const existente = categorias.find(c => c.toLowerCase() === limpa.toLowerCase());
+      if (existente) {
+        document.getElementById("prodCat").value = existente;
+        toast(`Categoria "${existente}" já existe e foi selecionada.`);
+        return;
+      }
+      categorias.push(limpa);
+      DB.set("loja_cats_v14", categorias);
+      if (rtdb) rtdb.ref("configuracoes/categorias").set(categorias).catch(() => {});
+      popularSelectCategorias(limpa);
+      sugestaoManualUsuario = true;
+      document.getElementById("sugestaoCategoriaBox").classList.add("hidden");
+      toast(`Categoria "${limpa}" adicionada!`);
+    }
+
+    const REGRAS_SUGESTAO = [
+      { cat: "Laticínios", palavras: ["queijo", "minas", "canastra", "requeijao", "requeijão", "leite", "manteiga", "nata", "iogurte", "coalhada", "doce de leite"] },
+      { cat: "Mel & Apicultura", palavras: ["mel", "silvestre", "florada", "propolis", "própolis", "favo", "apicola", "apícola", "geleia"] },
+      { cat: "Ovos & Aves", palavras: ["ovo", "ovos", "caipira", "caipiras", "frango", "galinha", "pente", "duzia", "dúzia", "ave"] },
+      { cat: "Cachaça & Bebidas", palavras: ["cachaca", "cachaça", "alambique", "licor", "pinga", "suco", "cafe", "café", "garrafada"] },
+      { cat: "Hortifrúti", palavras: ["banana", "laranja", "mandioca", "aipim", "batata", "tomate", "couve", "alface", "verdura", "fruta", "horta", "inhame"] },
+      { cat: "Grãos & Farinhas", palavras: ["milho", "fuba", "fubá", "feijao", "feijão", "farinha", "polvilho", "arroz", "grao", "grão"] },
+      { cat: "Doces & Quitandas", palavras: ["bolo", "broa", "pao", "pão", "biscoito", "geleia", "goiabada", "compota", "quitanda", "rosquinha"] }
+    ];
+
+    function detectarCategoriaPorNome(nome) {
+      const base = String(nome || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+      if (!base.trim()) return null;
+
+      for (const regra of REGRAS_SUGESTAO) {
+        if (regra.palavras.some(p => base.includes(p.normalize("NFD").replace(/[\u0300-\u036f]/g, "")))) {
+          return regra.cat;
+        }
+      }
+      return "Geral";
+    }
+
+    function sugerirCategoriaPeloNome() {
+      const nome = document.getElementById("prodNome").value.trim();
+      const box = document.getElementById("sugestaoCategoriaBox");
+      if (!nome) {
+        box.classList.add("hidden");
+        sugestaoManualUsuario = false;
+        return;
+      }
+      const sugerida = detectarCategoriaPorNome(nome);
+      if (!sugerida) return;
+
+      if (!categorias.includes(sugerida)) {
+        categorias.push(sugerida);
+        DB.set("loja_cats_v14", categorias);
+        popularSelectCategorias(sugerida);
+      }
+
+      if (!sugestaoManualUsuario) {
+        document.getElementById("prodCat").value = sugerida;
+      }
+
+      box.textContent = `💡 Categoria sugerida pelo nome: ${sugerida}`;
+      box.classList.remove("hidden");
+    }
+
+    function gerarDescricaoComIA() {
+      const nome = document.getElementById("prodNome").value.trim() || "Produto Artesanal";
+      const cat = document.getElementById("prodCat").value || detectarCategoriaPorNome(nome) || "Geral";
+      const disp = document.getElementById("prodDisponivel").value === "sim";
+      const precoMG = parseFloat(document.getElementById("prodPrecoMG").value);
+      const promo = document.getElementById("prodPromoAtiva").value === "sim";
+      const precoPromo = parseFloat(document.getElementById("prodPrecoPromo").value);
+
+      let fraseOrigem = `Produzido em ${config.nomeLoja} (Vargem do Itacolomi, Mariana - MG), com cuidado artesanal e qualidade selecionada.`;
+      if (cat === "Laticínios") {
+        fraseOrigem = `${nome} feito com leite fresco de procedência rural, textura marcante e sabor tradicional da roça em Vargem do Itacolomi, Mariana - MG.`;
+      } else if (cat === "Mel & Apicultura") {
+        fraseOrigem = `${nome} puro, colhido com respeito à florada regional em Vargem do Itacolomi, Mariana - MG, ideal para o dia a dia ou receitas.`;
+      } else if (cat === "Ovos & Aves") {
+        fraseOrigem = `${nome} de criação caipira em Vargem do Itacolomi, Mariana - MG, garantindo frescor e qualidade no preparo das suas refeições.`;
+      } else if (cat === "Cachaça & Bebidas") {
+        fraseOrigem = `${nome} com tradição regional de Vargem do Itacolomi, Mariana - MG, perfeita para celebrar bons momentos com qualidade.`;
+      } else if (cat === "Doces & Quitandas") {
+        fraseOrigem = `${nome} preparado com receita caseira e sabor autêntico de quitanda mineira em Vargem do Itacolomi, Mariana - MG.`;
+      }
+
+      const fraseStatus = disp
+        ? "Pronto para pedido com entrega organizada e pagamento via Pix, cartão ou na entrega."
+        : "Atualmente marcado como indisponível; consulte a loja para saber quando volta ao estoque.";
+
+      const frasePreco = promo && precoPromo > 0
+        ? ` Em promoção especial por ${moeda(precoPromo)}!`
+        : (precoMG > 0 ? ` Valor de referência em MG: ${moeda(precoMG)}.` : "");
+
+      document.getElementById("prodDesc").value = `${fraseOrigem}${frasePreco} ${fraseStatus}`.trim();
+      toast("Descrição gerada com IA!");
+    }
+
+    /* ================= VERIFICADOR REAL DE CPF ================= */
     function validarCPF(valor) {
       const cpf = String(valor || "").replace(/\D/g, "");
       if (cpf.length !== 11) return false;
       if (/^(\d)\1{10}$/.test(cpf)) return false;
 
       let soma = 0;
-      for (let i = 0; i < 9; i++) soma += parseInt(cpf.charAt(i), 10) * (10 - i);
+      for (let i = 0; i < 9; i++) {
+        soma += parseInt(cpf.charAt(i), 10) * (10 - i);
+      }
       let resto = (soma * 10) % 11;
       if (resto === 10 || resto === 11) resto = 0;
       if (resto !== parseInt(cpf.charAt(9), 10)) return false;
 
       soma = 0;
-      for (let i = 0; i < 10; i++) soma += parseInt(cpf.charAt(i), 10) * (11 - i);
+      for (let i = 0; i < 10; i++) {
+        soma += parseInt(cpf.charAt(i), 10) * (11 - i);
+      }
       resto = (soma * 10) % 11;
       if (resto === 10 || resto === 11) resto = 0;
       return resto === parseInt(cpf.charAt(10), 10);
@@ -834,7 +988,7 @@
         return;
       }
       if (digitos.length < 11) {
-        statusEl.textContent = `A digitar CPF: ${digitos.length}/11 dígitos...`;
+        statusEl.textContent = `Digitando CPF: ${digitos.length}/11 dígitos...`;
         statusEl.className = "cpf-status cpf-neutral";
         return;
       }
@@ -870,11 +1024,13 @@
       return { atual: base, antigo: null, promo: false };
     }
 
+    /* ================= SINCRONIZAÇÃO COM REALTIME DATABASE ================= */
     function salvarConfigNoFirebase(cfgObj) {
       if (!rtdb) return;
       const { chavePix, ...lojaRest } = cfgObj;
       rtdb.ref("configuracoes/loja").set(lojaRest).catch(() => {});
       rtdb.ref("configuracoes/pix").set({ chave: chavePix || CONFIG_PADRAO.chavePix }).catch(() => {});
+      rtdb.ref("configuracoes/categorias").set(categorias).catch(() => {});
     }
 
     function salvarProdutosNoFirebase(listaProds) {
@@ -907,6 +1063,12 @@
           ? pixNode
           : (pixNode?.chave || lojaNode.chavePix || config.chavePix);
 
+        if (Array.isArray(val.categorias)) {
+          categorias = Array.from(new Set([...CATEGORIAS_PADRAO, ...val.categorias.filter(Boolean)]));
+          DB.set("loja_cats_v14", categorias);
+          popularSelectCategorias();
+        }
+
         config = { ...CONFIG_PADRAO, ...lojaNode, chavePix: chavePixFirebase };
         DB.set("loja_cfg_v14", config);
         if (document.getElementById("modalVendedor").classList.contains("hidden")) {
@@ -935,9 +1097,11 @@
             } : null).filter(Boolean);
 
         produtos = arr;
+        sincronizarCategoriasComProdutos();
         DB.set("loja_prods_v14", produtos);
         renderizarVitrine();
         if (!document.getElementById("modalVendedor").classList.contains("hidden")) {
+          popularSelectCategorias();
           renderizarListaAdminProdutos();
         }
       });
@@ -1011,7 +1175,7 @@
         abrirPainelVendedor();
         toast("Acesso administrativo liberado!");
       } else {
-        toast("Utilizador ou palavra-passe incorretos.");
+        toast("Usuário ou senha incorretos.");
       }
     }
 
@@ -1080,7 +1244,7 @@
       const busca = document.getElementById("campoPesquisa").value.toLowerCase().trim();
       const ordem = document.getElementById("selectOrdem").value;
 
-      const cats = ["Todas", ...new Set(produtos.map(p => p.categoria).filter(Boolean))];
+      const cats = ["Todas", ...new Set([...categorias, ...produtos.map(p => p.categoria).filter(Boolean)])];
       document.getElementById("filtrosCategorias").innerHTML = cats.map(c =>
         `<button type="button" class="chip ${categoriaAtiva === c ? "active" : ""}" onclick="categoriaAtiva='${c}';renderizarVitrine()">${c}</button>`
       ).join("");
@@ -1091,7 +1255,7 @@
           <div class="empty-vitrine">
             <h3 style="color: var(--primary); font-size: 1.3rem;">Nenhum produto cadastrado ainda</h3>
             <p style="font-size: 0.85rem; color: var(--muted); margin: 6px 0 14px;">
-              Aceda ao Painel do Vendedor (Admin) para cadastrar os seus produtos, preços e fotos.
+              Acesse a Tela do Vendedor (Admin) para cadastrar seus produtos, preços e fotos.
             </p>
             <button type="button" class="btn btn-primary" onclick="abrirPainelVendedor()">Cadastrar Primeiro Produto</button>
           </div>
@@ -1139,7 +1303,7 @@
             </div>
           </article>
         `;
-      }).join("") : `<p style="color: var(--muted); padding: 20px;">Nenhum produto encontrado nessa pesquisa.</p>`;
+      }).join("") : `<p style="color: var(--muted); padding: 20px;">Nenhum produto encontrado nessa busca.</p>`;
     }
 
     function moverCarrossel(dir) {
@@ -1209,7 +1373,7 @@
       } else {
         compraDiretaItem = null;
       }
-      document.getElementById("tituloPagamento").textContent = produtoDiretoId ? "Compra Direta do Produto" : "O Meu Carrinho & Pagamento";
+      document.getElementById("tituloPagamento").textContent = produtoDiretoId ? "Compra Direta do Produto" : "Meu Carrinho & Pagamento";
       document.getElementById("tituloPixPagamento").textContent = `Pagamento Pix — Chave: ${config.chavePix || CONFIG_PADRAO.chavePix}`;
       document.getElementById("pagNome").value = usuario.nome || "";
       document.getElementById("pagCep").value = usuario.cep || "";
@@ -1224,7 +1388,7 @@
       const lista = compraDiretaItem || carrinho;
       const box = document.getElementById("listaItensPagamento");
       if (!lista.length) {
-        box.innerHTML = `<p style="font-size: 0.84rem; color: var(--muted);">O seu carrinho está vazio.</p>`;
+        box.innerHTML = `<p style="font-size: 0.84rem; color: var(--muted);">Seu carrinho está vazio.</p>`;
         document.getElementById("valorTotalPagamento").textContent = "R$ 0,00";
         return;
       }
@@ -1367,7 +1531,7 @@
       const nomeCli = document.getElementById("pagNome").value.trim() || "Cliente";
       const cepCli = document.getElementById("pagCep").value.trim();
       const endCli = document.getElementById("pagEndereco").value.trim();
-      if (!endCli) { toast("Confirme o CEP e a morada para entrega."); return; }
+      if (!endCli) { toast("Confirme o CEP e endereço para entrega."); return; }
 
       const loader = document.getElementById("loaderPagamento");
       loader.classList.remove("hidden");
@@ -1399,7 +1563,7 @@
       const alertaVendedor = `📲 NOTIFICAÇÃO NO APARELHO DO VENDEDOR (${config.telefoneVendedor})
 Pedido: ${codPedido} | Pagamento: ${formaPagamento}
 Comprador: ${nomeCli}
-Morada (CEP ${cepCli}): ${endCli}
+Endereço (CEP ${cepCli}): ${endCli}
 Itens: ${itensResumo.join(", ")}
 Total: ${moeda(total)}`;
 
@@ -1415,7 +1579,7 @@ Total: ${moeda(total)}`;
           <span>${dataHora}</span>
         </div>
         <p><strong>Cliente:</strong> ${nomeCli}</p>
-        <p><strong>Morada (CEP ${cepCli}):</strong> ${endCli}</p>
+        <p><strong>Endereço (CEP ${cepCli}):</strong> ${endCli}</p>
         <p><strong>Pagamento:</strong> ${formaPagamento}</p>
         <p style="margin-top:6px;"><strong>Itens:</strong> ${itensResumo.join(" | ")}</p>
         <p style="font-size:1rem; margin-top:8px;"><strong>Valor Final: ${moeda(total)}</strong></p>
@@ -1424,7 +1588,7 @@ Total: ${moeda(total)}`;
       rec.classList.remove("hidden");
 
       if (!compraDiretaItem) { carrinho = []; DB.set("loja_cart_v14", carrinho); atualizarInterfaceUsuario(); }
-      toast("Pedido concluído e guardado no Firebase!");
+      toast("Pedido concluído e salvo no Firebase!");
     }
 
     function copiarPix() {
@@ -1451,9 +1615,9 @@ Total: ${moeda(total)}`;
           ? `Disponíveis agora: ${dispList.join(", ")}.`
           : "Nenhum produto está marcado como disponível no momento.";
       } else if (txt.includes("cep") || txt.includes("frete") || txt.includes("minas") || txt.includes("preço")) {
-        resp = `O seu CEP atual é ${usuario.cep} (${usuario.uf}). Os preços na vitrine já estão ajustados para a sua região!`;
+        resp = `Seu CEP atual é ${usuario.cep} (${usuario.uf}). Os preços na vitrine já estão ajustados para sua região!`;
       } else if (!produtos.length) {
-        resp = "A loja ainda está a preparar o catálogo de produtos.";
+        resp = "A loja ainda está preparando o catálogo de produtos.";
       } else {
         const match = produtos.find(p => txt.includes((p.nome || "").toLowerCase().split(" ")[0]));
         resp = match
@@ -1485,7 +1649,7 @@ Total: ${moeda(total)}`;
     function processarArquivoImagem(file, targetInputId, previewImgId) {
       if (!file) return;
       if (!file.type.startsWith("image/")) {
-        toast("Selecione apenas ficheiros de imagem (PNG, JPG, WEBP).");
+        toast("Selecione apenas arquivos de imagem (PNG, JPG, WEBP).");
         return;
       }
 
@@ -1516,7 +1680,7 @@ Total: ${moeda(total)}`;
               DB.set("loja_cfg_v14", config);
               salvarConfigNoFirebase(config);
               aplicarTema(config);
-              toast(`"${file.name}" aplicada e guardada no Firebase!`);
+              toast(`"${file.name}" aplicada e salva no Firebase!`);
             }
           } else {
             toast(`Foto "${file.name}" carregada no produto!`);
@@ -1582,6 +1746,7 @@ Total: ${moeda(total)}`;
       document.getElementById("cfgCapaUrl").value = config.capaUrl;
       document.getElementById("cfgBgUrl").value = config.bgUrl;
 
+      popularSelectCategorias();
       atualizarIndicadorCpfPix();
       atualizarPreview("cfgLogoUrl", "prevLogo");
       atualizarPreview("cfgCapaUrl", "prevCapa");
@@ -1602,7 +1767,7 @@ Total: ${moeda(total)}`;
       if (pixDigitado && pixDigitado !== "000.000.000-00") {
         if (!validarCPF(digitosCpf)) {
           if (validarAntesDeSalvar) {
-            toast("CPF da chave Pix inválido! Corrija antes de guardar.");
+            toast("CPF da chave Pix inválido! Corrija antes de salvar.");
             document.getElementById("cfgChavePix").focus();
             return null;
           }
@@ -1643,7 +1808,7 @@ Total: ${moeda(total)}`;
       DB.set("loja_cfg_v14", config);
       salvarConfigNoFirebase(config);
       aplicarTema(config);
-      toast("CPF verificado e configurações guardadas no Firebase!");
+      toast("CPF verificado e configurações salvas no Firebase!");
     }
 
     function solicitarSaidaEdicao() {
@@ -1666,14 +1831,14 @@ Total: ${moeda(total)}`;
       aplicarTema(config);
       document.getElementById("modalConfirmarSaida").classList.add("hidden");
       document.getElementById("modalVendedor").classList.add("hidden");
-      toast("Alterações mantidas e guardadas no Firebase!");
+      toast("Alterações mantidas e salvas no Firebase!");
     }
 
     function sairSemSalvarEdicao() {
       aplicarTema(config);
       document.getElementById("modalConfirmarSaida").classList.add("hidden");
       document.getElementById("modalVendedor").classList.add("hidden");
-      toast("Saiu da edição sem guardar novas alterações.");
+      toast("Você saiu da edição sem salvar novas alterações.");
     }
 
     function renderizarListaAdminProdutos() {
@@ -1693,7 +1858,7 @@ Total: ${moeda(total)}`;
                 <strong>${p.nome || 'Sem nome'}</strong>
                 <span class="status-pill ${disp ? "status-disp" : "status-indisp"}">${disp ? "Disponível" : "Indisponível"}</span>
                 ${p.promoAtiva ? '<span class="badge">PROMO</span>' : ''}
-                <div style="font-size:0.75rem; color:#666;">MG: ${moeda(p.precoMG)} | Fora: ${moeda(p.precoFora)}</div>
+                <div style="font-size:0.75rem; color:#666;">${p.categoria || 'Geral'} • MG: ${moeda(p.precoMG)} | Fora: ${moeda(p.precoFora)}</div>
               </div>
             </div>
             <div style="display:flex; gap:5px;">
@@ -1711,9 +1876,11 @@ Total: ${moeda(total)}`;
         toast("Não foi possível carregar este produto.");
         return;
       }
+      sugestaoManualUsuario = true;
+      document.getElementById("sugestaoCategoriaBox").classList.add("hidden");
       document.getElementById("prodEditId").value = p.firebaseKey || p.id || idx;
       document.getElementById("prodNome").value = p.nome || "";
-      document.getElementById("prodCat").value = p.categoria || "Geral";
+      popularSelectCategorias(p.categoria || "Geral");
       document.getElementById("prodDisponivel").value = estaDisponivel(p) ? "sim" : "nao";
       document.getElementById("prodPrecoMG").value = p.precoMG || 0;
       document.getElementById("prodPrecoFora").value = p.precoFora || 0;
@@ -1722,13 +1889,16 @@ Total: ${moeda(total)}`;
       document.getElementById("prodFoto").value = p.foto || "";
       document.getElementById("prodDesc").value = p.desc || "";
       atualizarPreview("prodFoto", "prevProd");
-      document.getElementById("tituloFormProd").textContent = `A editar: ${p.nome}`;
+      document.getElementById("tituloFormProd").textContent = `Editando: ${p.nome}`;
       document.getElementById("btnLimparFormProd").classList.remove("hidden");
       document.getElementById("prodNome").focus();
     }
 
     function limparFormProduto() {
-      ["prodEditId","prodNome","prodCat","prodPrecoMG","prodPrecoFora","prodPrecoPromo","prodFoto","prodDesc"].forEach(id => document.getElementById(id).value = "");
+      ["prodEditId","prodNome","prodPrecoMG","prodPrecoFora","prodPrecoPromo","prodFoto","prodDesc"].forEach(id => document.getElementById(id).value = "");
+      sugestaoManualUsuario = false;
+      document.getElementById("sugestaoCategoriaBox").classList.add("hidden");
+      popularSelectCategorias(categorias[0] || "Laticínios");
       document.getElementById("prodDisponivel").value = "sim";
       document.getElementById("prodPromoAtiva").value = "nao";
       atualizarPreview("prodFoto", "prevProd");
@@ -1742,12 +1912,19 @@ Total: ${moeda(total)}`;
         ? produtos.find((p, i) => String(p.firebaseKey || p.id || i) === String(editId))
         : null;
       const novoId = existente ? existente.id : (produtos.length ? Math.max(...produtos.map(p => Number(p.id) || 0)) + 1 : 1);
+      const nomeDigitado = document.getElementById("prodNome").value.trim();
+      const catEscolhida = document.getElementById("prodCat").value || detectarCategoriaPorNome(nomeDigitado) || "Geral";
+
+      if (catEscolhida && !categorias.includes(catEscolhida)) {
+        categorias.push(catEscolhida);
+        DB.set("loja_cats_v14", categorias);
+      }
 
       const dados = {
         id: novoId,
         firebaseKey: existente?.firebaseKey || ("prod_" + novoId),
-        nome: document.getElementById("prodNome").value.trim() || (existente?.nome || "Produto"),
-        categoria: document.getElementById("prodCat").value.trim() || (existente?.categoria || "Geral"),
+        nome: nomeDigitado || (existente?.nome || "Produto"),
+        categoria: catEscolhida,
         disponivel: document.getElementById("prodDisponivel").value === "sim",
         precoMG: parseFloat(document.getElementById("prodPrecoMG").value) || (existente?.precoMG || 0),
         precoFora: parseFloat(document.getElementById("prodPrecoFora").value) || (existente?.precoFora || 0),
@@ -1812,9 +1989,10 @@ Total: ${moeda(total)}`;
       const el = document.getElementById("listaNotifVendedor");
       el.innerHTML = pedidos.length
         ? pedidos.map(p => `<div class="seller-alert" style="margin:0;">${p.alertaVendedor}</div>`).join("")
-        : `<small style="color:var(--muted);">Nenhuma venda registada ainda.</small>`;
+        : `<small style="color:var(--muted);">Nenhuma venda registrada ainda.</small>`;
     }
 
+    popularSelectCategorias();
     aplicarTema(config);
     atualizarInterfaceUsuario();
     renderizarVitrine();
