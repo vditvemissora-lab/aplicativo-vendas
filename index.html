@@ -3,10 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Minha Loja — Vitrine & Gestão</title>
+  <title>Produtos Vargem do Itacolomi — Vitrine & Gestão</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Lora:wght@500;700&family=Montserrat:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     :root {
       --bg: #fbf6f0;
@@ -17,6 +19,7 @@
       --text: #3e2723;
       --muted: #7a5c53;
       --green: #2e6b46;
+      --danger: #b91c1c;
       --border: rgba(62, 39, 35, 0.16);
       --font-site: 'Plus Jakarta Sans', sans-serif;
       --bg-image: none;
@@ -44,12 +47,17 @@
       font-size: 0.84rem; cursor: pointer; display: inline-flex; align-items: center;
       justify-content: center; gap: 6px; transition: 0.2s; user-select: none;
     }
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      filter: grayscale(0.4);
+    }
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--accent); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent); }
     .btn-accent { background: var(--accent); color: #fff; }
-    .btn-accent:hover { filter: brightness(0.92); }
+    .btn-accent:hover:not(:disabled) { filter: brightness(0.92); }
     .btn-soft { background: var(--soft); color: var(--text); border: 1px solid var(--border); }
-    .btn-soft:hover { border-color: var(--accent); }
+    .btn-soft:hover:not(:disabled) { border-color: var(--accent); }
     .btn-green { background: var(--green); color: #fff; }
     .input {
       width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
@@ -58,11 +66,17 @@
     .input:focus { border-color: var(--accent); }
     label.field-label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
 
-    .file-input-hidden {
-      display: none;
+    .cpf-status {
+      margin-top: 5px;
+      font-size: 0.74rem;
+      font-weight: 700;
     }
+    .cpf-ok { color: var(--green); }
+    .cpf-err { color: var(--danger); }
+    .cpf-neutral { color: var(--muted); }
 
-    /* Zona de Arrastar e Soltar (Drag & Drop) */
+    .file-input-hidden { display: none; }
+
     .drop-zone {
       border: 2px dashed var(--accent);
       background: #fff;
@@ -134,6 +148,12 @@
       background: var(--accent); color: #fff; font-size: 0.72rem; padding: 1px 6px;
       border-radius: 999px; font-weight: 800;
     }
+    .status-pill {
+      display: inline-block; font-size: 0.7rem; font-weight: 800; padding: 3px 9px;
+      border-radius: 999px; width: fit-content;
+    }
+    .status-disp { background: rgba(46, 107, 70, 0.14); color: var(--green); }
+    .status-indisp { background: rgba(185, 28, 28, 0.14); color: var(--danger); }
     @media (max-width: 760px) {
       .topbar { grid-template-columns: 1fr auto; }
       .search-center { grid-column: 1 / -1; order: 3; max-width: 100%; }
@@ -266,6 +286,23 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
+    .qr-container {
+      background: #fff;
+      padding: 12px;
+      width: 212px;
+      min-height: 212px;
+      margin: 10px auto;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border);
+    }
+    .qr-container img, .qr-container canvas {
+      display: block !important;
+      width: 184px !important;
+      height: 184px !important;
+    }
+
     .receipt { background: #fff; color: #1f1918; border: 1.5px solid var(--primary); border-radius: 14px; padding: 16px; font-size: 0.82rem; }
     .seller-alert {
       margin-top: 10px; background: #fceef0; color: #2b1915; border: 1px dashed var(--accent);
@@ -291,7 +328,7 @@
   <!-- TELA DE ENTRADA / LOGIN -->
   <div id="telaLogin">
     <div class="login-box">
-      <h2 style="font-size: 1.7rem; color: var(--primary);" id="loginTituloLoja">Minha Loja Artesanal</h2>
+      <h2 style="font-size: 1.7rem; color: var(--primary);" id="loginTituloLoja">Produtos Vargem do Itacolomi</h2>
       <p style="font-size: 0.82rem; color: var(--muted);">Escolha como deseja acessar a plataforma:</p>
 
       <div class="login-tabs">
@@ -335,10 +372,10 @@
     <div class="topbar">
       <a href="javascript:void(0)" class="brand">
         <img id="imgLogoTopo" class="brand-logo hidden" alt="Logo" />
-        <div id="siglaLogoTopo" class="brand-logo">ML</div>
+        <div id="siglaLogoTopo" class="brand-logo">PV</div>
         <div>
-          <strong id="nomeLojaTopo" style="font-size: 1.05rem; display: block; line-height: 1.1;">Minha Loja Artesanal</strong>
-          <small style="font-size: 0.72rem; color: var(--muted);">Vitrine Online</small>
+          <strong id="nomeLojaTopo" style="font-size: 1.05rem; display: block; line-height: 1.1;">Produtos Vargem do Itacolomi</strong>
+          <small style="font-size: 0.72rem; color: var(--muted);">Vitrine Online • Firebase Sync</small>
         </div>
       </a>
 
@@ -412,7 +449,7 @@
         <strong style="font-size: 0.92rem;">Contato & Informações</strong>
         <p style="font-size: 0.82rem; margin-top: 8px;">WhatsApp / Vendedor: <span id="footerFone">(31) 98247-7418</span></p>
         <p style="font-size: 0.82rem; margin-top: 4px;">Origem: Vargem do Itacolomi, Mariana - MG</p>
-        <p style="font-size: 0.82rem; margin-top: 4px;">Pix Oficial: <strong id="footerPix">31982477418</strong></p>
+        <p style="font-size: 0.82rem; margin-top: 4px;">Pix Oficial (CPF): <strong id="footerPix">000.000.000-00</strong></p>
         <button type="button" class="btn btn-soft" style="margin-top: 12px; width: 100%;" onclick="abrirPainelVendedor()">
           Abrir Tela do Vendedor (Admin)
         </button>
@@ -421,18 +458,18 @@
       <div class="footer-box">
         <strong style="font-size: 0.92rem;">Assistente de IA da Loja</strong>
         <div id="iaChatLog" class="ia-chat">
-          <div class="ia-msg ia-bot">Olá! Posso informar preços para o seu CEP, produtos em promoção, Pix ou entrega. Pergunte algo!</div>
+          <div class="ia-msg ia-bot">Olá! Posso informar preços para o seu CEP, o que está disponível hoje, Pix ou entrega. Pergunte algo!</div>
         </div>
         <div style="display: flex; gap: 6px;">
-          <input id="iaPergunta" class="input" type="text" placeholder="Ex.: Qual o mais barato? Aceita Pix?" onkeydown="if(event.key==='Enter') enviarPerguntaIA()" />
+          <input id="iaPergunta" class="input" type="text" placeholder="Ex.: O que está disponível? Aceita Pix?" onkeydown="if(event.key==='Enter') enviarPerguntaIA()" />
           <button type="button" class="btn btn-accent" onclick="enviarPerguntaIA()">Enviar</button>
         </div>
       </div>
     </div>
 
     <div class="footer-bottom">
-      <span id="footerCopyright">© 2026 Minha Loja Artesanal</span>
-      <span>Desenvolvido com <strong>VitrineExpress Web Studio</strong> • Sistema Leve HTML5/JS</span>
+      <span id="footerCopyright">© 2026 Produtos Vargem do Itacolomi</span>
+      <span>Firebase Realtime DB + Vercel • VitrineExpress Web Studio</span>
     </div>
   </footer>
 
@@ -503,13 +540,13 @@
         <div class="spinner"></div>
         <div>
           <strong style="font-size: 0.85rem;">Processando pedido...</strong>
-          <div style="font-size: 0.75rem; color: var(--muted);">Gerando recibo com endereço e notificando o vendedor</div>
+          <div style="font-size: 0.75rem; color: var(--muted);">Salvando no Firebase e gerando recibo com endereço</div>
         </div>
       </div>
 
       <div id="areaPix" class="card-panel hidden" style="text-align: center;">
-        <strong style="color: var(--accent);" id="tituloPixPagamento">Pagamento Pix — Chave: 31982477418</strong>
-        <div id="qrPixBox" style="background: #fff; padding: 10px; width: 184px; height: 184px; margin: 10px auto; border-radius: 10px;"></div>
+        <strong style="color: var(--accent);" id="tituloPixPagamento">Pagamento Pix — Chave: 000.000.000-00</strong>
+        <div id="qrPixBox" class="qr-container"></div>
         <textarea id="codigoPixTexto" class="input" rows="2" readonly style="font-size: 0.72rem;"></textarea>
         <button type="button" class="btn btn-soft" style="width: 100%; margin-top: 6px;" onclick="copiarPix()">Copiar Código Pix</button>
       </div>
@@ -569,8 +606,9 @@
             <input id="cfgCorCard" type="color" style="height: 38px; width: 100%; border-radius: 8px; cursor: pointer;" oninput="aplicarPreviewAoVivo()" />
           </div>
           <div>
-            <label class="field-label">Chave Pix Oficial</label>
-            <input id="cfgChavePix" class="input" type="text" placeholder="Telefone, e-mail, CPF/CNPJ ou aleatória" oninput="aplicarPreviewAoVivo()" />
+            <label class="field-label">Chave Pix Oficial (CPF com ou sem pontos/traço)</label>
+            <input id="cfgChavePix" class="input" type="text" placeholder="Ex.: 000.000.000-00" oninput="aoDigitarChavePix()" />
+            <div id="statusCpfPix" class="cpf-status cpf-neutral">Digite o CPF para verificar.</div>
           </div>
           <div>
             <label class="field-label">WhatsApp / Telefone Vendedor</label>
@@ -584,11 +622,10 @@
             </div>
           </div>
 
-          <!-- Logo -->
           <div class="col-span-2">
             <label class="field-label">Logo da Loja</label>
             <div class="drop-zone" data-target="cfgLogoUrl" data-preview="prevLogo">
-              <div class="drop-hint">Arraste a foto dos Downloads do Opera aqui dentro ou clique em Selecionar</div>
+              <div class="drop-hint">Arraste a foto aqui dentro ou clique em Selecionar</div>
               <div style="display: flex; gap: 6px; align-items: center;">
                 <img id="prevLogo" class="thumb-preview hidden" alt="Logo" />
                 <input id="cfgLogoUrl" class="input" type="text" placeholder="Arraste a foto acima ou cole URL..." oninput="atualizarPreview('cfgLogoUrl', 'prevLogo'); aplicarPreviewAoVivo();" />
@@ -597,11 +634,10 @@
             </div>
           </div>
 
-          <!-- Capa -->
           <div class="col-span-2">
             <label class="field-label">Foto de Capa</label>
             <div class="drop-zone" data-target="cfgCapaUrl" data-preview="prevCapa">
-              <div class="drop-hint">Arraste a foto de capa dos Downloads do Opera aqui dentro ou clique em Selecionar</div>
+              <div class="drop-hint">Arraste a foto de capa aqui dentro ou clique em Selecionar</div>
               <div style="display: flex; gap: 6px; align-items: center;">
                 <img id="prevCapa" class="thumb-preview hidden" alt="Capa" />
                 <input id="cfgCapaUrl" class="input" type="text" placeholder="Arraste a foto acima ou cole URL..." oninput="atualizarPreview('cfgCapaUrl', 'prevCapa'); aplicarPreviewAoVivo();" />
@@ -610,11 +646,10 @@
             </div>
           </div>
 
-          <!-- Fundo do site -->
           <div class="col-span-2">
             <label class="field-label">Imagem de Fundo do Site</label>
             <div class="drop-zone" data-target="cfgBgUrl" data-preview="prevBg">
-              <div class="drop-hint">Arraste a imagem de fundo dos Downloads do Opera aqui dentro ou clique em Selecionar</div>
+              <div class="drop-hint">Arraste a imagem de fundo aqui dentro ou clique em Selecionar</div>
               <div style="display: flex; gap: 6px; align-items: center;">
                 <img id="prevBg" class="thumb-preview hidden" alt="Fundo" />
                 <input id="cfgBgUrl" class="input" type="text" placeholder="Arraste a foto acima ou deixe vazio..." oninput="atualizarPreview('cfgBgUrl', 'prevBg'); aplicarPreviewAoVivo();" />
@@ -643,6 +678,13 @@
             <input id="prodCat" class="input" type="text" />
           </div>
           <div>
+            <label class="field-label">Disponibilidade</label>
+            <select id="prodDisponivel" class="input">
+              <option value="sim">Disponível</option>
+              <option value="nao">Indisponível (Bloqueia compra)</option>
+            </select>
+          </div>
+          <div>
             <label class="field-label">Preço Minas Gerais (R$)</label>
             <input id="prodPrecoMG" class="input" type="number" step="0.01" />
           </div>
@@ -657,14 +699,14 @@
               <option value="sim">Sim (Ativar desconto)</option>
             </select>
           </div>
-          <div class="col-span-2">
+          <div>
             <label class="field-label">Preço Promocional (R$)</label>
             <input id="prodPrecoPromo" class="input" type="number" step="0.01" />
           </div>
           <div class="col-span-2">
             <label class="field-label">Foto do Produto</label>
             <div class="drop-zone" data-target="prodFoto" data-preview="prevProd">
-              <div class="drop-hint">Arraste a foto do produto dos Downloads do Opera aqui dentro ou clique em Selecionar</div>
+              <div class="drop-hint">Arraste a foto do produto aqui dentro ou clique em Selecionar</div>
               <div style="display: flex; gap: 6px; align-items: center;">
                 <img id="prevProd" class="thumb-preview hidden" alt="Produto" />
                 <input id="prodFoto" class="input" type="text" placeholder="Arraste a foto acima ou cole URL..." oninput="atualizarPreview('prodFoto', 'prevProd')" />
@@ -692,7 +734,6 @@
     </div>
   </div>
 
-  <!-- Inputs de arquivo isolados fora de links e modais -->
   <input id="fileLogoLocal" type="file" accept="image/*" class="file-input-hidden" onchange="processarArquivoImagem(event.target.files[0], 'cfgLogoUrl', 'prevLogo')" />
   <input id="fileCapaLocal" type="file" accept="image/*" class="file-input-hidden" onchange="processarArquivoImagem(event.target.files[0], 'cfgCapaUrl', 'prevCapa')" />
   <input id="fileBgLocal" type="file" accept="image/*" class="file-input-hidden" onchange="processarArquivoImagem(event.target.files[0], 'cfgBgUrl', 'prevBg')" />
@@ -722,6 +763,26 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
+    // ================= FIREBASE CONFIG & REALTIME DATABASE =================
+    const firebaseConfig = {
+      apiKey: "AIzaSyDCZ_gwhBsgH3fdTIvAE680DwbDKrBhTyY",
+      authDomain: "produtos-vargem-do-itacolomi.firebaseapp.com",
+      databaseURL: "https://produtos-vargem-do-itacolomi-default-rtdb.firebaseio.com",
+      projectId: "produtos-vargem-do-itacolomi",
+      storageBucket: "produtos-vargem-do-itacolomi.firebasestorage.app",
+      messagingSenderId: "362468014987",
+      appId: "1:362468014987:web:e1ca8e26660aa6f92b8d8e",
+      measurementId: "G-4LRDMBPW4E"
+    };
+
+    let rtdb = null;
+    try {
+      const fbApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+      rtdb = fbApp.database();
+    } catch (err) {
+      console.warn("Firebase RTDB indisponível no momento, usando cache local:", err);
+    }
+
     const DB = {
       get: (k, d) => {
         try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; }
@@ -729,12 +790,12 @@
       },
       set: (k, v) => {
         try { localStorage.setItem(k, JSON.stringify(v)); return true; }
-        catch (e) { toast("Aviso: imagem muito grande para o cache do navegador."); return false; }
+        catch (e) { toast("Aviso: imagem muito grande para o cache local."); return false; }
       }
     };
 
     const CONFIG_PADRAO = {
-      nomeLoja: "Minha Loja Artesanal",
+      nomeLoja: "Produtos Vargem do Itacolomi",
       logoUrl: "",
       capaUrl: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80",
       bgUrl: "",
@@ -746,18 +807,15 @@
       corCard: "#fffdf9",
       adminUser: "admin",
       adminPass: "1234",
-      chavePix: "31982477418",
+      chavePix: "000.000.000-00",
       telefoneVendedor: "(31) 98247-7418"
     };
 
-    let config = DB.get("loja_cfg_v9", { ...CONFIG_PADRAO });
-
-    // Começa SEM produtos
-    let produtos = DB.get("loja_prods_v9", []);
-
-    let usuario = DB.get("loja_user_v9", { tipo: "comprador", nome: "Visitante", tel: "", cep: "35420-000", uf: "MG", endereco: "Mariana - MG" });
-    let carrinho = DB.get("loja_cart_v9", []);
-    let pedidos = DB.get("loja_orders_v9", []);
+    let config = DB.get("loja_cfg_v13", { ...CONFIG_PADRAO });
+    let produtos = DB.get("loja_prods_v13", []);
+    let usuario = DB.get("loja_user_v13", { tipo: "comprador", nome: "Visitante", tel: "", cep: "35420-000", uf: "MG", endereco: "Mariana - MG" });
+    let carrinho = DB.get("loja_cart_v13", []);
+    let pedidos = DB.get("loja_orders_v13", []);
     let compraDiretaItem = null;
     let categoriaAtiva = "Todas";
     let formaPagamento = "Pix";
@@ -771,6 +829,73 @@
       clearTimeout(window._t); window._t = setTimeout(() => el.classList.add("hidden"), 2600);
     }
 
+    /* ================= VERIFICADOR REAL DE CPF ================= */
+    function validarCPF(valor) {
+      const cpf = String(valor || "").replace(/\D/g, "");
+      if (cpf.length !== 11) return false;
+      if (/^(\d)\1{10}$/.test(cpf)) return false;
+
+      let soma = 0;
+      for (let i = 0; i < 9; i++) {
+        soma += parseInt(cpf.charAt(i), 10) * (10 - i);
+      }
+      let resto = (soma * 10) % 11;
+      if (resto === 10 || resto === 11) resto = 0;
+      if (resto !== parseInt(cpf.charAt(9), 10)) return false;
+
+      soma = 0;
+      for (let i = 0; i < 10; i++) {
+        soma += parseInt(cpf.charAt(i), 10) * (11 - i);
+      }
+      resto = (soma * 10) % 11;
+      if (resto === 10 || resto === 11) resto = 0;
+      return resto === parseInt(cpf.charAt(10), 10);
+    }
+
+    function atualizarIndicadorCpfPix() {
+      const inp = document.getElementById("cfgChavePix");
+      const statusEl = document.getElementById("statusCpfPix");
+      if (!inp || !statusEl) return;
+
+      const raw = inp.value.trim();
+      const digitos = raw.replace(/\D/g, "");
+
+      if (!raw) {
+        statusEl.textContent = "Digite o CPF da chave Pix para verificar.";
+        statusEl.className = "cpf-status cpf-neutral";
+        return { estado: "vazio" };
+      }
+
+      if (digitos.length < 11) {
+        statusEl.textContent = `Digitando CPF: ${digitos.length}/11 dígitos...`;
+        statusEl.className = "cpf-status cpf-neutral";
+        return { estado: "incompleto" };
+      }
+
+      if (validarCPF(digitos)) {
+        const formatado = digitos.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
+        statusEl.textContent = `✓ CPF válido (${formatado})`;
+        statusEl.className = "cpf-status cpf-ok";
+        return { estado: "valido", digitos };
+      } else {
+        statusEl.textContent = "✕ CPF inválido! Confira os números digitados.";
+        statusEl.className = "cpf-status cpf-err";
+        return { estado: "invalido" };
+      }
+    }
+
+    function aoDigitarChavePix() {
+      atualizarIndicadorCpfPix();
+      aplicarPreviewAoVivo();
+    }
+
+    function estaDisponivel(p) {
+      if (!p) return false;
+      if (typeof p.disponivel === "boolean") return p.disponivel;
+      if (typeof p.disponivel === "string") return p.disponivel.toLowerCase() !== "nao" && p.disponivel.toLowerCase() !== "false";
+      return true;
+    }
+
     function obterPrecoProduto(p) {
       const isMG = (usuario.uf || "MG").toUpperCase() === "MG";
       const base = isMG ? Number(p.precoMG) : Number(p.precoFora || p.precoMG);
@@ -779,6 +904,85 @@
         return { atual: finalPromo, antigo: base, promo: true };
       }
       return { atual: base, antigo: null, promo: false };
+    }
+
+    /* ================= SINCRONIZAÇÃO COM REALTIME DATABASE ================= */
+    function salvarConfigNoFirebase(cfgObj) {
+      if (!rtdb) return;
+      const { chavePix, ...lojaRest } = cfgObj;
+      rtdb.ref("configuracoes/loja").set(lojaRest).catch(() => {});
+      rtdb.ref("configuracoes/pix").set({ chave: chavePix || CONFIG_PADRAO.chavePix }).catch(() => {});
+    }
+
+    function salvarProdutosNoFirebase(listaProds) {
+      if (!rtdb) return;
+      const mapa = {};
+      listaProds.forEach((p, idx) => {
+        const key = p.firebaseKey || ("prod" + (idx + 1));
+        mapa[key] = { ...p, firebaseKey: key };
+      });
+      rtdb.ref("produtos").set(mapa).catch(() => {});
+    }
+
+    function salvarPedidoNoFirebase(pedidoObj) {
+      if (!rtdb) return;
+      rtdb.ref("pedidos/" + pedidoObj.codPedido).set(pedidoObj).catch(() => {});
+    }
+
+    function iniciarListenerFirebase() {
+      if (!rtdb) return;
+
+      rtdb.ref("configuracoes").on("value", (snap) => {
+        const val = snap.val();
+        if (!val) return;
+        const lojaNode = val.loja && typeof val.loja === "object" ? val.loja : {};
+        const pixNode = val.pix;
+        const chavePixFirebase = typeof pixNode === "string"
+          ? pixNode
+          : (pixNode?.chave || lojaNode.chavePix || config.chavePix);
+
+        config = {
+          ...CONFIG_PADRAO,
+          ...lojaNode,
+          chavePix: chavePixFirebase
+        };
+        DB.set("loja_cfg_v13", config);
+        aplicarTema(config);
+      });
+
+      rtdb.ref("produtos").on("value", (snap) => {
+        const val = snap.val();
+        if (!val) {
+          produtos = [];
+          DB.set("loja_prods_v13", produtos);
+          renderizarVitrine();
+          if (adminLogado) renderizarListaAdminProdutos();
+          return;
+        }
+        const arr = Array.isArray(val)
+          ? val.map((item, i) => item ? { ...item, id: item.id ?? (i + 1), firebaseKey: item.firebaseKey || ("prod" + (i + 1)) } : null).filter(Boolean)
+          : Object.entries(val).map(([key, item], i) => item ? {
+              ...item,
+              id: item.id ?? (i + 1),
+              firebaseKey: item.firebaseKey || key
+            } : null).filter(Boolean);
+
+        produtos = arr;
+        DB.set("loja_prods_v13", produtos);
+        renderizarVitrine();
+        if (adminLogado) renderizarListaAdminProdutos();
+      });
+
+      rtdb.ref("pedidos").on("value", (snap) => {
+        const val = snap.val();
+        if (!val) return;
+        const listaPed = Object.values(val).filter(Boolean).sort((a, b) => String(b.codPedido).localeCompare(String(a.codPedido)));
+        if (listaPed.length) {
+          pedidos = listaPed;
+          DB.set("loja_orders_v13", pedidos);
+          if (adminLogado) renderizarNotificacoesVendedor();
+        }
+      });
     }
 
     /* Login & CEP */
@@ -821,7 +1025,7 @@
       const info = await consultarCepInfo(document.getElementById("loginCep").value.trim());
       if (!info) { toast("Digite um CEP válido com 8 números."); return; }
       usuario = { tipo: "comprador", nome, tel, cep: info.cep, uf: info.uf, endereco: info.endereco };
-      DB.set("loja_user_v9", usuario);
+      DB.set("loja_user_v13", usuario);
       document.getElementById("telaLogin").classList.add("hidden");
       atualizarInterfaceUsuario();
       renderizarVitrine();
@@ -908,7 +1112,7 @@
       const busca = document.getElementById("campoPesquisa").value.toLowerCase().trim();
       const ordem = document.getElementById("selectOrdem").value;
 
-      const cats = ["Todas", ...new Set(produtos.map(p => p.categoria))];
+      const cats = ["Todas", ...new Set(produtos.map(p => p.categoria).filter(Boolean))];
       document.getElementById("filtrosCategorias").innerHTML = cats.map(c =>
         `<button type="button" class="chip ${categoriaAtiva === c ? "active" : ""}" onclick="categoriaAtiva='${c}';renderizarVitrine()">${c}</button>`
       ).join("");
@@ -929,7 +1133,7 @@
 
       let lista = produtos.filter(p => {
         const okCat = categoriaAtiva === "Todas" || p.categoria === categoriaAtiva;
-        const okBusca = !busca || p.nome.toLowerCase().includes(busca) || p.desc.toLowerCase().includes(busca);
+        const okBusca = !busca || (p.nome || "").toLowerCase().includes(busca) || (p.desc || "").toLowerCase().includes(busca);
         return okCat && okBusca;
       });
 
@@ -940,15 +1144,19 @@
 
       track.innerHTML = lista.length ? lista.map(p => {
         const preco = obterPrecoProduto(p);
+        const disp = estaDisponivel(p);
         return `
           <article class="product-card">
-            ${preco.promo ? `<span class="promo-tag">PROMOÇÃO</span>` : ""}
+            ${preco.promo && disp ? `<span class="promo-tag">PROMOÇÃO</span>` : ""}
             <img class="product-img" src="${p.foto}" alt="${p.nome}" />
             <div class="product-body">
               <div>
-                <small style="color: var(--accent); font-weight: 700;">${p.categoria}</small>
-                <h3 style="font-size: 1.2rem; color: var(--primary);">${p.nome}</h3>
-                <p style="font-size: 0.8rem; color: var(--muted); margin-top: 4px;">${p.desc}</p>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                  <small style="color: var(--accent); font-weight: 700;">${p.categoria || "Geral"}</small>
+                  <span class="status-pill ${disp ? "status-disp" : "status-indisp"}">${disp ? "Disponível" : "Indisponível"}</span>
+                </div>
+                <h3 style="font-size: 1.2rem; color: var(--primary); margin-top:4px;">${p.nome}</h3>
+                <p style="font-size: 0.8rem; color: var(--muted); margin-top: 4px;">${p.desc || ""}</p>
               </div>
               <div>
                 <div style="margin-top: 8px;">
@@ -956,8 +1164,8 @@
                   <span class="price-now">${moeda(preco.atual)}</span>
                 </div>
                 <div class="card-btns">
-                  <button type="button" class="btn btn-soft" onclick="adicionarAoCarrinho(${p.id})">+ Carrinho</button>
-                  <button type="button" class="btn btn-primary" onclick="abrirPagamento(${p.id})">Comprar Agora</button>
+                  <button type="button" class="btn btn-soft" ${disp ? "" : "disabled"} onclick="adicionarAoCarrinho(${p.id})">${disp ? "+ Carrinho" : "Indisponível"}</button>
+                  <button type="button" class="btn btn-primary" ${disp ? "" : "disabled"} onclick="abrirPagamento(${p.id})">${disp ? "Comprar Agora" : "Esgotado/Off"}</button>
                 </div>
               </div>
             </div>
@@ -982,16 +1190,30 @@
 
     /* Carrinho & Pagamento */
     function adicionarAoCarrinho(id) {
+      const prod = produtos.find(p => p.id === id);
+      if (!estaDisponivel(prod)) {
+        toast("Este produto está marcado como Indisponível no momento.");
+        return;
+      }
       const item = carrinho.find(i => i.id === id);
       if (item) item.qtd++;
       else carrinho.push({ id, qtd: 1 });
-      DB.set("loja_cart_v9", carrinho);
+      DB.set("loja_cart_v13", carrinho);
       atualizarInterfaceUsuario();
       toast("Adicionado ao carrinho!");
     }
 
     function abrirPagamento(produtoDiretoId) {
-      compraDiretaItem = produtoDiretoId ? [{ id: produtoDiretoId, qtd: 1 }] : null;
+      if (produtoDiretoId) {
+        const prod = produtos.find(p => p.id === produtoDiretoId);
+        if (!estaDisponivel(prod)) {
+          toast("Produto indisponível para compra no momento.");
+          return;
+        }
+        compraDiretaItem = [{ id: produtoDiretoId, qtd: 1 }];
+      } else {
+        compraDiretaItem = null;
+      }
       document.getElementById("tituloPagamento").textContent = produtoDiretoId ? "Compra Direta do Produto" : "Meu Carrinho & Pagamento";
       document.getElementById("tituloPixPagamento").textContent = `Pagamento Pix — Chave: ${config.chavePix || CONFIG_PADRAO.chavePix}`;
       document.getElementById("pagNome").value = usuario.nome || "";
@@ -1015,15 +1237,19 @@
       box.innerHTML = lista.map(item => {
         const p = produtos.find(prod => prod.id === item.id);
         if (!p) return "";
+        const disp = estaDisponivel(p);
         const unit = obterPrecoProduto(p).atual;
-        total += unit * item.qtd;
+        if (disp) total += unit * item.qtd;
         return `
           <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border); font-size:0.84rem;">
-            <div><strong>${p.nome}</strong><br><small>${moeda(unit)} cada</small></div>
+            <div>
+              <strong>${p.nome}</strong> ${disp ? "" : '<span class="status-pill status-indisp">Indisponível</span>'}<br>
+              <small>${moeda(unit)} cada</small>
+            </div>
             <div style="display:flex; align-items:center; gap:6px;">
               <button type="button" class="btn btn-soft" style="padding:2px 8px;" onclick="alterarQtdPagamento(${p.id}, -1)">-</button>
               <strong>${item.qtd}</strong>
-              <button type="button" class="btn btn-soft" style="padding:2px 8px;" onclick="alterarQtdPagamento(${p.id}, 1)">+</button>
+              <button type="button" class="btn btn-soft" style="padding:2px 8px;" ${disp ? "" : "disabled"} onclick="alterarQtdPagamento(${p.id}, 1)">+</button>
             </div>
           </div>
         `;
@@ -1035,9 +1261,13 @@
       const lista = compraDiretaItem || carrinho;
       const item = lista.find(i => i.id === id);
       if (!item) return;
+      if (delta > 0) {
+        const prod = produtos.find(p => p.id === id);
+        if (!estaDisponivel(prod)) { toast("Produto indisponível."); return; }
+      }
       item.qtd += delta;
       if (item.qtd <= 0) lista.splice(lista.indexOf(item), 1);
-      if (!compraDiretaItem) { DB.set("loja_cart_v9", carrinho); atualizarInterfaceUsuario(); }
+      if (!compraDiretaItem) { DB.set("loja_cart_v13", carrinho); atualizarInterfaceUsuario(); }
       renderizarItensPagamento();
     }
 
@@ -1045,7 +1275,7 @@
       const info = await consultarCepInfo(val);
       if (!info) return;
       usuario.cep = info.cep; usuario.uf = info.uf; usuario.endereco = info.endereco;
-      DB.set("loja_user_v9", usuario);
+      DB.set("loja_user_v13", usuario);
       document.getElementById("pagEndereco").value = info.endereco;
       atualizarInterfaceUsuario();
       renderizarVitrine();
@@ -1059,26 +1289,115 @@
       document.getElementById("boxCartao").classList.toggle("hidden", metodo !== "Cartão");
     }
 
-    function gerarPayloadPix(chave, nome, valor, txid) {
-      const f = (id, v) => id + String(v.length).padStart(2, "0") + v;
-      const chaveLimpa = String(chave || "").trim();
-      const isTelefone = /^\d{10,11}$/.test(chaveLimpa);
-      const chaveFormatada = isTelefone ? "+55" + chaveLimpa : chaveLimpa;
-      const mAcc = f("26", f("00", "br.gov.bcb.pix") + f("01", chaveFormatada));
-      const semCrc = f("00", "01") + mAcc + f("52", "0000") + f("53", "986") +
-        f("54", valor.toFixed(2)) + f("58", "BR") + f("59", nome.slice(0, 25).toUpperCase()) +
-        f("60", "MARIANA") + f("62", f("05", txid)) + "6304";
+    function limparTextoPix(str, maxLen) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^A-Za-z0-9 ]/g, " ")
+        .trim()
+        .toUpperCase()
+        .slice(0, maxLen) || "LOJA";
+    }
+
+    function formatarChavePix(chave) {
+      const raw = String(chave || "").trim();
+      if (!raw) return "";
+      if (raw.includes("@")) return raw;
+
+      const soDigitos = raw.replace(/\D/g, "");
+
+      // CPF tem exatamente 11 dígitos: envia apenas os 11 números, sem +55
+      if (soDigitos.length === 11) {
+        return soDigitos;
+      }
+
+      // CNPJ tem 14 dígitos
+      if (soDigitos.length === 14) {
+        return soDigitos;
+      }
+
+      // Telefone com 10 dígitos (DDD + 8 dígitos)
+      if (soDigitos.length === 10) {
+        return "+55" + soDigitos;
+      }
+
+      return raw;
+    }
+
+    function gerarPayloadPix(chave, nomeLoja, valor, txid) {
+      const f = (id, v) => {
+        const valStr = String(v);
+        return id + String(valStr.length).padStart(2, "0") + valStr;
+      };
+      const chavePix = formatarChavePix(chave);
+      const nomeLimpo = limparTextoPix(nomeLoja, 25);
+      const cidadeLimpa = "MARIANA";
+      const txidLimpo = String(txid || "PEDIDO").replace(/[^A-Za-z0-9]/g, "").slice(0, 25) || "PEDIDO";
+      const valorNum = Number(valor || 0);
+
+      const mAcc = f("26", f("00", "br.gov.bcb.pix") + f("01", chavePix));
+      const campoValor = valorNum > 0 ? f("54", valorNum.toFixed(2)) : "";
+      const semCrc =
+        f("00", "01") +
+        mAcc +
+        f("52", "0000") +
+        f("53", "986") +
+        campoValor +
+        f("58", "BR") +
+        f("59", nomeLimpo) +
+        f("60", cidadeLimpa) +
+        f("62", f("05", txidLimpo)) +
+        "6304";
+
       let crc = 0xFFFF;
       for (let i = 0; i < semCrc.length; i++) {
         crc ^= semCrc.charCodeAt(i) << 8;
-        for (let j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+        for (let j = 0; j < 8; j++) {
+          crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+        }
       }
       return semCrc + (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, "0");
     }
 
+    function renderizarQrPix(emv) {
+      const qrEl = document.getElementById("qrPixBox");
+      qrEl.innerHTML = "";
+
+      if (typeof window.QRCode === "function") {
+        try {
+          new QRCode(qrEl, {
+            text: emv,
+            width: 184,
+            height: 184,
+            correctLevel: QRCode.CorrectLevel.M
+          });
+          setTimeout(() => {
+            const temCanvasOuImg = qrEl.querySelector("canvas, img");
+            if (!temCanvasOuImg || (temCanvasOuImg.tagName === "IMG" && !temCanvasOuImg.complete)) {
+              qrEl.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=184x184&data=${encodeURIComponent(emv)}" alt="QR Code Pix" />`;
+            }
+          }, 120);
+          return;
+        } catch (err) {}
+      }
+
+      qrEl.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=184x184&data=${encodeURIComponent(emv)}" alt="QR Code Pix" />`;
+    }
+
     async function finalizarCompra() {
-      const lista = compraDiretaItem || carrinho;
-      if (!lista.length) { toast("Nenhum item selecionado."); return; }
+      const listaRaw = compraDiretaItem || carrinho;
+      if (!listaRaw.length) { toast("Nenhum item selecionado."); return; }
+
+      const itensValidos = listaRaw.filter(i => {
+        const p = produtos.find(prod => prod.id === i.id);
+        return p && estaDisponivel(p);
+      });
+
+      if (!itensValidos.length) {
+        toast("Os itens selecionados estão Indisponíveis no momento.");
+        return;
+      }
+
       const nomeCli = document.getElementById("pagNome").value.trim() || "Cliente";
       const cepCli = document.getElementById("pagCep").value.trim();
       const endCli = document.getElementById("pagEndereco").value.trim();
@@ -1086,11 +1405,11 @@
 
       const loader = document.getElementById("loaderPagamento");
       loader.classList.remove("hidden");
-      await new Promise(r => setTimeout(r, 950));
+      await new Promise(r => setTimeout(r, 700));
       loader.classList.add("hidden");
 
       let total = 0;
-      const itensResumo = lista.map(i => {
+      const itensResumo = itensValidos.map(i => {
         const p = produtos.find(prod => prod.id === i.id);
         const unit = obterPrecoProduto(p).atual;
         total += unit * i.qtd;
@@ -1101,12 +1420,12 @@
       const dataHora = new Date().toLocaleString("pt-BR");
 
       if (formaPagamento === "Pix") {
-        const emv = gerarPayloadPix(config.chavePix, config.nomeLoja, total, codPedido.replace("-", ""));
+        const chaveAtual = config.chavePix || CONFIG_PADRAO.chavePix;
+        document.getElementById("tituloPixPagamento").textContent = `Pagamento Pix — Chave: ${chaveAtual}`;
+        const emv = gerarPayloadPix(chaveAtual, config.nomeLoja, total, codPedido.replace("-", ""));
         document.getElementById("codigoPixTexto").value = emv;
-        const qrEl = document.getElementById("qrPixBox");
-        qrEl.innerHTML = "";
-        new QRCode(qrEl, { text: emv, width: 164, height: 164 });
         document.getElementById("areaPix").classList.remove("hidden");
+        renderizarQrPix(emv);
       } else {
         document.getElementById("areaPix").classList.add("hidden");
       }
@@ -1118,8 +1437,10 @@ Endereço (CEP ${cepCli}): ${endCli}
 Itens: ${itensResumo.join(", ")}
 Total: ${moeda(total)}`;
 
-      pedidos.unshift({ codPedido, dataHora, nomeCli, cepCli, endCli, formaPagamento, itensResumo, total, alertaVendedor });
-      DB.set("loja_orders_v9", pedidos);
+      const novoPedido = { codPedido, dataHora, nomeCli, cepCli, endCli, formaPagamento, itensResumo, total, alertaVendedor };
+      pedidos.unshift(novoPedido);
+      DB.set("loja_orders_v13", pedidos);
+      salvarPedidoNoFirebase(novoPedido);
 
       const rec = document.getElementById("areaRecibo");
       rec.innerHTML = `
@@ -1136,12 +1457,15 @@ Total: ${moeda(total)}`;
       `;
       rec.classList.remove("hidden");
 
-      if (!compraDiretaItem) { carrinho = []; DB.set("loja_cart_v9", carrinho); atualizarInterfaceUsuario(); }
-      toast("Pedido concluído! Recibo e notificação enviados.");
+      if (!compraDiretaItem) { carrinho = []; DB.set("loja_cart_v13", carrinho); atualizarInterfaceUsuario(); }
+      toast("Pedido concluído e salvo no Firebase!");
     }
 
     function copiarPix() {
-      navigator.clipboard?.writeText(document.getElementById("codigoPixTexto").value);
+      const txt = document.getElementById("codigoPixTexto").value;
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      }
       toast("Código Pix copiado!");
     }
 
@@ -1157,16 +1481,21 @@ Total: ${moeda(total)}`;
       const txt = q.toLowerCase();
       let resp = "";
       if (txt.includes("pix") || txt.includes("pagar") || txt.includes("cartão")) {
-        resp = `Aceitamos Pix instantâneo (chave ${config.chavePix}), Cartão e Pagamento na Entrega!`;
+        resp = `Aceitamos Pix instantâneo (chave CPF ${config.chavePix}), Cartão e Pagamento na Entrega!`;
+      } else if (txt.includes("dispon") || txt.includes("tem hoje") || txt.includes("acabo")) {
+        const dispList = produtos.filter(estaDisponivel).map(p => p.nome);
+        resp = dispList.length
+          ? `Disponíveis agora: ${dispList.join(", ")}.`
+          : "Nenhum produto está marcado como disponível no momento.";
       } else if (txt.includes("cep") || txt.includes("frete") || txt.includes("minas") || txt.includes("preço")) {
         resp = `Seu CEP atual é ${usuario.cep} (${usuario.uf}). Os preços na vitrine já estão ajustados para sua região!`;
       } else if (!produtos.length) {
         resp = "A loja ainda está preparando o catálogo de produtos.";
       } else {
-        const match = produtos.find(p => txt.includes(p.nome.toLowerCase().split(" ")[0]));
+        const match = produtos.find(p => txt.includes((p.nome || "").toLowerCase().split(" ")[0]));
         resp = match
-          ? `${match.nome}: ${match.desc} Valor para ${usuario.uf}: ${moeda(obterPrecoProduto(match).atual)}.`
-          : `Temos ${produtos.length} produtos disponíveis. Filtre por categoria ou clique em "Comprar Agora"!`;
+          ? `${match.nome} (${estaDisponivel(match) ? "Disponível" : "Indisponível"}): ${match.desc} Valor para ${usuario.uf}: ${moeda(obterPrecoProduto(match).atual)}.`
+          : `Temos ${produtos.length} produtos cadastrados. Filtre por categoria ou clique em "Comprar Agora"!`;
       }
 
       setTimeout(() => {
@@ -1228,10 +1557,14 @@ Total: ${moeda(total)}`;
           if (previewImgId) atualizarPreview(targetInputId, previewImgId);
 
           if (targetInputId === "cfgLogoUrl" || targetInputId === "cfgCapaUrl" || targetInputId === "cfgBgUrl") {
-            config = coletarConfigFormulario();
-            DB.set("loja_cfg_v9", config);
-            aplicarTema(config);
-            toast(`"${file.name}" aplicada e salva no site!`);
+            const cfgTemp = coletarConfigFormulario();
+            if (cfgTemp) {
+              config = cfgTemp;
+              DB.set("loja_cfg_v13", config);
+              salvarConfigNoFirebase(config);
+              aplicarTema(config);
+              toast(`"${file.name}" aplicada e salva no Firebase!`);
+            }
           } else {
             toast(`Foto "${file.name}" carregada no produto!`);
           }
@@ -1265,9 +1598,13 @@ Total: ${moeda(total)}`;
           document.getElementById(targetId).value = urlArrastada.trim();
           atualizarPreview(targetId, previewId);
           if (targetId !== "prodFoto") {
-            config = coletarConfigFormulario();
-            DB.set("loja_cfg_v9", config);
-            aplicarTema(config);
+            const cfgTemp = coletarConfigFormulario();
+            if (cfgTemp) {
+              config = cfgTemp;
+              DB.set("loja_cfg_v13", config);
+              salvarConfigNoFirebase(config);
+              aplicarTema(config);
+            }
           }
           toast("Imagem aplicada!");
         }
@@ -1296,6 +1633,7 @@ Total: ${moeda(total)}`;
       document.getElementById("cfgCapaUrl").value = config.capaUrl;
       document.getElementById("cfgBgUrl").value = config.bgUrl;
 
+      atualizarIndicadorCpfPix();
       atualizarPreview("cfgLogoUrl", "prevLogo");
       atualizarPreview("cfgCapaUrl", "prevCapa");
       atualizarPreview("cfgBgUrl", "prevBg");
@@ -1307,7 +1645,27 @@ Total: ${moeda(total)}`;
 
     function fecharModal(id) { document.getElementById(id).classList.add("hidden"); }
 
-    function coletarConfigFormulario() {
+    function coletarConfigFormulario(validarAntesDeSalvar = false) {
+      const pixDigitado = document.getElementById("cfgChavePix").value.trim();
+      const digitosCpf = pixDigitado.replace(/\D/g, "");
+      let chaveFinal = config.chavePix;
+
+      if (pixDigitado && pixDigitado !== "000.000.000-00") {
+        if (!validarCPF(digitosCpf)) {
+          if (validarAntesDeSalvar) {
+            toast("CPF da chave Pix inválido! Corrija antes de salvar.");
+            document.getElementById("cfgChavePix").focus();
+            return null;
+          }
+        } else {
+          chaveFinal = digitosCpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
+        }
+      } else if (validarAntesDeSalvar && pixDigitado === "000.000.000-00") {
+        toast("Digite um CPF real válido para a chave Pix.");
+        document.getElementById("cfgChavePix").focus();
+        return null;
+      }
+
       return {
         ...config,
         nomeLoja: document.getElementById("cfgNomeLoja").value.trim() || config.nomeLoja,
@@ -1317,7 +1675,7 @@ Total: ${moeda(total)}`;
         corDestaque: document.getElementById("cfgCorDestaque").value,
         corFundo: document.getElementById("cfgCorFundo").value,
         corCard: document.getElementById("cfgCorCard").value,
-        chavePix: document.getElementById("cfgChavePix").value.trim() || config.chavePix,
+        chavePix: chaveFinal,
         telefoneVendedor: document.getElementById("cfgTelefoneVendedor").value.trim() || config.telefoneVendedor,
         adminUser: document.getElementById("cfgAdminUser").value.trim() || config.adminUser,
         adminPass: document.getElementById("cfgAdminPass").value.trim() || config.adminPass,
@@ -1328,10 +1686,15 @@ Total: ${moeda(total)}`;
     }
 
     function salvarConfigVisual() {
-      config = coletarConfigFormulario();
-      DB.set("loja_cfg_v9", config);
+      const cfgValidada = coletarConfigFormulario(true);
+      if (!cfgValidada) return;
+      config = cfgValidada;
+      document.getElementById("cfgChavePix").value = config.chavePix;
+      atualizarIndicadorCpfPix();
+      DB.set("loja_cfg_v13", config);
+      salvarConfigNoFirebase(config);
       aplicarTema(config);
-      toast("Chave Pix, cores, fonte e aparência salvas!");
+      toast("CPF verificado e configurações salvas no Firebase!");
     }
 
     function solicitarSaidaEdicao() {
@@ -1343,12 +1706,18 @@ Total: ${moeda(total)}`;
     }
 
     function salvarESairEdicao() {
-      config = coletarConfigFormulario();
-      DB.set("loja_cfg_v9", config);
+      const cfgValidada = coletarConfigFormulario(true);
+      if (!cfgValidada) {
+        document.getElementById("modalConfirmarSaida").classList.add("hidden");
+        return;
+      }
+      config = cfgValidada;
+      DB.set("loja_cfg_v13", config);
+      salvarConfigNoFirebase(config);
       aplicarTema(config);
       document.getElementById("modalConfirmarSaida").classList.add("hidden");
       document.getElementById("modalVendedor").classList.add("hidden");
-      toast("Alterações mantidas e salvas do jeito que está!");
+      toast("Alterações mantidas e salvas no Firebase!");
     }
 
     function sairSemSalvarEdicao() {
@@ -1364,21 +1733,26 @@ Total: ${moeda(total)}`;
         box.innerHTML = `<p style="font-size: 0.8rem; color: var(--muted); margin-top: 6px;">Nenhum produto cadastrado ainda.</p>`;
         return;
       }
-      box.innerHTML = produtos.map(p => `
-        <div class="admin-item">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <img src="${p.foto}" class="thumb-preview" alt="" />
-            <div>
-              <strong>${p.nome}</strong> ${p.promoAtiva ? '<span class="badge">PROMO</span>' : ''}
-              <div style="font-size:0.75rem; color:#666;">MG: ${moeda(p.precoMG)} | Fora: ${moeda(p.precoFora)}</div>
+      box.innerHTML = produtos.map(p => {
+        const disp = estaDisponivel(p);
+        return `
+          <div class="admin-item">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <img src="${p.foto}" class="thumb-preview" alt="" />
+              <div>
+                <strong>${p.nome}</strong>
+                <span class="status-pill ${disp ? "status-disp" : "status-indisp"}">${disp ? "Disponível" : "Indisponível"}</span>
+                ${p.promoAtiva ? '<span class="badge">PROMO</span>' : ''}
+                <div style="font-size:0.75rem; color:#666;">MG: ${moeda(p.precoMG)} | Fora: ${moeda(p.precoFora)}</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:5px;">
+              <button type="button" class="btn btn-soft" style="padding:5px 9px;" onclick="carregarProdutoParaEditar(${p.id})">Editar</button>
+              <button type="button" class="btn btn-soft" style="padding:5px 9px; color:#b91c1c;" onclick="excluirProduto(${p.id})">Excluir</button>
             </div>
           </div>
-          <div style="display:flex; gap:5px;">
-            <button type="button" class="btn btn-soft" style="padding:5px 9px;" onclick="carregarProdutoParaEditar(${p.id})">Editar</button>
-            <button type="button" class="btn btn-soft" style="padding:5px 9px; color:#b91c1c;" onclick="excluirProduto(${p.id})">Excluir</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function carregarProdutoParaEditar(id) {
@@ -1386,7 +1760,8 @@ Total: ${moeda(total)}`;
       if (!p) return;
       document.getElementById("prodEditId").value = p.id;
       document.getElementById("prodNome").value = p.nome;
-      document.getElementById("prodCat").value = p.categoria;
+      document.getElementById("prodCat").value = p.categoria || "Geral";
+      document.getElementById("prodDisponivel").value = estaDisponivel(p) ? "sim" : "nao";
       document.getElementById("prodPrecoMG").value = p.precoMG;
       document.getElementById("prodPrecoFora").value = p.precoFora;
       document.getElementById("prodPromoAtiva").value = p.promoAtiva ? "sim" : "nao";
@@ -1400,6 +1775,7 @@ Total: ${moeda(total)}`;
 
     function limparFormProduto() {
       ["prodEditId","prodNome","prodCat","prodPrecoMG","prodPrecoFora","prodPrecoPromo","prodFoto","prodDesc"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("prodDisponivel").value = "sim";
       document.getElementById("prodPromoAtiva").value = "nao";
       atualizarPreview("prodFoto", "prevProd");
       document.getElementById("tituloFormProd").textContent = "Cadastrar Produto";
@@ -1412,8 +1788,10 @@ Total: ${moeda(total)}`;
 
       const dados = {
         id: existente ? existente.id : (produtos.length ? Math.max(...produtos.map(p => p.id)) + 1 : 1),
+        firebaseKey: existente?.firebaseKey || ("prod" + (produtos.length + 1)),
         nome: document.getElementById("prodNome").value.trim() || (existente?.nome || "Produto"),
         categoria: document.getElementById("prodCat").value.trim() || (existente?.categoria || "Geral"),
+        disponivel: document.getElementById("prodDisponivel").value === "sim",
         precoMG: parseFloat(document.getElementById("prodPrecoMG").value) || (existente?.precoMG || 0),
         precoFora: parseFloat(document.getElementById("prodPrecoFora").value) || (existente?.precoFora || 0),
         promoAtiva: document.getElementById("prodPromoAtiva").value === "sim",
@@ -1425,7 +1803,8 @@ Total: ${moeda(total)}`;
       if (existente) { Object.assign(existente, dados); toast("Produto atualizado!"); }
       else { produtos.push(dados); toast("Produto cadastrado!"); }
 
-      DB.set("loja_prods_v9", produtos);
+      DB.set("loja_prods_v13", produtos);
+      salvarProdutosNoFirebase(produtos);
       limparFormProduto();
       renderizarListaAdminProdutos();
       renderizarVitrine();
@@ -1433,8 +1812,14 @@ Total: ${moeda(total)}`;
 
     function excluirProduto(id) {
       if (!confirm("Remover este produto?")) return;
+      const alvo = produtos.find(p => p.id === id);
       produtos = produtos.filter(p => p.id !== id);
-      DB.set("loja_prods_v9", produtos);
+      DB.set("loja_prods_v13", produtos);
+      if (rtdb && alvo?.firebaseKey) {
+        rtdb.ref("produtos/" + alvo.firebaseKey).remove().catch(() => {});
+      } else {
+        salvarProdutosNoFirebase(produtos);
+      }
       renderizarListaAdminProdutos();
       renderizarVitrine();
     }
@@ -1450,6 +1835,7 @@ Total: ${moeda(total)}`;
     aplicarTema(config);
     atualizarInterfaceUsuario();
     renderizarVitrine();
+    iniciarListenerFirebase();
   </script>
 </body>
 </html>
