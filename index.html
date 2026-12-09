@@ -548,6 +548,24 @@
       background-color: #4d3320;
     }
 
+    .sugestao-cep-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background-color: #FFFDF7;
+      border: 1px dashed var(--cor-dourado);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.86rem;
+    }
+
+    .sugestao-cep-box.visivel {
+      display: flex;
+    }
+
     .endereco-confirmado-bar {
       margin-top: 14px;
       padding: 12px 14px;
@@ -1479,9 +1497,11 @@
           <div class="controles-cep-topo">
             <input type="text" id="cep-principal" maxlength="9" placeholder="00000-000" aria-label="Digite seu CEP">
             <button type="button" class="btn-validar-cep" id="btn-validar-cep-principal">Confirmar CEP</button>
+            <button type="button" class="btn-secundario-admin" id="btn-usar-cep-salvo" style="display:none;"></button>
           </div>
         </div>
 
+        <div class="sugestao-cep-box" id="sugestao-cep-box"></div>
         <div class="endereco-confirmado-bar" id="endereco-principal-bar"></div>
       </div>
     </div>
@@ -1937,6 +1957,7 @@
     let previewEdicaoLocal = "";
     let imagemEdicaoAtual = "";
 
+    let cepSalvoLocal = lerStorageSeguro("cep_salvo_itacolomi", null);
     let cepConsultado = "";
     let enderecoPorCep = null;
 
@@ -2124,6 +2145,45 @@
       return `<div class="card-avaliacao">${estrelasVisual} ${media.toFixed(1)} (${lista.length} ${lista.length === 1 ? "avaliação" : "avaliações"})</div>`;
     }
 
+    function atualizarSugestaoCepSalvo() {
+      const box = document.getElementById("sugestao-cep-box");
+      const btnRapido = document.getElementById("btn-usar-cep-salvo");
+      if (!box || !btnRapido) return;
+
+      const cepBase = cepSalvoLocal && cepSalvoLocal.cep
+        ? cepSalvoLocal
+        : (usuarioLogado && usuarioLogado.cepSalvo ? usuarioLogado.cepSalvo : null);
+
+      if (!cepBase || !cepBase.cep || (enderecoPorCep && enderecoPorCep.cep === cepBase.cep)) {
+        box.classList.remove("visivel");
+        btnRapido.style.display = "none";
+        return;
+      }
+
+      btnRapido.style.display = "inline-flex";
+      btnRapido.textContent = `Usar CEP ${cepBase.cep}`;
+      box.className = "sugestao-cep-box visivel";
+      box.innerHTML = `
+        <div>
+          <strong>CEP salvo anteriormente: ${cepBase.cep}</strong>
+          ${cepBase.resumoFormatado ? `<span style="color:#665344;"> — ${cepBase.resumoFormatado}</span>` : ""}
+          <div style="font-size:0.78rem; color:#665344;">É este mesmo CEP? Confirme para aplicar na hora.</div>
+        </div>
+        <button type="button" class="btn-validar-cep" style="padding:7px 14px; font-size:0.82rem;" onclick="confirmarCepSalvoRapido()">
+          Sim, confirmar ${cepBase.cep}
+        </button>
+      `;
+    }
+
+    function confirmarCepSalvoRapido() {
+      const cepBase = cepSalvoLocal && cepSalvoLocal.cep
+        ? cepSalvoLocal
+        : (usuarioLogado && usuarioLogado.cepSalvo ? usuarioLogado.cepSalvo : null);
+      if (!cepBase || !cepBase.cep) return;
+      document.getElementById("cep-principal").value = cepBase.cep;
+      consultarCepEAtualizarRegiao(cepBase.cep);
+    }
+
     function atualizarBarraCepPrincipal() {
       const bar = document.getElementById("endereco-principal-bar");
       if (!cepConsultado || !enderecoPorCep) {
@@ -2191,6 +2251,7 @@
         campoTelCheckout.value = usuarioLogado.telefone;
       }
 
+      atualizarSugestaoCepSalvo();
       renderizarPainelUsuario();
       if (abrirPainelAutomatico) {
         painelWrapper.classList.add("aberto");
@@ -2526,8 +2587,9 @@
     }
 
     function abrirModalEditarProduto(id) {
-      const produto = normalizarProduto(produtos.find((p) => p.id === id));
-      if (!produto) return;
+      const produtoEncontrado = produtos.find((p) => p.id === id);
+      if (!produtoEncontrado) return;
+      const produto = normalizarProduto(produtoEncontrado);
 
       arquivoEdicaoSelecionado = null;
       previewEdicaoLocal = "";
@@ -2939,6 +3001,7 @@
       if (cepLimpo.length !== 8) {
         cepConsultado = "";
         enderecoPorCep = null;
+        atualizarSugestaoCepSalvo();
         atualizarBarraCepPrincipal();
         atualizarInterfaceCarrinho();
         renderizarProdutos();
@@ -2973,6 +3036,19 @@
           resumoFormatado
         };
 
+        cepSalvoLocal = { ...enderecoPorCep };
+        salvarStorageSeguro("cep_salvo_itacolomi", cepSalvoLocal);
+        if (usuarioLogado) {
+          usuarioLogado.cepSalvo = { ...enderecoPorCep };
+          salvarStorageSeguro("sessao_itacolomi", usuarioLogado);
+          const idxUser = usuarios.findIndex((u) => u.email === usuarioLogado.email);
+          if (idxUser !== -1) {
+            usuarios[idxUser].cepSalvo = { ...enderecoPorCep };
+            salvarStorageSeguro("usuarios_itacolomi", usuarios);
+          }
+        }
+        atualizarSugestaoCepSalvo();
+
         document.getElementById("cep-principal").value = formatarCep(cepLimpo);
         document.getElementById("input-cep").value = formatarCep(cepLimpo);
 
@@ -2990,6 +3066,7 @@
         enderecoPorCep = null;
         bar.className = "endereco-confirmado-bar visivel alerta";
         bar.innerHTML = `<span>Não foi possível localizar esse CEP. Confira os 8 números e tente novamente.</span>`;
+        atualizarSugestaoCepSalvo();
         atualizarInterfaceCarrinho();
         renderizarProdutos();
       }
@@ -2997,6 +3074,7 @@
 
     document.addEventListener("DOMContentLoaded", () => {
       renderizarProdutos();
+      atualizarSugestaoCepSalvo();
       atualizarBarraCepPrincipal();
       atualizarInterfaceCarrinho();
       atualizarEstadoUsuario(false);
@@ -3030,11 +3108,25 @@
           if (digitos !== cepConsultado) {
             cepConsultado = "";
             enderecoPorCep = null;
+            atualizarSugestaoCepSalvo();
             atualizarBarraCepPrincipal();
             atualizarInterfaceCarrinho();
           }
         });
       });
+
+      document.getElementById("cep-principal").addEventListener("focus", () => {
+        const cepBase = cepSalvoLocal && cepSalvoLocal.cep
+          ? cepSalvoLocal.cep
+          : (usuarioLogado && usuarioLogado.cepSalvo ? usuarioLogado.cepSalvo.cep : "");
+        const campo = document.getElementById("cep-principal");
+        if (cepBase && !campo.value.trim()) {
+          campo.value = cepBase;
+        }
+        atualizarSugestaoCepSalvo();
+      });
+
+      document.getElementById("btn-usar-cep-salvo").addEventListener("click", confirmarCepSalvoRapido);
 
       document.getElementById("btn-validar-cep-principal").addEventListener("click", () => {
         consultarCepEAtualizarRegiao(document.getElementById("cep-principal").value);
@@ -3329,4 +3421,3 @@
   </script>
 </body>
 </html>
-```[cite: 5, 6]
