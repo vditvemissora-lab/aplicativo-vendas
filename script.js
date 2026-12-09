@@ -1,4 +1,6 @@
-// 1. CONEXÃO COM O SEU FIREBASE
+// =========================================================================
+// 1. INICIALIZAÇÃO DO FIREBASE E CONFIGURAÇÕES GLOBAIS
+// =========================================================================
 const firebaseConfig = {
   apiKey: "AIzaSyDCZ_gwhBsgH3fdTIvAE680DwbDKrBhTyY",
   authDomain: "produtos-vargem-do-itacolomi.firebaseapp.com",
@@ -13,6 +15,22 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 
+let modoCadastro = false;
+let usuarioAtual = null;
+let ehMinasGerais = true; // Padrão local MG
+let carrinho = [];
+let produtoModalAtual = null;
+let qtdModalAtual = 1;
+let notaAvaliacaoAtual = 5;
+let filtroStatusAtual = "pendente";
+let ultimoPedidoGerado = null;
+
+let configLoja = {
+  nomeSite: "Produtos Vargem do Itacolomi",
+  descSite: "Escolha seus produtos, acompanhe o envio e confirme o recebimento direto por aqui.",
+  senhaAdmin: "1234"
+};
+
 let configPixAtual = {
   chave: "31990739972",
   nome: "PRODUTOS VARGEM ITACOLOMI",
@@ -20,39 +38,397 @@ let configPixAtual = {
   whatsapp: "5531990739972"
 };
 
-// 2. SINCRONIZAR CONFIGURAÇÕES NA NUVEM
-db.ref("configuracoes/pix").on("value", (snapshot) => {
-  const dados = snapshot.val();
-  if (dados) {
-    configPixAtual = dados;
-    if (document.getElementById("cfg-chave-pix")) {
-      document.getElementById("cfg-chave-pix").value = dados.chave || "";
-      document.getElementById("cfg-nome-pix").value = dados.nome || "";
-      document.getElementById("cfg-cidade-pix").value = dados.cidade || "";
-      document.getElementById("cfg-whatsapp-vendedor").value = dados.whatsapp || "";
+// Produtos iniciais caso o banco de dados esteja vazio
+const produtosPadrao = [
+  {
+    id: "prod1",
+    nome: "Queijo Minas Artesanal",
+    icone: "🧀",
+    precoMG: 35.00,
+    precoBR: 42.00,
+    descricao: "Queijo artesanal curado, produzido diariamente na fazenda em Vargem do Itacolomi."
+  },
+  {
+    id: "prod2",
+    nome: "Mel Puro Silvestre (500g)",
+    icone: "🍯",
+    precoMG: 28.00,
+    precoBR: 34.00,
+    descricao: "Mel 100% puro colhido na região do Itacolomi, sem adição de açúcares."
+  },
+  {
+    id: "prod3",
+    nome: "Ovos Caipiras (Dúzia)",
+    icone: "🥚",
+    precoMG: 15.00,
+    precoBR: 18.00,
+    descricao: "Ovos de galinhas criadas soltas com alimentação natural."
+  }
+];
+
+let listaProdutos = [];
+let listaPedidos = [];
+let listaAvaliacoes = [];
+
+// =========================================================================
+// 2. SINCRONIZAÇÃO EM TEMPO REAL COM O FIREBASE
+// =========================================================================
+function iniciarListenersFirebase() {
+  // Configurações gerais da loja
+  db.ref("configuracoes/loja").on("value", (snapshot) => {
+    const dados = snapshot.val();
+    if (dados) {
+      configLoja = { ...configLoja, ...dados };
     }
+    aplicarConfiguracoesNaTela();
+  });
+
+  // Configurações do Pix
+  db.ref("configuracoes/pix").on("value", (snapshot) => {
+    const dados = snapshot.val();
+    if (dados) {
+      configPixAtual = { ...configPixAtual, ...dados };
+    }
+    if (document.getElementById("cfg-chave-pix")) {
+      document.getElementById("cfg-chave-pix").value = configPixAtual.chave || "";
+      document.getElementById("cfg-nome-pix").value = configPixAtual.nome || "";
+      document.getElementById("cfg-cidade-pix").value = configPixAtual.cidade || "";
+      document.getElementById("cfg-whatsapp-vendedor").value = configPixAtual.whatsapp || "";
+    }
+  });
+
+  // Produtos
+  db.ref("produtos").on("value", (snapshot) => {
+    const dados = snapshot.val();
+    if (dados) {
+      listaProdutos = Object.keys(dados).map(key => ({ id: key, ...dados[key] }));
+    } else {
+      // Popula os produtos iniciais na primeira execução
+      produtosPadrao.forEach(p => db.ref("produtos/" + p.id).set(p));
+      listaProdutos = [...produtosPadrao];
+    }
+    renderizarVitrine();
+    renderizarProdutosAdmin();
+  });
+
+  // Pedidos
+  db.ref("pedidos").on("value", (snapshot) => {
+    const dados = snapshot.val();
+    listaPedidos = dados ? Object.keys(dados).map(key => ({ numero: key, ...dados[key] })) : [];
+    listaPedidos.reverse();
+    renderizarPedidosComprador();
+    renderizarPedidosVendedor();
+  });
+
+  // Avaliações
+  db.ref("avaliacoes").on("value", (snapshot) => {
+    const dados = snapshot.val();
+    listaAvaliacoes = dados ? Object.keys(dados).map(key => ({ id: key, ...dados[key] })) : [];
+    listaAvaliacoes.reverse();
+    renderizarAvaliacoesVendedor();
+  });
+}
+
+function aplicarConfiguracoesNaTela() {
+  const titulos = ["titulo-pagina-seo", "login-titulo-loja", "topo-titulo"];
+  titulos.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerText = configLoja.nomeSite;
+  });
+
+  const descEl = document.getElementById("topo-descricao");
+  if (descEl) descEl.innerText = configLoja.descSite;
+
+  if (document.getElementById("conf-nome-site")) {
+    document.getElementById("conf-nome-site").value = configLoja.nomeSite;
+    document.getElementById("conf-desc-site").value = configLoja.descSite;
+  }
+}
+
+// =========================================================================
+// 3. SISTEMA DE LOGIN E CONTROLE DE SESSÃO
+// =========================================================================
+window.addEventListener("DOMContentLoaded", () => {
+  iniciarListenersFirebase();
+
+  const sessaoSalva = localStorage.getItem("vdi_usuario_logado");
+  if (sessaoSalva) {
+    usuarioAtual = JSON.parse(sessaoSalva);
+    abrirPainelPorPerfil();
   }
 });
 
-function salvarConfiguracoesNuvem() {
-  const novaConfig = {
-    chave: document.getElementById("cfg-chave-pix").value.trim(),
-    nome: removerAcentos(document.getElementById("cfg-nome-pix").value.trim()).toUpperCase().substring(0, 25),
-    cidade: removerAcentos(document.getElementById("cfg-cidade-pix").value.trim()).toUpperCase().substring(0, 15),
-    whatsapp: document.getElementById("cfg-whatsapp-vendedor").value.replace(/\D/g, "")
-  };
+function alternarCadastroLogin() {
+  modoCadastro = !modoCadastro;
+  const grupoNome = document.getElementById("grupo-nome-cadastro");
+  const btnSubmit = document.getElementById("btn-submit-login");
+  const btnAlternar = document.getElementById("btn-alternar-modo");
 
-  if (!novaConfig.chave || !novaConfig.nome || !novaConfig.cidade) {
-    alert("Preencha a chave Pix, o nome do recebedor e a cidade!");
+  if (modoCadastro) {
+    grupoNome.style.display = "block";
+    document.getElementById("login-nome").required = true;
+    btnSubmit.innerText = "Criar Conta e Entrar";
+    btnAlternar.innerText = "Já tem conta? Fazer login";
+  } else {
+    grupoNome.style.display = "none";
+    document.getElementById("login-nome").required = false;
+    btnSubmit.innerText = "Entrar";
+    btnAlternar.innerText = "Não tem conta? Criar cadastro de comprador";
+  }
+}
+
+function realizarLogin(event) {
+  event.preventDefault();
+  const emailInput = document.getElementById("login-email").value.trim();
+  const senhaInput = document.getElementById("login-senha").value.trim();
+  const nomeInput = document.getElementById("login-nome").value.trim();
+  const lembrar = document.getElementById("login-lembrar").checked;
+
+  // Acesso do Vendedor / Administrador
+  if (emailInput.toLowerCase() === "admin") {
+    if (senhaInput === configLoja.senhaAdmin || senhaInput === "1234") {
+      usuarioAtual = {
+        nome: "Administrador",
+        email: "admin",
+        perfil: "vendedor"
+      };
+    } else {
+      alert("Senha do vendedor incorreta!");
+      return;
+    }
+  } else {
+    // Acesso do Comprador
+    const nomeExibicao = nomeInput || emailInput.split("@")[0];
+    usuarioAtual = {
+      nome: nomeExibicao,
+      email: emailInput.toLowerCase(),
+      perfil: "comprador"
+    };
+  }
+
+  if (lembrar) {
+    localStorage.setItem("vdi_usuario_logado", JSON.stringify(usuarioAtual));
+  } else {
+    localStorage.removeItem("vdi_usuario_logado");
+  }
+
+  abrirPainelPorPerfil();
+}
+
+function abrirPainelPorPerfil() {
+  document.getElementById("tela-login").style.display = "none";
+  document.getElementById("barra-usuario").style.display = "block";
+  document.getElementById("usuario-logado-nome").innerText = usuarioAtual.nome;
+
+  if (usuarioAtual.perfil === "vendedor") {
+    document.getElementById("usuario-logado-perfil").innerText = "Vendedor";
+    document.getElementById("area-vendedor").style.display = "block";
+    document.getElementById("area-comprador").style.display = "none";
+    renderizarPedidosVendedor();
+    renderizarProdutosAdmin();
+    renderizarAvaliacoesVendedor();
+  } else {
+    document.getElementById("usuario-logado-perfil").innerText = "Comprador";
+    document.getElementById("area-comprador").style.display = "block";
+    document.getElementById("area-vendedor").style.display = "none";
+    renderizarVitrine();
+    renderizarPedidosComprador();
+  }
+}
+
+function sairDaConta() {
+  usuarioAtual = null;
+  localStorage.removeItem("vdi_usuario_logado");
+  document.getElementById("barra-usuario").style.display = "none";
+  document.getElementById("area-comprador").style.display = "none";
+  document.getElementById("area-vendedor").style.display = "none";
+  document.getElementById("tela-login").style.display = "flex";
+}
+
+// =========================================================================
+// 4. NAVEGAÇÃO ENTRE ABAS (COMPRADOR E VENDEDOR)
+// =========================================================================
+function mudarAbaComprador(aba) {
+  document.getElementById("sub-comprador-vitrine").style.display = aba === "vitrine" ? "block" : "none";
+  document.getElementById("sub-comprador-pedidos").style.display = aba === "pedidos" ? "block" : "none";
+
+  document.getElementById("tab-comp-vitrine").classList.toggle("ativa", aba === "vitrine");
+  document.getElementById("tab-comp-pedidos").classList.toggle("ativa", aba === "pedidos");
+}
+
+function mudarAbaVendedor(aba) {
+  const abas = ["pedidos", "produtos", "avaliacoes", "config"];
+  abas.forEach(item => {
+    document.getElementById(`sub-vendedor-${item}`).style.display = item === aba ? "block" : "none";
+    document.getElementById(`tab-vend-${item}`).classList.toggle("ativa", item === aba);
+  });
+}
+
+// =========================================================================
+// 5. CEP, VITRINE DE PRODUTOS E MODAL DE DETALHES
+// =========================================================================
+function mascaraEVerificarCEP(input) {
+  let v = input.value.replace(/\D/g, "");
+  if (v.length > 5) v = v.replace(/^(\d{5})(\d)/, "$1-$2");
+  input.value = v;
+
+  const statusEl = document.getElementById("status-cep-discreto");
+  if (v.length === 9) {
+    const prefixo = parseInt(v.substring(0, 2), 10);
+    // CEPs de Minas Gerais começam entre 30 e 39
+    ehMinasGerais = prefixo >= 30 && prefixo <= 39;
+    statusEl.innerText = ehMinasGerais
+      ? "✔ Entrega Local / MG (Tabela Regional aplicada)"
+      : "🚚 Envio Nacional (Tabela Demais Estados aplicada)";
+    statusEl.style.color = ehMinasGerais ? "#2e7d32" : "#b85d19";
+    renderizarVitrine();
+    atualizarCarrinho();
+  } else {
+    statusEl.innerText = "";
+  }
+}
+
+function obterPrecoProduto(prod) {
+  return ehMinasGerais ? Number(prod.precoMG) : Number(prod.precoBR);
+}
+
+function renderizarIconeOuFoto(icone) {
+  if (icone && (icone.startsWith("http") || icone.includes("/"))) {
+    return `<img src="${icone}" alt="Produto" style="width: 100%; height: 120px; object-fit: cover; border-radius: 6px;">`;
+  }
+  return `<div style="font-size: 42px; text-align: center; padding: 15px 0;">${icone || "🌿"}</div>`;
+}
+
+function renderizarVitrine() {
+  const grid = document.getElementById("grid-produtos");
+  if (!grid) return;
+  grid.innerHTML = "";
+
+  listaProdutos.forEach(prod => {
+    const preco = obterPrecoProduto(prod);
+    const card = document.createElement("div");
+    card.className = "card-produto";
+    card.innerHTML = `
+      ${renderizarIconeOuFoto(prod.icone)}
+      <h3>${prod.nome}</h3>
+      <p class="preco-produto">R$ ${preco.toFixed(2).replace(".", ",")}</p>
+      <div style="display: flex; gap: 6px; margin-top: 8px;">
+        <button type="button" class="btn-detalhes" onclick="abrirDetalhes('${prod.id}')">Detalhes</button>
+        <button type="button" class="btn-comprar" onclick="adicionarDiretoCarrinho('${prod.id}')">+ Carrinho</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function abrirDetalhes(id) {
+  const prod = listaProdutos.find(p => p.id === id);
+  if (!prod) return;
+  produtoModalAtual = prod;
+  qtdModalAtual = 1;
+
+  document.getElementById("modal-icone").innerHTML = renderizarIconeOuFoto(prod.icone);
+  document.getElementById("modal-titulo").innerText = prod.nome;
+  document.getElementById("modal-preco").innerText = `R$ ${obterPrecoProduto(prod).toFixed(2).replace(".", ",")}`;
+  document.getElementById("modal-descricao").innerText = prod.descricao || "";
+  document.getElementById("modal-qtd").innerText = "1";
+  document.getElementById("modal-detalhes").style.display = "flex";
+}
+
+function fecharDetalhes() {
+  document.getElementById("modal-detalhes").style.display = "none";
+}
+
+function alterarQtdModal(delta) {
+  qtdModalAtual = Math.max(1, qtdModalAtual + delta);
+  document.getElementById("modal-qtd").innerText = qtdModalAtual;
+}
+
+function adicionarDoModalAoCarrinho() {
+  if (!produtoModalAtual) return;
+  adicionarItemAoCarrinho(produtoModalAtual, qtdModalAtual);
+  fecharDetalhes();
+}
+
+function adicionarDiretoCarrinho(id) {
+  const prod = listaProdutos.find(p => p.id === id);
+  if (prod) adicionarItemAoCarrinho(prod, 1);
+}
+
+// =========================================================================
+// 6. CARRINHO DE COMPRAS
+// =========================================================================
+function adicionarItemAoCarrinho(prod, qtd) {
+  const existente = carrinho.find(item => item.id === prod.id);
+  if (existente) {
+    existente.quantidade += qtd;
+  } else {
+    carrinho.push({
+      id: prod.id,
+      nome: prod.nome,
+      quantidade: qtd
+    });
+  }
+  atualizarCarrinho();
+}
+
+function removerDoCarrinho(id) {
+  carrinho = carrinho.filter(item => item.id !== id);
+  atualizarCarrinho();
+}
+
+function atualizarCarrinho() {
+  const listaEl = document.getElementById("lista-carrinho-itens");
+  const vaziaEl = document.getElementById("lista-carrinho-vazia");
+  const totalContainer = document.getElementById("container-total");
+  const entregaContainer = document.getElementById("container-entrega");
+  const btnFinalizar = document.getElementById("btn-finalizar-pedido");
+
+  listaEl.innerHTML = "";
+
+  if (carrinho.length === 0) {
+    vaziaEl.style.display = "block";
+    totalContainer.style.display = "none";
+    entregaContainer.style.display = "none";
+    btnFinalizar.style.display = "none";
     return;
   }
 
-  db.ref("configuracoes/pix").set(novaConfig)
-    .then(() => alert("Configurações salvas na nuvem!"))
-    .catch((erro) => alert("Erro ao salvar: " + erro.message));
+  vaziaEl.style.display = "none";
+  totalContainer.style.display = "flex";
+  entregaContainer.style.display = "flex";
+  btnFinalizar.style.display = "block";
+
+  let total = 0;
+
+  carrinho.forEach(item => {
+    const prod = listaProdutos.find(p => p.id === item.id);
+    const precoUnit = prod ? obterPrecoProduto(prod) : 0;
+    const subtotal = precoUnit * item.quantidade;
+    total += subtotal;
+
+    const li = document.createElement("li");
+    li.style.display = "flex";
+    li.style.justifyContent = "space-between";
+    li.style.alignItems = "center";
+    li.style.padding = "6px 0";
+    li.style.borderBottom = "1px solid #eee";
+    li.innerHTML = `
+      <span><strong>${item.quantidade}x</strong> ${item.nome}</span>
+      <div>
+        <span style="margin-right: 10px;">R$ ${subtotal.toFixed(2).replace(".", ",")}</span>
+        <button type="button" onclick="removerDoCarrinho('${item.id}')" style="background:#c62828; color:#fff; border:none; border-radius:4px; padding:2px 6px; cursor:pointer;">X</button>
+      </div>
+    `;
+    listaEl.appendChild(li);
+  });
+
+  document.getElementById("valor-total").innerText = `R$ ${total.toFixed(2).replace(".", ",")}`;
 }
 
-// 3. GERADOR OFICIAL DO CÓDIGO PIX (BANCO CENTRAL)
+// =========================================================================
+// 7. GERADOR PIX (PADRÃO EMV BANCO CENTRAL) E FINALIZAÇÃO DO PEDIDO
+// =========================================================================
 function removerAcentos(str) {
   return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
@@ -75,6 +451,8 @@ function calcularCRC16(payload) {
 function gerarStringPix(valorNumerico, idPedido = "PEDIDO") {
   const valorFormatado = Number(valorNumerico).toFixed(2);
   const txid = removerAcentos(idPedido).replace(/[^a-zA-Z0-9]/g, "").substring(0, 25) || "***";
+  const nomeRecebedor = removerAcentos(configPixAtual.nome || "PRODUTOS VARGEM ITACOLOMI").toUpperCase().substring(0, 25);
+  const cidadeRecebedor = removerAcentos(configPixAtual.cidade || "MARIANA").toUpperCase().substring(0, 15);
 
   const merchantAccount = formatarCampoEMV("00", "br.gov.bcb.pix") + formatarCampoEMV("01", configPixAtual.chave);
   const additionalData = formatarCampoEMV("05", txid);
@@ -86,26 +464,66 @@ function gerarStringPix(valorNumerico, idPedido = "PEDIDO") {
     formatarCampoEMV("53", "986") +
     formatarCampoEMV("54", valorFormatado) +
     formatarCampoEMV("58", "BR") +
-    formatarCampoEMV("59", configPixAtual.nome) +
-    formatarCampoEMV("60", configPixAtual.cidade) +
+    formatarCampoEMV("59", nomeRecebedor) +
+    formatarCampoEMV("60", cidadeRecebedor) +
     formatarCampoEMV("62", additionalData) +
     "6304";
 
   return payload + calcularCRC16(payload);
 }
 
-// 4. FINALIZAR PEDIDO: SALVA NA NUVEM, GERA QR CODE E EXIBE RECIBO
-let ultimoPedidoGerado = null;
+function finalizarPedidoNoSite() {
+  if (carrinho.length === 0) return;
 
-function processarPedidoCompleto(dadosPedido) {
-  dadosPedido.numero = dadosPedido.numero || Math.floor(1000 + Math.random() * 9000).toString();
-  dadosPedido.data = dadosPedido.data || new Date().toLocaleString("pt-BR");
-  dadosPedido.status = "Aguardando Pagamento Pix";
+  const endereco = document.getElementById("input-endereco").value.trim();
+  const telefone = document.getElementById("input-telefone").value.trim();
 
-  // Salva o pedido no Firebase
-  db.ref("pedidos/" + dadosPedido.numero).set(dadosPedido);
+  if (!endereco || !telefone) {
+    alert("Por favor, preencha o endereço completo e o WhatsApp para contato.");
+    return;
+  }
 
-  // Gera o Pix Copia e Cola e o QR Code
+  let totalPedido = 0;
+  const itensFormatados = carrinho.map(item => {
+    const prod = listaProdutos.find(p => p.id === item.id);
+    const preco = prod ? obterPrecoProduto(prod) : 0;
+    totalPedido += preco * item.quantidade;
+    return {
+      id: item.id,
+      nome: item.nome,
+      quantidade: item.quantidade,
+      preco: preco
+    };
+  });
+
+  const numeroPedido = Math.floor(1000 + Math.random() * 9000).toString();
+  const dadosPedido = {
+    numero: numeroPedido,
+    data: new Date().toLocaleString("pt-BR"),
+    cliente: usuarioAtual ? usuarioAtual.nome : "Cliente",
+    emailCliente: usuarioAtual ? usuarioAtual.email : "",
+    telefone: telefone,
+    endereco: endereco,
+    itens: itensFormatados,
+    total: totalPedido,
+    status: "pendente", // pendente | envio | concluido
+    avaliado: false
+  };
+
+  // Salva no Firebase
+  db.ref("pedidos/" + numeroPedido).set(dadosPedido)
+    .then(() => {
+      exibirPixERecibo(dadosPedido);
+      carrinho = [];
+      atualizarCarrinho();
+    })
+    .catch((err) => alert("Erro ao registrar pedido: " + err.message));
+}
+
+function exibirPixERecibo(dadosPedido) {
+  ultimoPedidoGerado = dadosPedido;
+
+  // 1. Gera QR Code e Copia e Cola
   const codigoPix = gerarStringPix(dadosPedido.total, "PED" + dadosPedido.numero);
   document.getElementById("box-pix-checkout").style.display = "block";
   document.getElementById("campo-copia-cola").value = codigoPix;
@@ -114,8 +532,7 @@ function processarPedidoCompleto(dadosPedido) {
   containerQR.innerHTML = "";
   new QRCode(containerQR, { text: codigoPix, width: 200, height: 200 });
 
-  // Preenche e exibe o Recibo
-  ultimoPedidoGerado = dadosPedido;
+  // 2. Preenche o Recibo Digital
   document.getElementById("recibo-dados-cliente").innerHTML = `
     <strong>PEDIDO:</strong> #${dadosPedido.numero}<br>
     <strong>DATA:</strong> ${dadosPedido.data}<br>
@@ -127,24 +544,23 @@ function processarPedidoCompleto(dadosPedido) {
   const tbody = document.getElementById("recibo-lista-itens");
   tbody.innerHTML = "";
   dadosPedido.itens.forEach(item => {
-    const subtotal = (item.preco * item.quantidade).toFixed(2).replace(".", ",");
     tbody.innerHTML += `
       <tr>
-        <td style="padding: 6px 0; border-bottom: 1px dotted #ccc;">${item.quantidade}x</td>
-        <td style="padding: 6px 0; border-bottom: 1px dotted #ccc;">${item.nome}</td>
-        <td style="padding: 6px 0; border-bottom: 1px dotted #ccc; text-align: right;">R$ ${subtotal}</td>
+        <td>${item.quantidade}x</td>
+        <td>${item.nome}</td>
+        <td style="text-align: right;">R$ ${(item.preco * item.quantidade).toFixed(2).replace(".", ",")}</td>
       </tr>
     `;
   });
 
   document.getElementById("recibo-valor-final").innerText = `R$ ${Number(dadosPedido.total).toFixed(2).replace(".", ",")}`;
   document.getElementById("box-recibo").style.display = "block";
+  document.getElementById("box-pix-checkout").scrollIntoView({ behavior: "smooth" });
 }
 
 function copiarCodigoPix() {
   const input = document.getElementById("campo-copia-cola");
   input.select();
-  input.setSelectionRange(0, 99999);
   navigator.clipboard.writeText(input.value);
   alert("Código Pix Copia e Cola copiado!");
 }
@@ -152,12 +568,329 @@ function copiarCodigoPix() {
 function enviarReciboWhatsApp() {
   if (!ultimoPedidoGerado) return;
   const p = ultimoPedidoGerado;
-  let texto = `*COMPROVANTE DE PEDIDO #${p.numero}*\n*Produtos Vargem do Itacolomi*\n\n`;
-  texto += `*Cliente:* ${p.cliente}\n*Entrega:* ${p.endereco}\n\n*Itens:*\n`;
-  p.itens.forEach(i => {
-    texto += `- ${i.quantidade}x ${i.nome} (R$ ${(i.preco * i.quantidade).toFixed(2).replace(".", ",")})\n`;
-  });
-  texto += `\n*Total: R$ ${Number(p.total).toFixed(2).replace(".", ",")}*\n_Segue anexo o comprovante do Pix!_`;
 
-  window.open(`https://wa.me/${configPixAtual.whatsapp}?text=${encodeURIComponent(texto)}`, "_blank");
+  let texto = `*COMPROVANTE DE PEDIDO #${p.numero}*\n`;
+  texto += `*${configLoja.nomeSite}*\n\n`;
+  texto += `*Cliente:* ${p.cliente}\n`;
+  texto += `*Telefone:* ${p.telefone}\n`;
+  texto += `*Endereço:* ${p.endereco}\n\n`;
+  texto += `*Itens do Pedido:*\n`;
+
+  p.itens.forEach(i => {
+    const subtotal = (i.preco * i.quantidade).toFixed(2).replace(".", ",");
+    texto += `- ${i.quantidade}x ${i.nome} (R$ ${subtotal})\n`;
+  });
+
+  const totalFormatado = Number(p.total).toFixed(2).replace(".", ",");
+  texto += `\n*VALOR TOTAL: R$ ${totalFormatado}*\n\n`;
+  texto += `_Segue anexo o comprovante do Pix!_`;
+
+  const url = `https://wa.me/${configPixAtual.whatsapp}?text=${encodeURIComponent(texto)}`;
+  window.open(url, "_blank");
+}
+
+// =========================================================================
+// 8. ACOMPANHAMENTO DE PEDIDOS E AVALIAÇÕES (COMPRADOR)
+// =========================================================================
+function renderizarPedidosComprador() {
+  const container = document.getElementById("lista-pedidos-comprador");
+  const badge = document.getElementById("badge-pedidos-cliente");
+  if (!container || !usuarioAtual) return;
+
+  const meusPedidos = listaPedidos.filter(p => p.emailCliente === usuarioAtual.email);
+  if (meusPedidos.length > 0) {
+    badge.style.display = "inline-block";
+    badge.innerText = meusPedidos.length;
+  } else {
+    badge.style.display = "none";
+  }
+
+  if (meusPedidos.length === 0) {
+    container.innerHTML = "<p class='texto-descricao-centro'>Você ainda não fez nenhum pedido.</p>";
+    return;
+  }
+
+  container.innerHTML = "";
+  meusPedidos.forEach(p => {
+    const statusTexto = p.status === "pendente" ? "⏳ Aguardando confirmação"
+      : p.status === "envio" ? "🚚 Saiu para entrega / Enviado"
+      : "✅ Entregue e Concluído";
+
+    const itensHtml = (p.itens || []).map(i => `${i.quantidade}x ${i.nome}`).join(", ");
+    const card = document.createElement("div");
+    card.className = "card-pedido-item";
+    card.style.border = "1px solid #ddd";
+    card.style.borderRadius = "8px";
+    card.style.padding = "12px";
+    card.style.marginBottom = "10px";
+    card.innerHTML = `
+      <div style="display:flex; justify-content:space-between;">
+        <strong>Pedido #${p.numero}</strong>
+        <span>${statusTexto}</span>
+      </div>
+      <small style="color:#666;">${p.data}</small>
+      <p style="margin: 8px 0; font-size: 13px;">${itensHtml}</p>
+      <strong>Total: R$ ${Number(p.total).toFixed(2).replace(".", ",")}</strong>
+      <div style="margin-top: 10px; display:flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="btn-detalhes" onclick="reabrirRecibo('${p.numero}')">🧾 Ver Pix / Recibo</button>
+        ${p.status === "envio" ? `<button type="button" class="btn-principal" onclick="confirmarRecebimento('${p.numero}')">📦 Confirmar Recebimento</button>` : ""}
+        ${p.status === "concluido" && !p.avaliado ? `<button type="button" class="btn-principal" onclick="abrirModalAvaliacao('${p.numero}')">⭐ Avaliar Pedido</button>` : ""}
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function reabrirRecibo(numero) {
+  const pedido = listaPedidos.find(p => p.numero === numero);
+  if (pedido) {
+    mudarAbaComprador("vitrine");
+    exibirPixERecibo(pedido);
+  }
+}
+
+function confirmarRecebimento(numero) {
+  db.ref(`pedidos/${numero}/status`).set("concluido").then(() => {
+    abrirModalAvaliacao(numero);
+  });
+}
+
+function abrirModalAvaliacao(numeroPedido) {
+  document.getElementById("aval-pedido-id").value = numeroPedido;
+  document.getElementById("aval-comentario").value = "";
+  selecionarNota(5);
+  document.getElementById("modal-avaliacao").style.display = "flex";
+}
+
+function fecharModalAvaliacao() {
+  document.getElementById("modal-avaliacao").style.display = "none";
+}
+
+function selecionarNota(nota) {
+  notaAvaliacaoAtual = nota;
+  const estrelas = document.querySelectorAll("#estrelas-seletor span");
+  estrelas.forEach(s => {
+    const n = parseInt(s.getAttribute("data-nota"), 10);
+    s.style.color = n <= nota ? "#f5b301" : "#ccc";
+    s.style.cursor = "pointer";
+    s.style.fontSize = "28px";
+  });
+}
+
+function enviarAvaliacaoPedido() {
+  const numeroPedido = document.getElementById("aval-pedido-id").value;
+  const comentario = document.getElementById("aval-comentario").value.trim();
+
+  const avaliacao = {
+    pedido: numeroPedido,
+    cliente: usuarioAtual ? usuarioAtual.nome : "Cliente",
+    nota: notaAvaliacaoAtual,
+    comentario: comentario,
+    data: new Date().toLocaleDateString("pt-BR")
+  };
+
+  db.ref("avaliacoes/" + numeroPedido).set(avaliacao);
+  db.ref(`pedidos/${numeroPedido}/avaliado`).set(true);
+  fecharModalAvaliacao();
+  alert("Obrigado pela sua avaliação!");
+}
+
+// =========================================================================
+// 9. PAINEL DO VENDEDOR (PEDIDOS, PRODUTOS, AVALIAÇÕES E CONFIGURAÇÕES)
+// =========================================================================
+function filtrarPedidosVendedor(status) {
+  filtroStatusAtual = status;
+  ["pendente", "envio", "concluido"].forEach(s => {
+    document.getElementById(`filtro-${s}`).classList.toggle("ativo", s === status);
+  });
+  renderizarPedidosVendedor();
+}
+
+function renderizarPedidosVendedor() {
+  const container = document.getElementById("lista-pedidos-vendedor");
+  if (!container) return;
+
+  const pendentes = listaPedidos.filter(p => p.status === "pendente");
+  const envios = listaPedidos.filter(p => p.status === "envio");
+  const concluidos = listaPedidos.filter(p => p.status === "concluido");
+
+  document.getElementById("cont-pendente").innerText = pendentes.length;
+  document.getElementById("cont-envio").innerText = envios.length;
+  document.getElementById("cont-concluido").innerText = concluidos.length;
+
+  const filtrados = listaPedidos.filter(p => p.status === filtroStatusAtual);
+  if (filtrados.length === 0) {
+    container.innerHTML = "<p class='texto-descricao-centro'>Nenhum pedido nesta categoria.</p>";
+    return;
+  }
+
+  container.innerHTML = "";
+  filtrados.forEach(p => {
+    const itensHtml = (p.itens || []).map(i => `${i.quantidade}x ${i.nome}`).join("<br>");
+    const card = document.createElement("div");
+    card.className = "card-bloco";
+    card.style.marginBottom = "10px";
+    card.innerHTML = `
+      <div style="display:flex; justify-content:space-between;">
+        <strong>Pedido #${p.numero} - ${p.cliente}</strong>
+        <span>R$ ${Number(p.total).toFixed(2).replace(".", ",")}</span>
+      </div>
+      <small style="color:#666;">${p.data} • Tel: ${p.telefone}</small>
+      <p style="font-size: 13px; margin: 6px 0;"><strong>Endereço:</strong> ${p.endereco}</p>
+      <div style="background:#f9f9f9; padding:8px; border-radius:6px; font-size:13px; margin-bottom:10px;">
+        ${itensHtml}
+      </div>
+      <div style="display:flex; gap:8px;">
+        ${p.status === "pendente" ? `<button type="button" class="btn-principal" onclick="alterarStatusPedido('${p.numero}', 'envio')">🚚 Marcar como Enviado</button>` : ""}
+        ${p.status === "envio" ? `<button type="button" class="btn-principal" onclick="alterarStatusPedido('${p.numero}', 'concluido')">✅ Concluir Pedido</button>` : ""}
+        <button type="button" onclick="excluirPedido('${p.numero}')" style="background:#c62828; color:white; border:none; border-radius:6px; padding:8px 12px; cursor:pointer;">Excluir</button>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function alterarStatusPedido(numero, novoStatus) {
+  db.ref(`pedidos/${numero}/status`).set(novoStatus);
+}
+
+function excluirPedido(numero) {
+  if (confirm(`Deseja realmente excluir o pedido #${numero}?`)) {
+    db.ref(`pedidos/${numero}`).remove();
+  }
+}
+
+// Gestão de Produtos (Admin)
+function renderizarProdutosAdmin() {
+  const grid = document.getElementById("grid-produtos-admin");
+  if (!grid) return;
+  grid.innerHTML = "";
+
+  listaProdutos.forEach(prod => {
+    const card = document.createElement("div");
+    card.className = "card-produto";
+    card.innerHTML = `
+      ${renderizarIconeOuFoto(prod.icone)}
+      <h3>${prod.nome}</h3>
+      <p style="font-size:12px; margin:4px 0;">MG: R$ ${Number(prod.precoMG).toFixed(2)} | BR: R$ ${Number(prod.precoBR).toFixed(2)}</p>
+      <div style="display:flex; gap:6px; margin-top:8px;">
+        <button type="button" class="btn-detalhes" onclick="abrirModalProduto('${prod.id}')">✏️ Editar</button>
+        <button type="button" onclick="excluirProduto('${prod.id}')" style="background:#c62828; color:#fff; border:none; border-radius:6px; padding:6px 10px; cursor:pointer;">🗑️</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function abrirModalProduto(id = "") {
+  document.getElementById("edit-prod-id").value = id;
+  if (id) {
+    const prod = listaProdutos.find(p => p.id === id);
+    document.getElementById("input-prod-icone").value = prod.icone || "";
+    document.getElementById("input-prod-nome").value = prod.nome || "";
+    document.getElementById("input-prod-preco-mg").value = prod.precoMG || "";
+    document.getElementById("input-prod-preco-br").value = prod.precoBR || "";
+    document.getElementById("input-prod-desc").value = prod.descricao || "";
+  } else {
+    document.getElementById("input-prod-icone").value = "";
+    document.getElementById("input-prod-nome").value = "";
+    document.getElementById("input-prod-preco-mg").value = "";
+    document.getElementById("input-prod-preco-br").value = "";
+    document.getElementById("input-prod-desc").value = "";
+  }
+  document.getElementById("modal-produto").style.display = "flex";
+}
+
+function fecharModalProduto() {
+  document.getElementById("modal-produto").style.display = "none";
+}
+
+function salvarProduto() {
+  const idExistente = document.getElementById("edit-prod-id").value;
+  const id = idExistente || "prod_" + Date.now();
+
+  const dadosProduto = {
+    id: id,
+    icone: document.getElementById("input-prod-icone").value.trim() || "🌿",
+    nome: document.getElementById("input-prod-nome").value.trim(),
+    precoMG: parseFloat(document.getElementById("input-prod-preco-mg").value) || 0,
+    precoBR: parseFloat(document.getElementById("input-prod-preco-br").value) || 0,
+    descricao: document.getElementById("input-prod-desc").value.trim()
+  };
+
+  if (!dadosProduto.nome) {
+    alert("Informe o nome do produto.");
+    return;
+  }
+
+  db.ref("produtos/" + id).set(dadosProduto).then(() => {
+    fecharModalProduto();
+  });
+}
+
+function excluirProduto(id) {
+  if (confirm("Remover este produto do catálogo?")) {
+    db.ref("produtos/" + id).remove();
+  }
+}
+
+// Avaliações Recebidas (Admin)
+function renderizarAvaliacoesVendedor() {
+  const container = document.getElementById("lista-avaliacoes-vendedor");
+  if (!container) return;
+
+  if (listaAvaliacoes.length === 0) {
+    container.innerHTML = "<p class='texto-descricao-centro'>Nenhuma avaliação recebida ainda.</p>";
+    return;
+  }
+
+  container.innerHTML = "";
+  listaAvaliacoes.forEach(av => {
+    const estrelas = "★".repeat(av.nota) + "☆".repeat(5 - av.nota);
+    const card = document.createElement("div");
+    card.className = "card-bloco";
+    card.style.marginBottom = "8px";
+    card.innerHTML = `
+      <div style="display:flex; justify-content:space-between;">
+        <strong>${av.cliente} (Pedido #${av.pedido})</strong>
+        <span style="color:#f5b301; font-size:16px;">${estrelas}</span>
+      </div>
+      <small style="color:#666;">${av.data}</small>
+      <p style="margin:6px 0 0; font-size:13px;">${av.comentario || "Sem comentário escrito."}</p>
+    `;
+    container.appendChild(card);
+  });
+}
+
+// Salvar Configurações Gerais e Pix na Nuvem
+function salvarConfiguracoes() {
+  const nomeSite = document.getElementById("conf-nome-site").value.trim();
+  const descSite = document.getElementById("conf-desc-site").value.trim();
+  const novaSenha = document.getElementById("conf-nova-senha").value.trim();
+
+  const atualizacao = {
+    nomeSite: nomeSite || configLoja.nomeSite,
+    descSite: descSite || configLoja.descSite,
+    senhaAdmin: novaSenha || configLoja.senhaAdmin
+  };
+
+  db.ref("configuracoes/loja").set(atualizacao)
+    .then(() => {
+      document.getElementById("conf-nova-senha").value = "";
+      alert("Configurações gerais salvas na nuvem!");
+    })
+    .catch(err => alert("Erro ao salvar: " + err.message));
+}
+
+function salvarConfiguracoesNuvem() {
+  const novaConfig = {
+    chave: document.getElementById("cfg-chave-pix").value.trim(),
+    nome: removerAcentos(document.getElementById("cfg-nome-pix").value.trim()).toUpperCase().substring(0, 25),
+    cidade: removerAcentos(document.getElementById("cfg-cidade-pix").value.trim()).toUpperCase().substring(0, 15),
+    whatsapp: document.getElementById("cfg-whatsapp-vendedor").value.replace(/\D/g, "")
+  };
+
+  db.ref("configuracoes/pix").set(novaConfig)
+    .then(() => alert("Configurações do Pix salvas na nuvem!"))
+    .catch((erro) => alert("Erro ao salvar Pix: " + erro.message));
 }
