@@ -101,46 +101,53 @@
 <body>
 
     <!-- TELA 1: ACESSO / LOGIN -->
-    <section id="tela-login" class="login-wrapper">
-        <div class="card-bloco card-login">
-            <span class="tag-badge-verde">🌿 ACESSO AO CATÁLOGO</span>
-            <h1 id="login-titulo-loja">Produtos Vargem do Itacolomi</h1>
-            <p class="texto-descricao">Entre para fazer seus pedidos ou gerenciar a loja.</p>
-
-            <form onsubmit="realizarLogin(event)" class="form-login">
-                <div class="campo-grupo">
-                    <label for="login-email">E-mail ou Usuário:</label>
-                    <input type="text" id="login-email" placeholder="Ex: cliente@email.com ou admin" required>
-                </div>
-
-                <div class="campo-grupo">
-                    <label for="login-senha">Senha:</label>
-                    <input type="password" id="login-senha" placeholder="Digite sua senha" required>
-                </div>
-
-                <div class="campo-grupo" id="grupo-nome-cadastro" style="display: none;">
-                    <label for="login-nome">Seu Nome Completo:</label>
-                    <input type="text" id="login-nome" placeholder="Como devemos te chamar?">
-                </div>
-
-                <label class="checkbox-lembrar">
-                    <input type="checkbox" id="login-lembrar" checked>
-                    <span>Salvar login neste dispositivo</span>
-                </label>
-
-                <button type="submit" class="btn-principal" id="btn-submit-login">Entrar</button>
-            </form>
-
-            <div class="login-alternar">
-                <button type="button" class="btn-link" id="btn-alternar-modo" onclick="alternarCadastroLogin()">
-                    Não tem conta? Criar cadastro de comprador
-                </button>
+    <section id="tela-login" class="login-wrapper animar-aba">
+        <div class="card-bloco card-login" style="overflow: hidden; padding: 0;">
+            <!-- Foto de Capa no Login (aparece se cadastrada) -->
+            <div id="login-capa-wrapper" class="capa-banner-wrapper" style="display: none; max-height: 150px;">
+                <img id="login-capa-img" src="" alt="Capa da Loja">
             </div>
 
-            <div class="dica-acesso-teste">
-                <small><strong>Acesso rápido para teste:</strong><br>
-                Vendedor: <code>admin</code> / senha <code>1234</code><br>
-                Comprador: qualquer e-mail e senha (ou cadastre-se acima)</small>
+            <div style="padding: 24px;">
+                <span class="tag-badge-verde">🌿 ACESSO AO CATÁLOGO</span>
+                <h1 id="login-titulo-loja">Produtos Vargem do Itacolomi</h1>
+                <p class="texto-descricao">Entre para fazer seus pedidos ou gerenciar a loja.</p>
+
+                <form onsubmit="realizarLogin(event)" class="form-login">
+                    <div class="campo-grupo">
+                        <label for="login-email">E-mail ou Usuário:</label>
+                        <input type="text" id="login-email" placeholder="Ex: cliente@email.com ou admin" required>
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label for="login-senha">Senha:</label>
+                        <input type="password" id="login-senha" placeholder="Digite sua senha" required>
+                    </div>
+
+                    <div class="campo-grupo" id="grupo-nome-cadastro" style="display: none;">
+                        <label for="login-nome">Seu Nome Completo:</label>
+                        <input type="text" id="login-nome" placeholder="Como devemos te chamar?">
+                    </div>
+
+                    <label class="checkbox-lembrar">
+                        <input type="checkbox" id="login-lembrar" checked>
+                        <span>Salvar login neste dispositivo</span>
+                    </label>
+
+                    <button type="submit" class="btn-principal" id="btn-submit-login">Entrar</button>
+                </form>
+
+                <div class="login-alternar">
+                    <button type="button" class="btn-link" id="btn-alternar-modo" onclick="alternarCadastroLogin()">
+                        Não tem conta? Criar cadastro de comprador
+                    </button>
+                </div>
+
+                <div class="dica-acesso-teste">
+                    <small><strong>Acesso rápido para teste:</strong><br>
+                    Vendedor: <code>admin</code> / senha <code>1234</code><br>
+                    Comprador: qualquer e-mail e senha (ou cadastre-se acima)</small>
+                </div>
             </div>
         </div>
     </section>
@@ -157,14 +164,21 @@
     </header>
 
     <!-- TELA 2: PERFIL DO COMPRADOR -->
-    <main id="area-comprador" class="main-container" style="display: none;">
+    <main id="area-comprador" class="main-container animar-aba" style="display: none;">
         
-        <div class="card-bloco card-topo">
-            <span class="tag-badge">🌿 TRADIÇÃO E QUALIDADE ARTESANAL</span>
-            <h1 id="topo-titulo">Produtos Vargem do Itacolomi</h1>
-            <p class="texto-descricao" id="topo-descricao" style="color: #e8f5e9;">
-                Escolha seus produtos, acompanhe o envio e confirme o recebimento direto por aqui.
-            </p>
+        <div class="card-bloco card-topo-com-capa">
+            <!-- Imagem de Capa da Loja (Canva) -->
+            <div id="vitrine-capa-wrapper" class="capa-banner-wrapper" style="display: none;">
+                <img id="vitrine-capa-img" src="" alt="Capa Produtos Vargem do Itacolomi">
+            </div>
+
+            <div class="capa-conteudo-sobreposto">
+                <span class="tag-badge">🌿 TRADIÇÃO E QUALIDADE ARTESANAL</span>
+                <h1 id="topo-titulo" style="margin: 8px 0 4px;">Produtos Vargem do Itacolomi</h1>
+                <p class="texto-descricao" id="topo-descricao" style="color: #e8f5e9; margin: 0;">
+                    Escolha seus produtos, acompanhe o envio e confirme o recebimento direto por aqui.
+                </p>
+            </div>
         </div>
 
         <!-- Abas do Comprador: Vitrine vs Meus Pedidos -->
@@ -176,7 +190,7 @@
         </div>
 
         <!-- Sub-tela Comprador: Vitrine -->
-        <div id="sub-comprador-vitrine">
+        <div id="sub-comprador-vitrine" class="animar-aba">
             <!-- CEP discreto -->
             <div class="card-bloco bloco-cep">
                 <label for="input-cep-cliente" style="font-weight: bold; color: #2e4d30; display: block; margin-bottom: 6px;">
@@ -219,7 +233,7 @@
             </div>
 
             <!-- PAGAMENTO VIA PIX (QR CODE + COPIA E COLA) -->
-            <div id="box-pix-checkout" class="card-bloco" style="display: none; text-align: center; border: 2px solid #2e4d30;">
+            <div id="box-pix-checkout" class="card-bloco animar-aba" style="display: none; text-align: center; border: 2px solid #2e4d30;">
                 <h2 class="titulo-secao" style="justify-content: center;">💠 Pagamento via Pix</h2>
                 <p style="font-size: 13px; color: #555; margin-bottom: 12px;">
                     Escaneie o QR Code no aplicativo do seu banco ou copie o código abaixo:
@@ -230,7 +244,7 @@
             </div>
 
             <!-- COMPROVANTE / RECIBO DIGITAL DO PEDIDO -->
-            <div id="box-recibo" class="recibo-card" style="display: none;">
+            <div id="box-recibo" class="recibo-card animar-aba" style="display: none;">
                 <div class="recibo-header">
                     <h3>PRODUTOS VARGEM DO ITACOLOMI</h3>
                     <small>Tradição e Qualidade Artesanal • Mariana - MG</small>
@@ -261,7 +275,7 @@
         </div>
 
         <!-- Sub-tela Comprador: Meus Pedidos -->
-        <div id="sub-comprador-pedidos" style="display: none;">
+        <div id="sub-comprador-pedidos" class="animar-aba" style="display: none;">
             <div class="card-bloco">
                 <h2 class="titulo-secao">📦 Acompanhamento dos Meus Pedidos</h2>
                 <div id="lista-pedidos-comprador" class="lista-pedidos-cards"></div>
@@ -271,7 +285,7 @@
     </main>
 
     <!-- TELA 3: PERFIL DO VENDEDOR / ADMINISTRADOR -->
-    <main id="area-vendedor" class="main-container" style="display: none;">
+    <main id="area-vendedor" class="main-container animar-aba" style="display: none;">
         
         <div class="card-bloco card-topo-admin">
             <span class="tag-badge">⚙️ PAINEL DO VENDEDOR</span>
@@ -288,7 +302,7 @@
         </div>
 
         <!-- Aba Vendedor 1: Pedidos por Status -->
-        <div id="sub-vendedor-pedidos">
+        <div id="sub-vendedor-pedidos" class="animar-aba">
             <div class="filtros-status">
                 <button type="button" class="filtro-btn ativo" id="filtro-pendente" onclick="filtrarPedidosVendedor('pendente')">
                     ⏳ Pendentes (<span id="cont-pendente">0</span>)
@@ -305,7 +319,7 @@
         </div>
 
         <!-- Aba Vendedor 2: Catálogo de Produtos -->
-        <div id="sub-vendedor-produtos" style="display: none;">
+        <div id="sub-vendedor-produtos" class="animar-aba" style="display: none;">
             <div class="card-bloco">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
                     <h2 class="titulo-secao" style="margin: 0;">Produtos Cadastrados</h2>
@@ -316,15 +330,52 @@
         </div>
 
         <!-- Aba Vendedor 3: Avaliações Recebidas -->
-        <div id="sub-vendedor-avaliacoes" style="display: none;">
+        <div id="sub-vendedor-avaliacoes" class="animar-aba" style="display: none;">
             <div class="card-bloco">
                 <h2 class="titulo-secao">⭐ Avaliações dos Compradores</h2>
                 <div id="lista-avaliacoes-vendedor" class="lista-pedidos-cards"></div>
             </div>
         </div>
 
-        <!-- Aba Vendedor 4: Configurações da Loja -->
-        <div id="sub-vendedor-config" style="display: none;">
+        <!-- Aba Vendedor 4: Configurações da Loja e Foto de Capa -->
+        <div id="sub-vendedor-config" class="animar-aba" style="display: none;">
+            
+            <!-- FOTO DE CAPA DA LOJA (CANVA) -->
+            <div class="card-bloco">
+                <h2 class="titulo-secao">🖼️ Foto de Capa da Loja (Canva)</h2>
+                <p style="font-size: 12px; color: #555; margin-top: 0;">
+                    Crie uma arte no Canva (recomendado <strong>1200 x 360 px</strong>), arraste abaixo e enquadre na moldura panorâmica.
+                </p>
+
+                <div id="dropzone-capa" style="border: 2px dashed #2e4d30; border-radius: 8px; padding: 10px; text-align: center; background: #f4f8f4; margin-bottom: 10px;">
+                    <div id="instrucao-upload-capa" onclick="document.getElementById('input-capa-arquivo').click()" style="cursor: pointer; padding: 12px;">
+                        <span style="font-size: 12px; color: #2e4d30; font-weight: bold;">
+                            📁 Clique para escolher a arte do Canva ou arraste aqui
+                        </span>
+                    </div>
+
+                    <input type="file" id="input-capa-arquivo" accept="image/*" style="display: none;" onchange="carregarCapaNoEditor(this.files[0])">
+
+                    <div id="editor-capa-wrapper" style="display: none; flex-direction: column; align-items: center; gap: 8px;">
+                        <span style="font-size: 11px; font-weight: bold; color: #2e4d30;">✋ Arraste a imagem para enquadrar a capa</span>
+                        <canvas id="canvas-editor-capa" width="340" height="140" style="border-radius: 6px; cursor: grab; touch-action: none; max-width: 100%; background: #222;"></canvas>
+                        <div style="display: flex; align-items: center; gap: 8px; width: 100%; max-width: 320px;">
+                            <span style="font-size: 12px;">🔍 Zoom:</span>
+                            <input type="range" id="slider-zoom-capa" min="0.2" max="3" step="0.05" value="1" oninput="ajustarZoomCapa(this.value)" style="flex: 1;">
+                            <button type="button" onclick="document.getElementById('input-capa-arquivo').click()" style="font-size: 11px; padding: 4px 8px; border-radius: 4px; border: 1px solid #999; background: #fff; cursor: pointer;">Trocar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <input type="text" id="conf-capa-url" placeholder="Ou cole o link direto da imagem de capa" class="input-padrao" style="margin-bottom: 10px;">
+                
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="btn-principal" onclick="salvarCapaLoja()" style="flex: 1;">💾 Salvar Foto de Capa</button>
+                    <button type="button" onclick="removerCapaLoja()" style="background: #c62828; color: #fff; border: none; border-radius: 8px; padding: 0 14px; cursor: pointer; font-weight: bold;">Remover</button>
+                </div>
+            </div>
+
+            <!-- CONFIGURAÇÕES GERAIS -->
             <div class="card-bloco">
                 <h2 class="titulo-secao">🔧 Configurações Gerais</h2>
                 <div style="display: flex; flex-direction: column; gap: 10px;">
