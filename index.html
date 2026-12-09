@@ -1,3423 +1,584 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Produtos Vargem do Itacolomi — Loja Oficial</title>
-
-  <link rel="icon" type="image/png" href="logo-itacolomi.png">
-  <meta property="og:title" content="Produtos Vargem do Itacolomi — Naturais & de Qualidade">
-  <meta property="og:description" content="Mel puro silvestre, queijos artesanais, ovos caipiras e cachaça da serra direto para a sua mesa.">
-  <meta property="og:image" content="capa-1200x300.jpg">
-  <meta property="og:type" content="website">
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout Pix & Recibo Profissional</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --accent: #38bdf8;
+      --border: rgba(148, 163, 184, 0.18);
+      --danger: #ef4444;
     }
 
-    :root {
-      --cor-fundo: #FFF9EE;
-      --cor-superficie: #FFFFFF;
-      --cor-primaria: #3A2618;
-      --cor-dourado: #D9A74A;
-      --cor-verde: #5F7A38;
-      --cor-verde-hover: #4C632B;
-      --cor-perigo: #C93B2B;
-      --cor-texto: #2B1D12;
-      --cor-texto-suave: #665344;
-      --borda: #E6D8C3;
-      --promo-borda: #D97706;
-      --promo-fundo: #FFFBEB;
-      --promo-badge: #B45309;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
 
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background-color: var(--cor-fundo);
-      color: var(--cor-texto);
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
+      background: linear-gradient(135deg, #0b1120, #111827);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px;
     }
 
     .container {
-      width: 100%;
-      max-width: 1200px;
+      max-width: 960px;
       margin: 0 auto;
-      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
     }
 
-    /* ================= NAVBAR ================= */
-    .navbar-wrapper {
-      position: sticky;
-      top: 0;
-      z-index: 900;
-      background-color: rgba(58, 38, 24, 0.96);
-      backdrop-filter: blur(10px);
-      color: #FFF9EE;
-      box-shadow: 0 2px 14px rgba(0, 0, 0, 0.16);
+    @media (max-width: 820px) {
+      .container { grid-template-columns: 1fr; }
     }
 
-    .navbar {
-      height: 66px;
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 { font-size: 1.35rem; margin-bottom: 6px; }
+    h2 { font-size: 1.05rem; margin-bottom: 14px; color: #e2e8f0; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; }
+
+    .item-row {
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
       gap: 12px;
     }
 
-    .marca-texto {
-      color: var(--cor-dourado);
-      font-weight: 700;
-      font-size: 1.08rem;
-      text-decoration: none;
-      letter-spacing: 0.02em;
+    .item-title { font-weight: 600; font-size: 0.95rem; }
+    .item-meta { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+    .item-price { font-weight: 700; color: #34d399; white-space: nowrap; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
     }
 
-    .navbar-acoes {
+    .full { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    input:focus, select:focus { border-color: var(--accent); }
+
+    .total-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 10px;
     }
 
-    .btn-painel-nav {
-      background: rgba(217, 167, 74, 0.18);
-      border: 1px solid var(--cor-dourado);
-      color: var(--cor-dourado);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: none;
-    }
+    .total-val { font-size: 1.35rem; font-weight: 800; color: #34d399; }
 
-    .btn-painel-nav.visivel {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-conta {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #FFF9EE;
-      padding: 5px 12px 5px 6px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-size: 0.86rem;
-      font-weight: 600;
-      transition: background 0.2s;
-    }
-
-    .btn-conta:hover {
-      background: rgba(255, 255, 255, 0.2);
-    }
-
-    .avatar-conta {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      object-fit: cover;
-    }
-
-    .btn-carrinho-topo {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background-color: var(--cor-dourado);
-      color: var(--cor-primaria);
+    .btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 13px 16px;
       border: none;
-      padding: 8px 14px;
-      border-radius: 999px;
+      border-radius: 12px;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.98rem;
       cursor: pointer;
-      transition: background 0.2s, transform 0.15s;
-    }
-
-    .btn-carrinho-topo:hover {
-      background-color: #e5b65c;
-    }
-
-    .badge-carrinho {
-      background-color: var(--cor-primaria);
-      color: #FFF9EE;
-      font-size: 0.78rem;
-      font-weight: 800;
-      min-width: 22px;
-      height: 22px;
-      padding: 0 6px;
-      border-radius: 999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.2s;
-    }
-
-    .badge-pulse {
-      transform: scale(1.3);
-    }
-
-    /* ================= PAINEL DO VENDEDOR / COMPRADOR ================= */
-    .painel-usuario-wrapper {
-      display: none;
-      background-color: var(--cor-superficie);
-      border-bottom: 2px solid var(--cor-dourado);
-      padding: 28px 0;
-      box-shadow: 0 6px 20px rgba(58, 38, 24, 0.08);
-    }
-
-    .painel-usuario-wrapper.aberto {
-      display: block;
-    }
-
-    .painel-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 20px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--borda);
-    }
-
-    .painel-header h2 {
-      color: var(--cor-primaria);
-      font-size: 1.4rem;
-    }
-
-    .tag-perfil {
-      background-color: var(--cor-verde);
-      color: #fff;
-      font-size: 0.75rem;
-      padding: 3px 10px;
-      border-radius: 999px;
-      text-transform: uppercase;
-      font-weight: 700;
-      margin-left: 8px;
-    }
-
-    .btn-sair {
-      background-color: transparent;
-      border: 1px solid var(--cor-perigo);
-      color: var(--cor-perigo);
-      padding: 7px 14px;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-fechar-painel {
-      background-color: var(--cor-fundo);
-      border: 1px solid var(--borda);
-      color: var(--cor-primaria);
-      padding: 7px 14px;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .grid-vendedor {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 24px;
-    }
-
-    @media (min-width: 900px) {
-      .grid-vendedor {
-        grid-template-columns: 430px 1fr;
-      }
-    }
-
-    .card-admin {
-      background-color: var(--cor-fundo);
-      border: 1px solid var(--borda);
-      border-radius: 12px;
-      padding: 20px;
-    }
-
-    .card-admin h3 {
-      color: var(--cor-primaria);
-      margin-bottom: 14px;
-      font-size: 1.1rem;
-    }
-
-    .form-admin {
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-    }
-
-    .form-admin label {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--cor-primaria);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .form-admin input,
-    .form-admin select,
-    .form-admin textarea {
-      padding: 9px 12px;
-      border: 1px solid var(--borda);
-      border-radius: 8px;
-      font-size: 0.9rem;
-      background-color: #fff;
-      font-family: inherit;
-    }
-
-    .grid-dois-campos {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
       gap: 10px;
+      transition: transform 0.12s ease, background 0.2s ease, opacity 0.2s ease;
     }
 
-    .toggle-promocao-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: #fff;
-      border: 1px solid var(--borda);
-      border-radius: 10px;
-      padding: 10px 12px;
-      cursor: pointer;
-    }
+    .btn-primary { background: var(--primary); color: #052e16; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); color: #fff; }
+    .btn-secondary { background: #1e293b; color: var(--text); border: 1px solid var(--border); margin-top: 10px; }
+    .btn-secondary:hover:not(:disabled) { background: #334155; }
+    .btn:disabled { opacity: 0.7; cursor: not-allowed; }
 
-    .toggle-promocao-box input[type="checkbox"] {
+    /* Spinner profissional */
+    .spinner {
       width: 18px;
       height: 18px;
-      accent-color: var(--promo-badge);
-      cursor: pointer;
+      border: 2.5px solid rgba(255, 255, 255, 0.25);
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
     }
 
-    .aba-promocao-ativa {
-      display: none;
-      background-color: var(--promo-fundo);
-      border: 1px solid var(--promo-borda);
-      border-radius: 10px;
-      padding: 12px;
-      gap: 10px;
-      flex-direction: column;
-    }
-
-    .aba-promocao-ativa.visivel {
-      display: flex;
-    }
-
-    .preview-desconto-calc {
-      background: #fff;
-      border: 1px dashed var(--promo-borda);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.82rem;
-      color: var(--promo-badge);
-      font-weight: 700;
-    }
-
-    .preview-upload-box {
-      display: none;
-      align-items: center;
-      gap: 10px;
-      background: #fff;
-      border: 1px dashed var(--borda);
-      padding: 8px 10px;
-      border-radius: 8px;
-    }
-
-    .preview-upload-box.visivel {
-      display: flex;
-    }
-
-    .preview-upload-box img {
-      width: 52px;
-      height: 52px;
-      object-fit: cover;
-      border-radius: 6px;
-      flex-shrink: 0;
-    }
-
-    .status-nuvem-texto {
-      font-size: 0.78rem;
-      color: var(--cor-texto-suave);
-      margin-top: 2px;
-    }
-
-    .status-nuvem-texto.ok {
-      color: var(--cor-verde);
-      font-weight: 700;
-    }
-
-    .status-nuvem-texto.aviso {
-      color: var(--promo-badge);
-      font-weight: 700;
-    }
-
-    .box-backup-catalogo {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px dashed var(--borda);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .btn-secundario-admin {
-      background: #fff;
-      border: 1px solid var(--cor-primaria);
-      color: var(--cor-primaria);
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-secundario-admin:hover {
-      background: var(--cor-dourado);
-      border-color: var(--cor-dourado);
-    }
-
-    .lista-admin-itens {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 410px;
-      overflow-y: auto;
-    }
-
-    .item-admin-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      background: #fff;
-      padding: 10px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--borda);
-    }
-
-    .item-admin-acoes {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-
-    .btn-editar-item {
-      background-color: var(--cor-fundo);
-      border: 1px solid var(--cor-primaria);
-      color: var(--cor-primaria);
-      padding: 5px 10px;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-editar-item:hover {
-      background-color: var(--cor-dourado);
-      border-color: var(--cor-dourado);
-    }
-
-    .pedido-card {
-      background: #fff;
-      border: 1px solid var(--borda);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 10px;
-    }
-
-    .pedido-topo {
-      display: flex;
-      justify-content: space-between;
-      font-weight: 700;
-      color: var(--cor-primaria);
-      margin-bottom: 6px;
-    }
-
-    /* ================= CAPA ================= */
-    .topo {
-      padding-top: 20px;
-    }
-
-    .banner-capa {
-      width: 100%;
-      border-radius: 16px;
-      overflow: hidden;
-      background-color: var(--cor-primaria);
-      box-shadow: 0 8px 24px rgba(58, 38, 24, 0.14);
-    }
-
-    .banner-capa img {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    /* ================= BARRA OBRIGATÓRIA DE CEP ================= */
-    .faixa-cep-obrigatorio {
-      margin-top: 22px;
-      background-color: var(--cor-superficie);
-      border: 1px solid var(--borda);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 6px 20px rgba(58, 38, 24, 0.06);
-    }
-
-    .faixa-cep-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    @media (min-width: 820px) {
-      .faixa-cep-grid {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-      }
-    }
-
-    .faixa-cep-texto h2 {
-      font-size: 1.1rem;
-      color: var(--cor-primaria);
-      margin-bottom: 4px;
-    }
-
-    .faixa-cep-texto p {
-      font-size: 0.88rem;
-      color: var(--cor-texto-suave);
-    }
-
-    .pill-frete-gratis {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background-color: #EDF4E4;
-      color: var(--cor-verde);
-      border: 1px solid rgba(95, 122, 56, 0.28);
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 6px;
-    }
-
-    .controles-cep-topo {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .controles-cep-topo input {
-      width: 185px;
-      padding: 10px 12px;
-      border: 1px solid var(--borda);
-      border-radius: 10px;
-      font-size: 0.94rem;
-      font-weight: 600;
-      color: var(--cor-primaria);
-      background-color: var(--cor-fundo);
-    }
-
-    .btn-validar-cep {
-      padding: 10px 18px;
-      background-color: var(--cor-primaria);
-      color: #FFF9EE;
-      border: none;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .btn-validar-cep:hover {
-      background-color: #4d3320;
-    }
-
-    .sugestao-cep-box {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background-color: #FFFDF7;
-      border: 1px dashed var(--cor-dourado);
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: 0.86rem;
-    }
-
-    .sugestao-cep-box.visivel {
-      display: flex;
-    }
-
-    .endereco-confirmado-bar {
-      margin-top: 14px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      display: none;
-      background-color: var(--cor-fundo);
-      border: 1px solid var(--borda);
-    }
-
-    .endereco-confirmado-bar.visivel {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .endereco-confirmado-bar.valido {
-      background-color: #F4F8EE;
-      border-color: rgba(95, 122, 56, 0.35);
-    }
-
-    .endereco-confirmado-bar.alerta {
-      background-color: #FEF2F2;
-      border-color: rgba(201, 59, 43, 0.35);
-      color: var(--cor-perigo);
-    }
-
-    .tag-regiao-ativa {
-      background-color: var(--cor-primaria);
-      color: var(--cor-dourado);
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    /* ================= BUSCA E FILTROS ================= */
-    .secao {
-      padding: 34px 0 64px 0;
-    }
-
-    .cabecalho-secao {
-      text-align: center;
-      max-width: 680px;
-      margin: 0 auto 28px auto;
-    }
-
-    .cabecalho-secao h1 {
-      font-size: 1.8rem;
-      color: var(--cor-primaria);
-      margin-bottom: 6px;
-      letter-spacing: -0.01em;
-    }
-
-    .cabecalho-secao p {
-      color: var(--cor-texto-suave);
-    }
-
-    .barra-filtros {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin-bottom: 28px;
-    }
-
-    .campo-busca-wrapper {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .campo-busca-wrapper svg {
-      position: absolute;
-      left: 14px;
-      color: var(--cor-texto-suave);
-    }
-
-    .campo-busca-wrapper input {
-      width: 100%;
-      padding: 11px 14px 11px 42px;
-      border: 1px solid var(--borda);
-      border-radius: 10px;
-      background-color: var(--cor-superficie);
-      font-size: 0.95rem;
-      color: var(--cor-texto);
-    }
-
-    .filtros-categorias {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .chip-filtro {
-      padding: 8px 16px;
-      border-radius: 999px;
-      border: 1px solid var(--borda);
-      background-color: var(--cor-superficie);
-      color: var(--cor-primaria);
-      font-weight: 600;
-      font-size: 0.86rem;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .chip-filtro:hover {
-      border-color: var(--cor-primaria);
-    }
-
-    .chip-filtro.ativo {
-      background-color: var(--cor-primaria);
-      color: #FFF9EE;
-      border-color: var(--cor-primaria);
-    }
-
-    /* ================= CARDS DE PRODUTO ================= */
-    .grid-produtos {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 24px;
-    }
-
-    .card-produto {
-      background-color: var(--cor-superficie);
-      border: 1px solid var(--borda);
-      border-radius: 16px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
-    }
-
-    .card-produto:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 26px rgba(58, 38, 24, 0.1);
-    }
-
-    .card-produto.sem-promocao {
-      border: 1px solid var(--borda);
-      background-color: var(--cor-superficie);
-    }
-
-    .card-produto.em-promocao {
-      border: 2px solid var(--promo-borda);
-      background: linear-gradient(180deg, #FFFDF7 0%, #FFFFFF 48%);
-      box-shadow: 0 10px 26px rgba(180, 83, 9, 0.13);
-    }
-
-    .card-produto.em-promocao:hover {
-      box-shadow: 0 14px 30px rgba(180, 83, 9, 0.2);
-    }
-
-    .card-imagem-box {
-      position: relative;
-      width: 100%;
-      height: 205px;
-      overflow: hidden;
-      background-color: #F4EAD8;
-    }
-
-    .card-imagem-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.4s ease;
-    }
-
-    .card-produto:hover .card-imagem-box img {
-      transform: scale(1.06);
-    }
-
-    .selo-novo {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      background-color: var(--cor-verde);
-      color: #FFFFFF;
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 999px;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
-      z-index: 2;
-    }
-
-    .selo-promocao {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      background-color: var(--promo-badge);
-      color: #FFFBEB;
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 999px;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      box-shadow: 0 2px 8px rgba(180, 83, 9, 0.35);
-      z-index: 2;
-    }
-
-    .banner-destaque-promo {
-      background-color: var(--promo-fundo);
-      border-bottom: 1px solid rgba(217, 119, 6, 0.28);
-      color: var(--promo-badge);
-      font-size: 0.76rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      padding: 6px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .card-corpo {
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      justify-content: space-between;
-    }
-
-    .card-categoria {
-      font-size: 0.74rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--cor-verde);
-    }
-
-    .card-produto h3 {
-      font-size: 1.15rem;
-      color: var(--cor-primaria);
-      margin: 4px 0 6px 0;
-    }
-
-    .card-produto p {
-      font-size: 0.9rem;
-      color: var(--cor-texto-suave);
-      margin-bottom: 12px;
-    }
-
-    .card-avaliacao {
-      font-size: 0.82rem;
-      color: #B67B1B;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .btn-avaliar-link {
-      background: none;
-      border: none;
-      color: var(--cor-texto-suave);
-      font-size: 0.8rem;
-      font-weight: 600;
-      text-decoration: underline;
-      cursor: pointer;
-      padding: 0;
-      margin-bottom: 10px;
-      display: inline-block;
-      text-align: left;
-    }
-
-    .btn-avaliar-link:hover {
-      color: var(--cor-primaria);
-    }
-
-    .bloco-preco-padrao {
-      margin-bottom: 12px;
-    }
-
-    .card-preco {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: var(--cor-primaria);
-      line-height: 1.2;
-    }
-
-    .subinfo-frete-embutido {
-      font-size: 0.76rem;
-      color: var(--cor-verde);
-      font-weight: 700;
-      margin-top: 3px;
-    }
-
-    .bloco-preco-promocional {
-      background-color: var(--promo-fundo);
-      border: 1px solid rgba(217, 119, 6, 0.3);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-    }
-
-    .linha-preco-de {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.82rem;
-      color: var(--cor-texto-suave);
-    }
-
-    .preco-antigo-riscado {
-      text-decoration: line-through;
-      color: #8C7765;
-    }
-
-    .pill-porcentagem-off {
-      background-color: var(--promo-badge);
-      color: #FFFFFF;
-      font-size: 0.74rem;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    .preco-promocional-destaque {
-      font-size: 1.42rem;
-      font-weight: 900;
-      color: var(--promo-badge);
-      line-height: 1.25;
-      margin-top: 2px;
-    }
-
-    .controle-qtd {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background-color: var(--cor-fundo);
-      border: 1px solid var(--borda);
-      border-radius: 8px;
-      padding: 4px;
-      margin-bottom: 10px;
-    }
-
-    .btn-qtd {
+    .spinner-lg {
       width: 34px;
       height: 34px;
-      border: none;
-      background-color: var(--cor-superficie);
-      color: var(--cor-primaria);
-      font-size: 1.15rem;
-      font-weight: 700;
-      border-radius: 6px;
-      cursor: pointer;
+      border-width: 3.5px;
+      color: var(--accent);
     }
 
-    .btn-qtd:hover {
-      background-color: var(--cor-dourado);
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Overlay / Card de processamento */
+    .processing-box {
+      display: none;
+      background: var(--card-2);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 16px;
     }
 
-    .valor-qtd {
-      font-weight: 700;
-      font-size: 1rem;
-    }
+    .processing-box.active { display: block; animation: fadeIn 0.25s ease; }
 
-    .acoes-card {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .btn-adicionar {
-      width: 100%;
-      padding: 10px;
-      background-color: var(--cor-primaria);
-      color: #FFF9EE;
-      border: none;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-
-    .btn-comprar-direto {
-      width: 100%;
-      padding: 10px;
-      background-color: var(--cor-verde);
-      color: #FFFFFF;
-      border: none;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-
-    /* ================= GAVETA DO CARRINHO ================= */
-    .overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(20, 12, 6, 0.55);
-      z-index: 1000;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s;
-    }
-
-    .overlay.ativo {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .gaveta-carrinho {
-      position: fixed;
-      top: 0;
-      right: 0;
-      width: 100%;
-      max-width: 440px;
-      height: 100vh;
-      background-color: var(--cor-superficie);
-      z-index: 1001;
-      display: flex;
-      flex-direction: column;
-      transform: translateX(100%);
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-      box-shadow: -8px 0 30px rgba(0, 0, 0, 0.2);
-    }
-
-    .gaveta-carrinho.aberta {
-      transform: translateX(0);
-    }
-
-    .gaveta-topo {
-      padding: 18px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background-color: var(--cor-primaria);
-      color: #FFF9EE;
-    }
-
-    .btn-fechar {
-      background: none;
-      border: none;
-      color: inherit;
-      font-size: 1.7rem;
-      line-height: 1;
-      cursor: pointer;
-    }
-
-    .barra-frete-gratis {
-      background-color: #EDF4E4;
-      padding: 12px 20px;
-      border-bottom: 1px solid var(--borda);
-      font-size: 0.85rem;
-      color: var(--cor-verde);
-      font-weight: 700;
-    }
-
-    .gaveta-corpo {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px 20px;
-    }
-
-    .carrinho-vazio {
-      text-align: center;
-      color: var(--cor-texto-suave);
-      margin-top: 60px;
-    }
-
-    .item-carrinho {
+    .proc-header {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--borda);
-    }
-
-    .item-carrinho-thumb {
-      width: 54px;
-      height: 54px;
-      border-radius: 8px;
-      object-fit: cover;
-      flex-shrink: 0;
-    }
-
-    .item-carrinho-info {
-      flex: 1;
-    }
-
-    .item-carrinho-info h4 {
-      font-size: 0.94rem;
-      color: var(--cor-primaria);
-    }
-
-    .item-carrinho-info span {
-      font-size: 0.82rem;
-      color: var(--cor-texto-suave);
-    }
-
-    .item-carrinho-controles {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-mini-qtd {
-      width: 26px;
-      height: 26px;
-      border: 1px solid var(--borda);
-      background: var(--cor-fundo);
-      border-radius: 6px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-remover {
-      background: none;
-      border: none;
-      color: var(--cor-perigo);
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      margin-left: 4px;
-      text-decoration: underline;
-    }
-
-    .gaveta-rodape {
-      padding: 16px 20px 20px 20px;
-      border-top: 1px solid var(--borda);
-      background-color: var(--cor-fundo);
-    }
-
-    .box-frete {
       margin-bottom: 14px;
-      padding-bottom: 12px;
-      border-bottom: 1px dashed var(--borda);
     }
 
-    .box-frete label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: var(--cor-primaria);
+    .steps { list-style: none; display: grid; gap: 8px; font-size: 0.88rem; }
+    .step { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+    .step.active { color: var(--accent); font-weight: 600; }
+    .step.done { color: #34d399; }
+
+    /* Caixa Pix */
+    .pix-box {
+      display: none;
+      background: var(--card-2);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 16px;
+      text-align: center;
     }
 
-    .linha-cep {
+    .pix-box.active { display: block; animation: fadeIn 0.25s ease; }
+
+    .qr-placeholder {
+      width: 164px;
+      height: 164px;
+      margin: 12px auto;
+      background: #fff;
+      color: #0f172a;
+      border-radius: 12px;
       display: flex;
-      gap: 6px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 10px;
+      border: 4px solid #10b981;
+    }
+
+    .pix-code {
+      background: #0f172a;
+      border: 1px dashed var(--border);
+      padding: 10px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.78rem;
+      word-break: break-all;
+      color: #cbd5e1;
+      margin: 10px 0;
+    }
+
+    /* Recibo */
+    .receipt-box {
+      display: none;
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 16px;
+    }
+
+    .receipt-box.active { display: block; animation: fadeIn 0.3s ease; }
+    .receipt-top { display: flex; justify-content: space-between; border-bottom: 1px dashed #cbd5e1; padding-bottom: 10px; margin-bottom: 12px; }
+    .receipt-line { display: flex; justify-content: space-between; font-size: 0.88rem; margin: 6px 0; }
+    .receipt-total { display: flex; justify-content: space-between; font-size: 1.05rem; font-weight: 800; border-top: 2px solid #0f172a; padding-top: 10px; margin-top: 10px; }
+
+    /* Simulador de notificação no telefone do vendedor */
+    .phone-alert {
+      margin-top: 16px;
+      background: #090d16;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .phone-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
       margin-bottom: 8px;
     }
 
-    .linha-cep input {
-      flex: 1;
-      padding: 8px 10px;
-      border: 1px solid var(--borda);
-      border-radius: 6px;
-      font-size: 0.86rem;
+    .alert-msg {
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      white-space: pre-line;
+      line-height: 1.45;
     }
 
-    .btn-cep {
-      padding: 8px 12px;
-      background-color: var(--cor-primaria);
-      color: #FFF9EE;
-      border: none;
-      border-radius: 6px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .resultado-cep-box {
-      display: none;
-      margin-top: 8px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      border: 1px solid var(--borda);
-      background: #fff;
-    }
-
-    .resultado-cep-box.visivel {
-      display: block;
-    }
-
-    .resultado-cep-box.ok {
-      border-color: rgba(95, 122, 56, 0.4);
-      background: #F4F8EE;
-    }
-
-    .resultado-cep-box.erro {
-      border-color: rgba(201, 59, 43, 0.4);
-      background: #FEF2F2;
-      color: var(--cor-perigo);
-    }
-
-    .resumo-valores {
-      margin-bottom: 12px;
-    }
-
-    .linha-sub {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.9rem;
-      color: var(--cor-texto-suave);
-      margin-bottom: 4px;
-    }
-
-    .linha-total {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 1.15rem;
-      margin-top: 6px;
-      padding-top: 6px;
-      border-top: 1px solid var(--borda);
-    }
-
-    .btn-finalizar {
-      width: 100%;
-      padding: 13px;
-      background-color: var(--cor-verde);
-      color: #FFFFFF;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.98rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-    }
-
-    .btn-finalizar:hover:not(:disabled) {
-      background-color: var(--cor-verde-hover);
-    }
-
-    .btn-finalizar:disabled {
-      opacity: 0.7;
-      cursor: not-allowed;
-    }
-
-    .spinner {
-      display: none;
-      width: 18px;
-      height: 18px;
-      border: 3px solid rgba(255, 255, 255, 0.35);
-      border-top-color: #FFFFFF;
-      border-radius: 50%;
-      animation: girar 0.7s linear infinite;
-    }
-
-    @keyframes girar {
-      to { transform: rotate(360deg); }
-    }
-
-    /* ================= MODAIS ================= */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(20, 12, 6, 0.68);
-      z-index: 1100;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-backdrop.aberto {
-      display: flex;
-    }
-
-    .modal-box {
-      background: var(--cor-superficie);
-      width: 100%;
-      max-width: 480px;
-      max-height: 90vh;
-      overflow-y: auto;
-      border-radius: 16px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
-    }
-
-    .modal-topo {
-      background: var(--cor-primaria);
-      color: #FFF9EE;
-      padding: 16px 22px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .tabs-auth {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background-color: var(--cor-fundo);
-      border-bottom: 1px solid var(--borda);
-    }
-
-    .tab-auth {
-      padding: 12px;
-      border: none;
-      background: none;
-      font-weight: 700;
-      color: var(--cor-texto-suave);
-      cursor: pointer;
-      border-bottom: 3px solid transparent;
-    }
-
-    .tab-auth.ativo {
-      color: var(--cor-primaria);
-      border-bottom-color: var(--cor-primaria);
-      background-color: #fff;
-    }
-
-    .form-checkout {
-      padding: 20px 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .form-checkout label {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-weight: 600;
-      font-size: 0.88rem;
-    }
-
-    .form-checkout input,
-    .form-checkout select,
-    .form-checkout textarea {
-      padding: 10px 12px;
-      border: 1px solid var(--borda);
-      border-radius: 8px;
-      font-size: 0.94rem;
-      font-family: inherit;
-    }
-
-    .resumo-checkout {
-      background: var(--cor-fundo);
-      padding: 16px 22px;
-      border-bottom: 1px solid var(--borda);
-      font-size: 0.9rem;
-    }
-
-    .lista-comentarios {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 10px;
-      max-height: 180px;
-      overflow-y: auto;
-    }
-
-    .comentario-item {
-      background: #fff;
-      border: 1px solid var(--borda);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.84rem;
-    }
-
-    /* ================= TOAST ================= */
-    .toast-container {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      z-index: 1200;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-width: calc(100vw - 32px);
-    }
-
-    .toast {
-      background-color: var(--cor-primaria);
-      color: #FFF9EE;
-      border-left: 5px solid var(--cor-dourado);
-      padding: 13px 16px;
-      border-radius: 10px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      min-width: 290px;
-      animation: slideInToast 0.3s ease forwards;
-    }
-
-    .toast-texto strong {
-      display: block;
-      font-size: 0.9rem;
-      color: var(--cor-dourado);
-    }
-
-    .toast-texto span {
-      font-size: 0.83rem;
-      opacity: 0.92;
-    }
-
-    .toast-acao {
-      background-color: var(--cor-dourado);
-      color: var(--cor-primaria);
-      border: none;
-      padding: 6px 10px;
-      border-radius: 6px;
-      font-weight: 700;
-      font-size: 0.8rem;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    @keyframes slideInToast {
-      from { opacity: 0; transform: translateY(16px) scale(0.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .rodape {
-      background-color: var(--cor-primaria);
-      color: #FFF5E4;
-      text-align: center;
-      padding: 28px 0;
-    }
-
-    @media (max-width: 600px) {
-      .label-carrinho {
-        display: none;
-      }
-
-      .grid-dois-campos {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (min-width: 768px) {
-      .cabecalho-secao h1 {
-        font-size: 2.2rem;
-      }
-
-      .barra-filtros {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-      }
-
-      .campo-busca-wrapper {
-        width: 320px;
-      }
-
-      .grid-produtos {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (min-width: 1024px) {
-      .grid-produtos {
-        grid-template-columns: repeat(4, 1fr);
-      }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
 <body>
+  <div class="container">
+    <!-- Coluna esquerda: Resumo & Checkout -->
+    <div class="panel">
+      <h1>Finalizar Compra</h1>
+      <p class="sub">Pagamento Pix direto na plataforma, recibo automático e alerta instantâneo para o vendedor.</p>
 
-  <!-- BARRA SUPERIOR FIXA -->
-  <div class="navbar-wrapper">
-    <div class="container navbar">
-      <a href="#" class="marca-texto">Vargem do Itacolomi</a>
+      <div id="cartItems"></div>
 
-      <div class="navbar-acoes">
-        <button type="button" class="btn-painel-nav" id="btn-abrir-painel">
-          Meu Painel
-        </button>
-
-        <button type="button" class="btn-conta" id="btn-conta" title="Entrar ou Criar Conta">
-          <img
-            id="avatar-topo"
-            src="https://ui-avatars.com/api/?name=Entrar&background=D9A74A&color=3A2618&bold=true"
-            alt="Foto da conta"
-            class="avatar-conta"
-          >
-          <span class="texto-conta" id="texto-conta">Entrar</span>
-        </button>
-
-        <button type="button" class="btn-carrinho-topo" id="abrir-carrinho" aria-label="Abrir carrinho">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="9" cy="21" r="1"></circle>
-            <circle cx="20" cy="21" r="1"></circle>
-            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-          </svg>
-          <span class="label-carrinho">Carrinho</span>
-          <span class="badge-carrinho" id="contador-carrinho">0</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- PAINEL DINÂMICO (VENDEDOR OU COMPRADOR) -->
-  <section class="painel-usuario-wrapper" id="painel-usuario">
-    <div class="container">
-      <div class="painel-header">
+      <div class="form-grid">
         <div>
-          <h2 id="titulo-painel">Painel da Conta <span class="tag-perfil" id="badge-perfil">Comprador</span></h2>
+          <label for="buyerName">Seu nome</label>
+          <input id="buyerName" type="text" value="Carlos Eduardo" />
         </div>
-        <div style="display:flex; gap:8px;">
-          <button type="button" class="btn-fechar-painel" id="btn-minimizar-painel">Minimizar Painel</button>
-          <button type="button" class="btn-sair" id="btn-logout">Sair da Conta</button>
+        <div>
+          <label for="buyerPhone">WhatsApp / Telefone do cliente</label>
+          <input id="buyerPhone" type="text" value="(31) 99999-1111" />
         </div>
-      </div>
-
-      <div id="conteudo-painel"></div>
-    </div>
-  </section>
-
-  <!-- CAPA 1200x300 -->
-  <header class="topo">
-    <div class="container">
-      <div class="banner-capa">
-        <img src="capa-1200x300.jpg" alt="Produtos Vargem do Itacolomi - Naturais & de Qualidade">
-      </div>
-
-      <!-- CONSULTA OBRIGATÓRIA DE CEP PARA ENQUADRAMENTO DE PREÇO (MG vs FORA DE MG) COM FRETE GRÁTIS -->
-      <div class="faixa-cep-obrigatorio">
-        <div class="faixa-cep-grid">
-          <div class="faixa-cep-texto">
-            <span class="pill-frete-gratis">✓ Frete Grátis para Todo o Brasil</span>
-            <h2>Informe seu CEP para exibir o endereço e o valor da sua região</h2>
-            <p>O frete já está embutido no valor do produto conforme o estado (Minas Gerais ou demais estados).</p>
-          </div>
-
-          <div class="controles-cep-topo">
-            <input type="text" id="cep-principal" maxlength="9" placeholder="00000-000" aria-label="Digite seu CEP">
-            <button type="button" class="btn-validar-cep" id="btn-validar-cep-principal">Confirmar CEP</button>
-            <button type="button" class="btn-secundario-admin" id="btn-usar-cep-salvo" style="display:none;"></button>
-          </div>
+        <div>
+          <label for="sellerName">Vendedor / Loja</label>
+          <input id="sellerName" type="text" value="VDI SHOP - Produtos Artesanais" />
         </div>
-
-        <div class="sugestao-cep-box" id="sugestao-cep-box"></div>
-        <div class="endereco-confirmado-bar" id="endereco-principal-bar"></div>
-      </div>
-    </div>
-  </header>
-
-  <!-- CATÁLOGO COM BUSCA E FILTROS -->
-  <main class="container">
-    <section id="produtos" class="secao">
-      <div class="cabecalho-secao">
-        <h1>Direto da Roça para a Sua Mesa</h1>
-        <p>Produção artesanal em lotes frescos selecionados na região do Itacolomi.</p>
-      </div>
-
-      <div class="barra-filtros">
-        <div class="campo-busca-wrapper">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <input type="search" id="busca-produto" placeholder="Buscar mel, queijo, ovos, cachaça...">
+        <div>
+          <label for="sellerOrigin">Origem / Localidade do vendedor</label>
+          <input id="sellerOrigin" type="text" value="Vargem do Itacolomi, Mariana - MG" />
         </div>
-
-        <div class="filtros-categorias" id="filtros-categorias">
-          <button type="button" class="chip-filtro ativo" data-categoria="Todos">Todos</button>
-          <button type="button" class="chip-filtro" data-categoria="Apiário">Apiário</button>
-          <button type="button" class="chip-filtro" data-categoria="Laticínios">Laticínios</button>
-          <button type="button" class="chip-filtro" data-categoria="Granja Caipira">Granja Caipira</button>
-          <button type="button" class="chip-filtro" data-categoria="Alambique">Alambique</button>
+        <div class="full">
+          <label for="sellerAlertPhone">Telefone do vendedor (para notificação)</label>
+          <input id="sellerAlertPhone" type="text" value="(31) 98888-2222" />
         </div>
-      </div>
-
-      <div class="grid-produtos" id="lista-produtos"></div>
-    </section>
-  </main>
-
-  <!-- MODAL DE LOGIN E CADASTRO -->
-  <div class="modal-backdrop" id="modal-auth">
-    <div class="modal-box">
-      <div class="modal-topo">
-        <h3>Acesso à Conta</h3>
-        <button type="button" class="btn-fechar" id="fechar-auth">&times;</button>
-      </div>
-
-      <div class="tabs-auth">
-        <button type="button" class="tab-auth ativo" id="tab-login">Entrar</button>
-        <button type="button" class="tab-auth" id="tab-cadastro">Criar Conta</button>
-      </div>
-
-      <form id="form-login" class="form-checkout">
-        <label>
-          E-mail
-          <input type="email" id="login-email" required placeholder="seuemail@exemplo.com">
-        </label>
-
-        <label>
-          Senha
-          <input type="password" id="login-senha" required placeholder="••••••••">
-        </label>
-
-        <button type="submit" class="btn-finalizar">Entrar na Conta</button>
-      </form>
-
-      <form id="form-cadastro" class="form-checkout" style="display: none;">
-        <label>
-          Nome Completo
-          <input type="text" id="cad-nome" required placeholder="Ex: Maria Oliveira">
-        </label>
-
-        <label>
-          Telefone / WhatsApp
-          <input type="tel" id="cad-telefone" placeholder="(31) 99999-9999">
-        </label>
-
-        <label>
-          E-mail
-          <input type="email" id="cad-email" required placeholder="maria@exemplo.com">
-        </label>
-
-        <label>
-          Senha
-          <input type="password" id="cad-senha" required minlength="4" placeholder="Crie uma senha">
-        </label>
-
-        <label>
-          Tipo de Conta
-          <select id="cad-perfil">
-            <option value="comprador">Comprador (Quero comprar produtos)</option>
-            <option value="vendedor">Vendedor (Quero gerenciar a loja e pedidos)</option>
+        <div class="full">
+          <label for="paymentMethod">Forma de pagamento</label>
+          <select id="paymentMethod">
+            <option value="PIX" selected>Pix (QR Code instantâneo na tela)</option>
           </select>
-        </label>
-
-        <button type="submit" class="btn-finalizar">Criar Conta e Entrar</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL DE EDITAR PRODUTO (VENDEDOR) -->
-  <div class="modal-backdrop" id="modal-editar-produto">
-    <div class="modal-box">
-      <div class="modal-topo">
-        <h3>Editar Produto</h3>
-        <button type="button" class="btn-fechar" id="fechar-editar-produto">&times;</button>
+        </div>
       </div>
 
-      <form id="form-editar-produto" class="form-checkout">
-        <input type="hidden" id="edit-prod-id">
+      <div class="total-box">
+        <span>Valor final</span>
+        <span class="total-val" id="totalDisplay">R$ 0,00</span>
+      </div>
 
-        <label>
-          Nome do Produto
-          <input type="text" id="edit-prod-nome" required>
-        </label>
+      <button id="btnStartPix" class="btn btn-primary" onclick="startPixFlow()">
+        <span id="btnStartText">Gerar Pix e Pagar na Plataforma</span>
+      </button>
 
-        <label>
-          Categoria
-          <select id="edit-prod-categoria">
-            <option value="Apiário">Apiário</option>
-            <option value="Laticínios">Laticínios</option>
-            <option value="Granja Caipira">Granja Caipira</option>
-            <option value="Alambique">Alambique</option>
-          </select>
-        </label>
-
-        <div class="grid-dois-campos">
-          <label>
-            Preço Minas Gerais (R$)
-            <input type="number" id="edit-prod-preco-mg" step="0.01" min="0.01" required>
-          </label>
-
-          <label>
-            Preço Fora de MG (R$)
-            <input type="number" id="edit-prod-preco-fora" step="0.01" min="0.01" required>
-          </label>
-        </div>
-
-        <label class="toggle-promocao-box">
-          <span>
-            <strong style="color:#B45309; display:block;">Ativar Promoção neste Produto</strong>
-            <small style="color:#665344;">Só aparece quando ativada e calcula o % de desconto automaticamente</small>
-          </span>
-          <input type="checkbox" id="edit-prod-promo-ativa">
-        </label>
-
-        <div class="aba-promocao-ativa" id="edit-aba-promocao">
-          <div class="grid-dois-campos">
-            <label>
-              Preço Promocional MG (R$)
-              <input type="number" id="edit-prod-promo-mg" step="0.01" min="0.01" placeholder="Ex: 32.00">
-            </label>
-
-            <label>
-              Preço Promocional Fora de MG (R$)
-              <input type="number" id="edit-prod-promo-fora" step="0.01" min="0.01" placeholder="Ex: 42.00">
-            </label>
-          </div>
-          <div class="preview-desconto-calc" id="edit-preview-desconto">
-            Informe o preço promocional para calcular o desconto.
+      <!-- Estado de carregamento profissional -->
+      <div id="processingBox" class="processing-box">
+        <div class="proc-header">
+          <div class="spinner spinner-lg"></div>
+          <div>
+            <div id="procTitle" style="font-weight: 700;">Processando cobrança Pix...</div>
+            <div id="procSub" style="font-size: 0.82rem; color: var(--muted);">Aguarde alguns segundos, não feche a página.</div>
           </div>
         </div>
-
-        <label>
-          Trocar Foto (Upload para Nuvem ou Arquivo Otimizado)
-          <input type="file" id="edit-prod-arquivo" accept="image/*">
-        </label>
-
-        <div class="preview-upload-box visivel" id="edit-preview-box">
-          <img id="edit-preview-img" src="" alt="Foto atual do produto">
-          <div style="flex:1; font-size:0.8rem;">
-            <div id="edit-preview-status" style="font-weight:700;">Foto atual mantida</div>
-            <div id="edit-status-nuvem" class="status-nuvem-texto">Envie um arquivo ou cole um link abaixo para alterar.</div>
-          </div>
-        </div>
-
-        <label>
-          Link da Foto (URL HTTPS)
-          <input type="url" id="edit-prod-imagem" placeholder="https://...">
-        </label>
-
-        <label>
-          Descrição
-          <textarea id="edit-prod-desc" rows="2" required></textarea>
-        </label>
-
-        <button type="submit" class="btn-finalizar" id="btn-salvar-edicao">Salvar Alterações</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL DE AVALIAÇÃO E COMENTÁRIOS -->
-  <div class="modal-backdrop" id="modal-avaliacao">
-    <div class="modal-box">
-      <div class="modal-topo">
-        <h3 id="titulo-modal-avaliacao">Avaliar Produto</h3>
-        <button type="button" class="btn-fechar" id="fechar-avaliacao">&times;</button>
+        <ul class="steps">
+          <li id="step1" class="step">○ 1. Registrando pedido na plataforma</li>
+          <li id="step2" class="step">○ 2. Gerando QR Code e chave Pix copia-e-cola</li>
+          <li id="step3" class="step">○ 3. Enviando notificação para o celular do vendedor</li>
+          <li id="step4" class="step">○ 4. Preparando emissão do recibo</li>
+        </ul>
       </div>
 
-      <div class="resumo-checkout" id="comentarios-existentes-box"></div>
-
-      <form id="form-avaliacao" class="form-checkout">
-        <input type="hidden" id="aval-produto-id">
-
-        <label>
-          Seu Nome
-          <input type="text" id="aval-autor" required placeholder="Ex: Carlos Souza">
-        </label>
-
-        <label>
-          Sua Nota (Estrelas)
-          <select id="aval-estrelas" required>
-            <option value="5">★★★★★ (5 estrelas)</option>
-            <option value="4">★★★★☆ (4 estrelas)</option>
-            <option value="3">★★★☆☆ (3 estrelas)</option>
-            <option value="2">★★☆☆☆ (2 estrelas)</option>
-            <option value="1">★☆☆☆☆ (1 estrela)</option>
-          </select>
-        </label>
-
-        <label>
-          Seu Comentário
-          <textarea id="aval-texto" rows="3" required placeholder="Conte o que achou do produto..."></textarea>
-        </label>
-
-        <button type="submit" class="btn-finalizar">Enviar Avaliação</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- GAVETA LATERAL DO CARRINHO -->
-  <div class="overlay" id="overlay-carrinho"></div>
-  <aside class="gaveta-carrinho" id="gaveta-carrinho" aria-hidden="true">
-    <div class="gaveta-topo">
-      <h2>Seu Carrinho (<span id="titulo-qtd-carrinho">0</span>)</h2>
-      <button type="button" class="btn-fechar" id="fechar-carrinho" aria-label="Fechar carrinho">&times;</button>
-    </div>
-
-    <div class="barra-frete-gratis" id="barra-frete-gratis">
-      ✓ Frete Grátis para Todo o Brasil (já embutido no valor dos produtos)
-    </div>
-
-    <div class="gaveta-corpo" id="itens-carrinho"></div>
-
-    <div class="gaveta-rodape" id="rodape-carrinho">
-      <div class="box-frete">
-        <label for="input-cep">CEP Obrigatório (Define Preço MG ou Fora de MG):</label>
-        <div class="linha-cep">
-          <input type="text" id="input-cep" maxlength="9" placeholder="00000-000">
-          <button type="button" id="btn-calcular-frete" class="btn-cep">Buscar CEP</button>
+      <!-- Área do Pix na própria tela -->
+      <div id="pixBox" class="pix-box">
+        <div style="font-weight: 700; color: #34d399; font-size: 1rem;">Pix Gerado com Sucesso!</div>
+        <div style="font-size: 0.84rem; color: var(--muted); margin-top: 4px;">
+          Escaneie o QR Code ou copie o código abaixo para pagar sem sair do site.
         </div>
-        <div class="resultado-cep-box" id="resultado-cep-box"></div>
-      </div>
 
-      <div class="resumo-valores">
-        <div class="linha-sub">
-          <span>Frete</span>
-          <strong style="color: var(--cor-verde);">Grátis</strong>
+        <div class="qr-placeholder">
+          <span>QR CODE PIX</span>
+          <span id="qrOrderId" style="font-size: 0.72rem; color: #059669; margin-top: 6px;">#PED-0000</span>
         </div>
-        <div class="linha-total">
-          <span>Total do Pedido</span>
-          <strong id="valor-total-carrinho">R$ 0,00</strong>
-        </div>
-      </div>
 
-      <button type="button" class="btn-finalizar" id="btn-ir-pagamento">Ir para Pagamento</button>
-    </div>
-  </aside>
+        <div id="pixCopiaCola" class="pix-code"></div>
 
-  <!-- MODAL DE CHECKOUT / PAGAMENTO -->
-  <div class="modal-backdrop" id="modal-pagamento">
-    <div class="modal-box">
-      <div class="modal-topo">
-        <h3>Finalizar Pagamento</h3>
-        <button type="button" class="btn-fechar" id="fechar-pagamento">&times;</button>
-      </div>
-
-      <div class="resumo-checkout" id="resumo-checkout"></div>
-
-      <form id="form-pagamento" class="form-checkout">
-        <label>
-          Seu Nome Completo
-          <input type="text" id="cliente-nome" required placeholder="Ex: João da Silva">
-        </label>
-
-        <label>
-          Seu Telefone / WhatsApp
-          <input type="tel" id="cliente-telefone" required placeholder="Ex: (31) 99999-9999">
-        </label>
-
-        <label>
-          Endereço Completo / Complemento (Número, Casa ou Apartamento)
-          <input type="text" id="cliente-endereco" required placeholder="Rua, número, bairro">
-        </label>
-
-        <label>
-          Forma de Pagamento
-          <select id="forma-pagamento">
-            <option value="Pix (Aprovação Imediata)">Pix (Aprovação Imediata)</option>
-            <option value="Cartão de Crédito">Cartão de Crédito</option>
-            <option value="Pagar na Entrega">Pagar na Entrega</option>
-          </select>
-        </label>
-
-        <button type="submit" class="btn-finalizar" id="btn-confirmar-pedido">
-          <span class="texto-btn">Confirmar e Finalizar Pedido</span>
-          <span class="spinner" id="spinner-checkout"></span>
+        <button class="btn btn-secondary" onclick="copyPixCode()">Copiar Código Pix</button>
+        <button id="btnConfirmPaid" class="btn btn-primary" onclick="confirmPaymentAndIssueReceipt()">
+          <span id="btnConfirmText">Confirmar Pagamento e Emitir Recibo</span>
         </button>
-      </form>
+      </div>
+
+      <!-- Recibo final -->
+      <div id="receiptBox" class="receipt-box">
+        <div class="receipt-top">
+          <div>
+            <div style="font-weight: 800; font-size: 1.05rem;">RECIBO DE COMPRA</div>
+            <div id="recOrderCode" style="font-size: 0.78rem; color: #475569;"></div>
+          </div>
+          <div style="text-align: right;">
+            <span style="background: #dcfce7; color: #166534; font-weight: 700; font-size: 0.75rem; padding: 3px 8px; border-radius: 999px;">
+              PAGO VIA PIX
+            </span>
+            <div id="recDate" style="font-size: 0.75rem; color: #475569; margin-top: 4px;"></div>
+          </div>
+        </div>
+
+        <div class="receipt-line"><span><strong>Comprador:</strong></span><span id="recBuyer"></span></div>
+        <div class="receipt-line"><span><strong>Vendedor:</strong></span><span id="recSeller"></span></div>
+        <div class="receipt-line"><span><strong>Origem:</strong></span><span id="recOrigin"></span></div>
+
+        <hr style="margin: 10px 0; border: none; border-top: 1px solid #e2e8f0;" />
+        <div style="font-weight: 700; font-size: 0.88rem; margin-bottom: 6px;">Itens comprados:</div>
+        <div id="recItems"></div>
+
+        <div class="receipt-total">
+          <span>VALOR FINAL</span>
+          <span id="recTotal"></span>
+        </div>
+
+        <button class="btn btn-secondary" style="background: #0f172a; color: #fff;" onclick="window.print()">
+          Imprimir / Salvar Recibo
+        </button>
+      </div>
+    </div>
+
+    <!-- Coluna direita: Monitor de Notificação no Celular do Vendedor -->
+    <div class="panel">
+      <h2>Notificação no Celular do Vendedor</h2>
+      <p class="sub">
+        Toda vez que o pedido é criado ou pago, o sistema dispara o alerta para o telefone do vendedor.
+      </p>
+
+      <div class="phone-alert">
+        <span class="phone-badge" id="alertStatusBadge">Aguardando pedido</span>
+        <div id="sellerAlertPreview" class="alert-msg">
+Nenhuma venda disparada ainda. Clique em "Gerar Pix e Pagar na Plataforma" para testar o envio da notificação para o celular do vendedor.
+        </div>
+      </div>
+
+      <div style="margin-top: 18px; font-size: 0.82rem; color: var(--muted); line-height: 1.5;">
+        <strong>Como conectar ao celular real do vendedor:</strong><br/>
+        Na função <code>notifySellerPhone(payload)</code> dentro do script, basta enviar um <code>fetch()</code> para o seu webhook/backend (ex.: bot do Telegram, Evolution API / WhatsApp Cloud API ou serviço de push/SMS) usando a chave de API no servidor.
+      </div>
     </div>
   </div>
-
-  <!-- NOTIFICAÇÕES TOAST -->
-  <div class="toast-container" id="toast-container"></div>
-
-  <footer class="rodape">
-    <div class="container">
-      <p><strong>Produtos Vargem do Itacolomi</strong> — Naturais & de Qualidade</p>
-      <p style="font-size:0.85rem; opacity:0.8; margin-top:4px;">Produção artesanal da serra • Frete grátis para todo o Brasil</p>
-    </div>
-  </footer>
 
   <script>
-    const WHATSAPP_LOJA = "5531999999999";
-
-    const NUVEM_CONFIG = {
-      provedor: "cloudinary",
-      cloudinaryCloudName: "",
-      cloudinaryUploadPreset: "",
-      cloudinaryPasta: "produtos-vargem-itacolomi",
-      imgbbApiKey: ""
-    };
-
-    const DIAS_PARA_SER_NOVO = 7;
-    const UM_DIA_MS = 24 * 60 * 60 * 1000;
-
-    const produtosIniciais = [
-      {
-        id: 1,
-        categoria: "Apiário",
-        nome: "Mel Puro Silvestre 500g",
-        precoMg: 38.00,
-        precoForaMg: 52.00,
-        promocaoAtiva: false,
-        precoPromoMg: null,
-        precoPromoForaMg: null,
-        imagem: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=600&q=80",
-        descricao: "Colhido artesanalmente na serra, 100% puro e sem aditivos.",
-        criadoEm: Date.now() - (30 * UM_DIA_MS),
-        comentarios: []
-      },
-      {
-        id: 2,
-        categoria: "Laticínios",
-        nome: "Queijo Artesanal Curado",
-        precoMg: 45.00,
-        precoForaMg: 62.00,
-        promocaoAtiva: false,
-        precoPromoMg: null,
-        precoPromoForaMg: null,
-        imagem: "https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?auto=format&fit=crop&w=600&q=80",
-        descricao: "Textura macia e sabor marcante, produzido com leite fresco.",
-        criadoEm: Date.now() - (25 * UM_DIA_MS),
-        comentarios: []
-      },
-      {
-        id: 3,
-        categoria: "Granja Caipira",
-        nome: "Dúzia de Ovos Caipiras",
-        precoMg: 18.00,
-        precoForaMg: 29.00,
-        promocaoAtiva: false,
-        precoPromoMg: null,
-        precoPromoForaMg: null,
-        imagem: "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=600&q=80",
-        descricao: "Gema amarelinha e casca firme, de galinhas criadas soltas.",
-        criadoEm: Date.now() - (20 * UM_DIA_MS),
-        comentarios: []
-      },
-      {
-        id: 4,
-        categoria: "Alambique",
-        nome: "Cachaça Artesanal 700ml",
-        precoMg: 65.00,
-        precoForaMg: 84.00,
-        promocaoAtiva: false,
-        precoPromoMg: null,
-        precoPromoForaMg: null,
-        imagem: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=600&q=80",
-        descricao: "Envelhecida com tradição mineira, aroma suave e equilibrado.",
-        criadoEm: Date.now() - (15 * UM_DIA_MS),
-        comentarios: []
-      }
+    const cart = [
+      { name: "Queijo Minas Artesanal (500g)", qty: 2, price: 38.00 },
+      { name: "Mel Silvestre Puro (450g)", qty: 1, price: 34.00 }
     ];
 
-    const usuariosPadrao = [
-      {
-        nome: "Vendedor Itacolomi",
-        telefone: "",
-        email: "vendedor@itacolomi.com",
-        senha: "123456",
-        perfil: "vendedor"
-      }
-    ];
+    let currentOrder = null;
 
-    function normalizarProduto(p) {
-      const baseMg = Number(p.precoMg ?? p.preco ?? 0);
-      const baseFora = Number(p.precoForaMg ?? p.preco ?? baseMg);
-      return {
-        ...p,
-        precoMg: baseMg,
-        precoForaMg: baseFora,
-        promocaoAtiva: Boolean(p.promocaoAtiva),
-        precoPromoMg: p.precoPromoMg !== undefined && p.precoPromoMg !== null && p.precoPromoMg !== ""
-          ? Number(p.precoPromoMg)
-          : null,
-        precoPromoForaMg: p.precoPromoForaMg !== undefined && p.precoPromoForaMg !== null && p.precoPromoForaMg !== ""
-          ? Number(p.precoPromoForaMg)
-          : null,
-        comentarios: Array.isArray(p.comentarios) ? p.comentarios : []
-      };
-    }
+    const formatBRL = (v) =>
+      v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-    function lerStorageSeguro(chave, fallback) {
-      try {
-        const raw = localStorage.getItem(chave);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (_) {
-        return fallback;
-      }
-    }
+    function renderCart() {
+      const container = document.getElementById("cartItems");
+      let total = 0;
 
-    function salvarStorageSeguro(chave, valor) {
-      try {
-        localStorage.setItem(chave, JSON.stringify(valor));
-        return true;
-      } catch (err) {
-        console.warn("Falha ao salvar no localStorage:", chave, err);
-        return false;
-      }
-    }
-
-    let produtos = (lerStorageSeguro("produtos_itacolomi", produtosIniciais) || produtosIniciais).map(normalizarProduto);
-    let usuarios = lerStorageSeguro("usuarios_itacolomi", usuariosPadrao) || usuariosPadrao;
-    let usuarioLogado = lerStorageSeguro("sessao_itacolomi", null);
-    let pedidos = lerStorageSeguro("pedidos_itacolomi", []) || [];
-    let carrinho = lerStorageSeguro("carrinho_itacolomi", []) || [];
-
-    const quantidadesCards = {};
-    let itensCheckoutAtual = [];
-    let categoriaAtiva = "Todos";
-    let termoBusca = "";
-
-    let arquivoNovoSelecionado = null;
-    let previewNovoLocal = "";
-    let arquivoEdicaoSelecionado = null;
-    let previewEdicaoLocal = "";
-    let imagemEdicaoAtual = "";
-
-    let cepSalvoLocal = lerStorageSeguro("cep_salvo_itacolomi", null);
-    let cepConsultado = "";
-    let enderecoPorCep = null;
-
-    function formatarMoeda(valor) {
-      return Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-    }
-
-    function formatarCep(valor) {
-      const limpo = String(valor || "").replace(/\D/g, "").slice(0, 8);
-      if (limpo.length <= 5) return limpo;
-      return `${limpo.slice(0, 5)}-${limpo.slice(5)}`;
-    }
-
-    function lerArquivoComoDataUrl(arquivo) {
-      return new Promise((resolve, reject) => {
-        const leitor = new FileReader();
-        leitor.onload = () => resolve(String(leitor.result || ""));
-        leitor.onerror = () => reject(new Error("Não foi possível ler o arquivo de imagem."));
-        leitor.readAsDataURL(arquivo);
-      });
-    }
-
-    function comprimirImagemParaFallback(arquivo, larguraMax = 800, qualidade = 0.76) {
-      return new Promise((resolve) => {
-        const leitor = new FileReader();
-        leitor.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            const escala = Math.min(1, larguraMax / (img.width || larguraMax));
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.max(1, Math.round(img.width * escala));
-            canvas.height = Math.max(1, Math.round(img.height * escala));
-            const ctx = canvas.getContext("2d");
-            if (!ctx) {
-              resolve(String(leitor.result || ""));
-              return;
-            }
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", qualidade));
-          };
-          img.onerror = () => resolve(String(leitor.result || ""));
-          img.src = String(leitor.result || "");
-        };
-        leitor.onerror = () => resolve("");
-        leitor.readAsDataURL(arquivo);
-      });
-    }
-
-    function nuvemConfigurada() {
-      if (NUVEM_CONFIG.provedor === "cloudinary") {
-        return Boolean(NUVEM_CONFIG.cloudinaryCloudName && NUVEM_CONFIG.cloudinaryUploadPreset);
-      }
-      if (NUVEM_CONFIG.provedor === "imgbb") {
-        return Boolean(NUVEM_CONFIG.imgbbApiKey);
-      }
-      return false;
-    }
-
-    async function enviarImagemParaNuvem(arquivo) {
-      if (!arquivo) {
-        return { url: "", emNuvem: false, motivo: "sem_arquivo" };
-      }
-
-      if (NUVEM_CONFIG.provedor === "cloudinary" && NUVEM_CONFIG.cloudinaryCloudName && NUVEM_CONFIG.cloudinaryUploadPreset) {
-        const formData = new FormData();
-        formData.append("file", arquivo);
-        formData.append("upload_preset", NUVEM_CONFIG.cloudinaryUploadPreset);
-        if (NUVEM_CONFIG.cloudinaryPasta) {
-          formData.append("folder", NUVEM_CONFIG.cloudinaryPasta);
-        }
-
-        const endpoint = `https://api.cloudinary.com/v1_1/${encodeURIComponent(NUVEM_CONFIG.cloudinaryCloudName)}/image/upload`;
-        const resp = await fetch(endpoint, { method: "POST", body: formData });
-        const dados = await resp.json();
-
-        if (!resp.ok || !dados.secure_url) {
-          throw new Error(dados.error?.message || "Falha no upload para o Cloudinary.");
-        }
-
-        return { url: dados.secure_url, emNuvem: true, motivo: "cloudinary" };
-      }
-
-      if (NUVEM_CONFIG.provedor === "imgbb" && NUVEM_CONFIG.imgbbApiKey) {
-        const base64Puro = (await lerArquivoComoDataUrl(arquivo)).split(",")[1] || "";
-        const formData = new FormData();
-        formData.append("key", NUVEM_CONFIG.imgbbApiKey);
-        formData.append("image", base64Puro);
-        formData.append("name", arquivo.name.replace(/\.[^/.]+$/, ""));
-
-        const resp = await fetch("https://api.imgbb.com/1/upload", { method: "POST", body: formData });
-        const dados = await resp.json();
-
-        if (!resp.ok || !dados.success || !dados.data?.url) {
-          throw new Error(dados.error?.message || "Falha no upload para o ImgBB.");
-        }
-
-        return { url: dados.data.display_url || dados.data.url, emNuvem: true, motivo: "imgbb" };
-      }
-
-      const dataUrlOtimizada = await comprimirImagemParaFallback(arquivo);
-      return { url: dataUrlOtimizada, emNuvem: false, motivo: "sem_chave" };
-    }
-
-    function salvarProdutos() {
-      const salvou = salvarStorageSeguro("produtos_itacolomi", produtos);
-      if (!salvou) {
-        mostrarToast("Aviso de armazenamento", "Memória local cheia; configure a nuvem ou use link URL para salvar mais fotos.");
-      }
-      renderizarProdutos();
-    }
-
-    function salvarCarrinho() {
-      const carrinhoLeve = carrinho.map((item) => ({
-        id: item.id,
-        nome: item.nome,
-        categoria: item.categoria,
-        precoMg: item.precoMg,
-        precoForaMg: item.precoForaMg,
-        promocaoAtiva: item.promocaoAtiva,
-        precoPromoMg: item.precoPromoMg,
-        precoPromoForaMg: item.precoPromoForaMg,
-        precoUnitario: item.precoUnitario,
-        quantidade: item.quantidade,
-        imagem: item.imagem && item.imagem.startsWith("data:image") ? "" : item.imagem
-      }));
-      salvarStorageSeguro("carrinho_itacolomi", carrinhoLeve);
-      atualizarInterfaceCarrinho();
-    }
-
-    function ehProdutoNovo(produto) {
-      if (!produto.criadoEm) return false;
-      const diasPassados = (Date.now() - Number(produto.criadoEm)) / UM_DIA_MS;
-      return diasPassados >= 0 && diasPassados <= DIAS_PARA_SER_NOVO;
-    }
-
-    function ehMinasGerais() {
-      return Boolean(enderecoPorCep && enderecoPorCep.uf === "MG");
-    }
-
-    function obterPrecosRegiao(produto) {
-      const p = normalizarProduto(produto);
-      const isMg = enderecoPorCep ? enderecoPorCep.uf === "MG" : true;
-      const precoNormal = isMg ? p.precoMg : p.precoForaMg;
-      const precoPromoRaw = isMg ? p.precoPromoMg : p.precoPromoForaMg;
-
-      const temPromoValida =
-        p.promocaoAtiva &&
-        typeof precoPromoRaw === "number" &&
-        !Number.isNaN(precoPromoRaw) &&
-        precoPromoRaw > 0 &&
-        precoPromoRaw < precoNormal;
-
-      const precoFinal = temPromoValida ? precoPromoRaw : precoNormal;
-      const percentualDesconto = temPromoValida
-        ? Math.round(((precoNormal - precoPromoRaw) / precoNormal) * 100)
-        : 0;
-
-      return {
-        isMg,
-        precoNormal,
-        precoFinal,
-        temPromoValida,
-        percentualDesconto
-      };
-    }
-
-    function calcularPercentualDesconto(precoNormal, precoPromo) {
-      const normal = parseFloat(precoNormal);
-      const promo = parseFloat(precoPromo);
-      if (!normal || !promo || normal <= 0 || promo <= 0 || promo >= normal) return 0;
-      return Math.round(((normal - promo) / normal) * 100);
-    }
-
-    function renderizarAvaliacaoHtml(produto) {
-      const lista = Array.isArray(produto.comentarios) ? produto.comentarios : [];
-      if (lista.length === 0) {
-        return `<div class="card-avaliacao" style="color: var(--cor-texto-suave); font-weight: 500;">Sem avaliações ainda</div>`;
-      }
-
-      const soma = lista.reduce((acc, c) => acc + Number(c.estrelas || 0), 0);
-      const media = soma / lista.length;
-      const cheias = Math.round(media);
-      const estrelasVisual = "★".repeat(cheias) + "☆".repeat(Math.max(0, 5 - cheias));
-
-      return `<div class="card-avaliacao">${estrelasVisual} ${media.toFixed(1)} (${lista.length} ${lista.length === 1 ? "avaliação" : "avaliações"})</div>`;
-    }
-
-    function atualizarSugestaoCepSalvo() {
-      const box = document.getElementById("sugestao-cep-box");
-      const btnRapido = document.getElementById("btn-usar-cep-salvo");
-      if (!box || !btnRapido) return;
-
-      const cepBase = cepSalvoLocal && cepSalvoLocal.cep
-        ? cepSalvoLocal
-        : (usuarioLogado && usuarioLogado.cepSalvo ? usuarioLogado.cepSalvo : null);
-
-      if (!cepBase || !cepBase.cep || (enderecoPorCep && enderecoPorCep.cep === cepBase.cep)) {
-        box.classList.remove("visivel");
-        btnRapido.style.display = "none";
-        return;
-      }
-
-      btnRapido.style.display = "inline-flex";
-      btnRapido.textContent = `Usar CEP ${cepBase.cep}`;
-      box.className = "sugestao-cep-box visivel";
-      box.innerHTML = `
-        <div>
-          <strong>CEP salvo anteriormente: ${cepBase.cep}</strong>
-          ${cepBase.resumoFormatado ? `<span style="color:#665344;"> — ${cepBase.resumoFormatado}</span>` : ""}
-          <div style="font-size:0.78rem; color:#665344;">É este mesmo CEP? Confirme para aplicar na hora.</div>
-        </div>
-        <button type="button" class="btn-validar-cep" style="padding:7px 14px; font-size:0.82rem;" onclick="confirmarCepSalvoRapido()">
-          Sim, confirmar ${cepBase.cep}
-        </button>
-      `;
-    }
-
-    function confirmarCepSalvoRapido() {
-      const cepBase = cepSalvoLocal && cepSalvoLocal.cep
-        ? cepSalvoLocal
-        : (usuarioLogado && usuarioLogado.cepSalvo ? usuarioLogado.cepSalvo : null);
-      if (!cepBase || !cepBase.cep) return;
-      document.getElementById("cep-principal").value = cepBase.cep;
-      consultarCepEAtualizarRegiao(cepBase.cep);
-    }
-
-    function atualizarBarraCepPrincipal() {
-      const bar = document.getElementById("endereco-principal-bar");
-      if (!cepConsultado || !enderecoPorCep) {
-        bar.className = "endereco-confirmado-bar visivel";
-        bar.innerHTML = `
-          <span><strong>CEP pendente:</strong> Digite o CEP acima para ver a rua encontrada e aplicar o preço exato da sua região (MG ou fora de MG).</span>
-          <span class="tag-regiao-ativa">Frete Grátis</span>
-        `;
-        return;
-      }
-
-      const regiaoLabel = ehMinasGerais()
-        ? "Minas Gerais (MG) — Valor MG aplicado"
-        : `${enderecoPorCep.uf} (Fora de MG) — Valor Fora de MG aplicado`;
-
-      bar.className = "endereco-confirmado-bar visivel valido";
-      bar.innerHTML = `
-        <div>
-          <div><strong>Endereço localizado:</strong> ${enderecoPorCep.logradouro}${enderecoPorCep.bairro ? " • " + enderecoPorCep.bairro : ""} — ${enderecoPorCep.localidade}/${enderecoPorCep.uf} (${enderecoPorCep.cep})</div>
-          <small style="color:#5F7A38; font-weight:700;">✓ ${regiaoLabel} • Frete Grátis</small>
-        </div>
-        <span class="tag-regiao-ativa">${enderecoPorCep.uf}</span>
-      `;
-    }
-
-    function exigirCepAntesDeComprar() {
-      if (!cepConsultado || !enderecoPorCep) {
-        mostrarToast("CEP obrigatório", "Informe e confirme seu CEP para ver sua rua e o preço do produto.");
-        const inputTopo = document.getElementById("cep-principal");
-        inputTopo.scrollIntoView({ behavior: "smooth", block: "center" });
-        inputTopo.focus();
-        return false;
-      }
-      return true;
-    }
-
-    function atualizarEstadoUsuario(abrirPainelAutomatico = false) {
-      const textoConta = document.getElementById("texto-conta");
-      const avatarTopo = document.getElementById("avatar-topo");
-      const btnAbrirPainel = document.getElementById("btn-abrir-painel");
-      const painelWrapper = document.getElementById("painel-usuario");
-
-      if (!usuarioLogado) {
-        textoConta.textContent = "Entrar";
-        avatarTopo.src = "https://ui-avatars.com/api/?name=Entrar&background=D9A74A&color=3A2618&bold=true";
-        btnAbrirPainel.classList.remove("visivel");
-        painelWrapper.classList.remove("aberto");
-        return;
-      }
-
-      const primeiroNome = usuarioLogado.nome.split(" ")[0];
-      textoConta.textContent = primeiroNome;
-      avatarTopo.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(usuarioLogado.nome)}&background=D9A74A&color=3A2618&bold=true`;
-
-      btnAbrirPainel.textContent = usuarioLogado.perfil === "vendedor" ? "Painel Vendedor" : "Meus Pedidos";
-      btnAbrirPainel.classList.add("visivel");
-
-      const campoNomeCheckout = document.getElementById("cliente-nome");
-      if (campoNomeCheckout && !campoNomeCheckout.value) {
-        campoNomeCheckout.value = usuarioLogado.nome;
-      }
-
-      const campoTelCheckout = document.getElementById("cliente-telefone");
-      if (campoTelCheckout && !campoTelCheckout.value && usuarioLogado.telefone) {
-        campoTelCheckout.value = usuarioLogado.telefone;
-      }
-
-      atualizarSugestaoCepSalvo();
-      renderizarPainelUsuario();
-      if (abrirPainelAutomatico) {
-        painelWrapper.classList.add("aberto");
-        painelWrapper.scrollIntoView({ behavior: "smooth" });
-      }
-    }
-
-    function atualizarPreviewDescontoNovoProduto() {
-      const ativa = document.getElementById("prod-promo-ativa")?.checked;
-      const aba = document.getElementById("aba-promocao-novo");
-      const preview = document.getElementById("preview-desconto-novo");
-      if (!aba || !preview) return;
-
-      if (!ativa) {
-        aba.classList.remove("visivel");
-        return;
-      }
-
-      aba.classList.add("visivel");
-      const normalMg = document.getElementById("prod-preco-mg").value;
-      const promoMg = document.getElementById("prod-promo-mg").value;
-      const normalFora = document.getElementById("prod-preco-fora").value;
-      const promoFora = document.getElementById("prod-promo-fora").value;
-
-      const offMg = calcularPercentualDesconto(normalMg, promoMg);
-      const offFora = calcularPercentualDesconto(normalFora, promoFora);
-
-      preview.textContent =
-        `Desconto calculado — MG: ${offMg > 0 ? offMg + "% OFF" : "—"} | Fora de MG: ${offFora > 0 ? offFora + "% OFF" : "—"}`;
-    }
-
-    function copiarCodigoCatalogoAtual() {
-      const catalogoLimpo = produtos.map((p) => ({
-        id: p.id,
-        categoria: p.categoria,
-        nome: p.nome,
-        precoMg: p.precoMg,
-        precoForaMg: p.precoForaMg,
-        promocaoAtiva: Boolean(p.promocaoAtiva),
-        precoPromoMg: p.precoPromoMg ?? null,
-        precoPromoForaMg: p.precoPromoForaMg ?? null,
-        imagem: p.imagem,
-        descricao: p.descricao,
-        criadoEm: p.criadoEm || Date.now(),
-        comentarios: p.comentarios || []
-      }));
-
-      const textoCodigo = `const produtosIniciais = ${JSON.stringify(catalogoLimpo, null, 2)};`;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(textoCodigo)
-          .then(() => mostrarToast("Catálogo copiado!", "Cole no lugar de produtosIniciais no HTML para fixar para todos os visitantes."))
-          .catch(() => mostrarToast("Não foi possível copiar", "Permita o acesso à área de transferência no navegador."));
-      }
-    }
-
-    function renderizarPainelUsuario() {
-      if (!usuarioLogado) return;
-      const titulo = document.getElementById("titulo-painel");
-      const conteudo = document.getElementById("conteudo-painel");
-      arquivoNovoSelecionado = null;
-      previewNovoLocal = "";
-
-      if (usuarioLogado.perfil === "vendedor") {
-        const textoStatusNuvem = nuvemConfigurada()
-          ? `Nuvem ativa (${NUVEM_CONFIG.provedor.toUpperCase()}): a foto sobe e gera link público automaticamente.`
-          : `Modo local otimizado ativo: para gerar link público na nuvem, preencha NUVEM_CONFIG no código.`;
-        const classeStatusNuvem = nuvemConfigurada() ? "status-nuvem-texto ok" : "status-nuvem-texto aviso";
-
-        titulo.innerHTML = `Olá, ${usuarioLogado.nome} <span class="tag-perfil">Vendedor</span>`;
-        conteudo.innerHTML = `
-          <div class="grid-vendedor">
-            <div class="card-admin">
-              <h3>+ Cadastrar Novo Produto</h3>
-              <form id="form-novo-produto" class="form-admin">
-                <label>
-                  Nome do Produto
-                  <input type="text" id="prod-nome" required placeholder="Ex: Doce de Leite 400g">
-                </label>
-
-                <label>
-                  Categoria
-                  <select id="prod-categoria">
-                    <option value="Apiário">Apiário</option>
-                    <option value="Laticínios">Laticínios</option>
-                    <option value="Granja Caipira">Granja Caipira</option>
-                    <option value="Alambique">Alambique</option>
-                  </select>
-                </label>
-
-                <div class="grid-dois-campos">
-                  <label>
-                    Preço Minas Gerais (R$)
-                    <input type="number" id="prod-preco-mg" step="0.01" min="0.01" required placeholder="Ex: 29.90">
-                  </label>
-
-                  <label>
-                    Preço Fora de MG (R$)
-                    <input type="number" id="prod-preco-fora" step="0.01" min="0.01" required placeholder="Ex: 42.90">
-                  </label>
-                </div>
-
-                <label class="toggle-promocao-box">
-                  <span>
-                    <strong style="color:#B45309; display:block;">Colocar este produto em Promoção</strong>
-                    <small style="color:#665344;">Abre a aba promocional e calcula o % de desconto automaticamente</small>
-                  </span>
-                  <input type="checkbox" id="prod-promo-ativa">
-                </label>
-
-                <div class="aba-promocao-ativa" id="aba-promocao-novo">
-                  <div class="grid-dois-campos">
-                    <label>
-                      Preço Promocional MG (R$)
-                      <input type="number" id="prod-promo-mg" step="0.01" min="0.01" placeholder="Ex: 24.90">
-                    </label>
-
-                    <label>
-                      Preço Promocional Fora de MG (R$)
-                      <input type="number" id="prod-promo-fora" step="0.01" min="0.01" placeholder="Ex: 36.90">
-                    </label>
-                  </div>
-                  <div class="preview-desconto-calc" id="preview-desconto-novo">
-                    Informe o preço promocional para calcular o desconto.
-                  </div>
-                </div>
-
-                <label>
-                  Foto do Computador ou Celular (Upload para Nuvem)
-                  <input type="file" id="prod-arquivo" accept="image/*">
-                  <span class="${classeStatusNuvem}">${textoStatusNuvem}</span>
-                </label>
-
-                <div class="preview-upload-box" id="preview-upload-box">
-                  <img id="preview-upload-img" src="" alt="Prévia da foto">
-                  <div style="flex:1; font-size:0.8rem;">
-                    <div id="preview-upload-nome" style="font-weight:700;"></div>
-                    <button type="button" id="btn-limpar-arquivo" class="btn-remover" style="margin-left:0;">Remover foto</button>
-                  </div>
-                </div>
-
-                <label>
-                  Ou Link Direto da Foto (URL HTTPS)
-                  <input type="url" id="prod-imagem" placeholder="https://...">
-                </label>
-
-                <label>
-                  Descrição
-                  <textarea id="prod-desc" rows="2" required placeholder="Descrição curta do produto"></textarea>
-                </label>
-
-                <button type="submit" class="btn-finalizar" id="btn-publicar-produto">Publicar na Loja</button>
-              </form>
-            </div>
-
-            <div class="card-admin">
-              <h3>Gerenciar Catálogo (${produtos.length} produtos) e Pedidos (${pedidos.length})</h3>
-              <div class="lista-admin-itens">
-                ${produtos.map((p) => {
-                  const info = obterPrecosRegiao(p);
-                  return `
-                    <div class="item-admin-row">
-                      <div>
-                        <strong>${p.nome}</strong> <small style="color:#665344;">(${p.categoria})</small><br>
-                        <span style="color:#5F7A38; font-weight:700;">MG: ${formatarMoeda(p.precoMg)}</span>
-                        <span style="color:#3A2618; font-weight:700;"> • Fora MG: ${formatarMoeda(p.precoForaMg)}</span>
-                        ${info.temPromoValida ? `<small style="color:#B45309; font-weight:800;"> • Promoção (-${info.percentualDesconto}%)</small>` : ""}
-                        ${ehProdutoNovo(p) ? `<small style="color:#5F7A38; font-weight:700;"> • Novo</small>` : ""}
-                      </div>
-                      <div class="item-admin-acoes">
-                        <button type="button" class="btn-editar-item" onclick="abrirModalEditarProduto(${p.id})">Editar</button>
-                        <button type="button" class="btn-remover" onclick="excluirProdutoVendedor(${p.id})">Remover</button>
-                      </div>
-                    </div>
-                  `;
-                }).join("")}
-              </div>
-
-              <div class="box-backup-catalogo">
-                <small style="color:#665344; flex:1;">Quer que os novos produtos apareçam para qualquer pessoa que abrir o link?</small>
-                <button type="button" class="btn-secundario-admin" onclick="copiarCodigoCatalogoAtual()">
-                  Copiar Catálogo p/ Código
-                </button>
-              </div>
-
-              ${pedidos.length > 0 ? `
-                <h4 style="margin:18px 0 8px 0; color:#3A2618;">Últimos Pedidos Recebidos:</h4>
-                ${pedidos.map((ped) => `
-                  <div class="pedido-card">
-                    <div class="pedido-topo">
-                      <span>Pedido #${ped.id} — ${ped.cliente}</span>
-                      <span>${formatarMoeda(ped.total)}</span>
-                    </div>
-                    <small>${ped.resumo} • Tel: ${ped.telefone || "-"} • CEP: ${ped.cep || "-"} • Pagamento: ${ped.pagamento}</small>
-                  </div>
-                `).join("")}
-              ` : ""}
-            </div>
-          </div>
-        `;
-
-        ["prod-promo-ativa", "prod-preco-mg", "prod-promo-mg", "prod-preco-fora", "prod-promo-fora"].forEach((id) => {
-          document.getElementById(id).addEventListener("input", atualizarPreviewDescontoNovoProduto);
-          document.getElementById(id).addEventListener("change", atualizarPreviewDescontoNovoProduto);
-        });
-
-        const inputArquivo = document.getElementById("prod-arquivo");
-        const previewBox = document.getElementById("preview-upload-box");
-        const previewImg = document.getElementById("preview-upload-img");
-        const previewNome = document.getElementById("preview-upload-nome");
-        const btnLimparArquivo = document.getElementById("btn-limpar-arquivo");
-
-        inputArquivo.addEventListener("change", async (e) => {
-          const arquivo = e.target.files && e.target.files[0];
-          if (!arquivo) return;
-
-          if (!arquivo.type.startsWith("image/")) {
-            mostrarToast("Arquivo inválido", "Escolha uma imagem (JPG, PNG, WEBP etc.).");
-            inputArquivo.value = "";
-            return;
-          }
-
-          arquivoNovoSelecionado = arquivo;
-          previewNovoLocal = await lerArquivoComoDataUrl(arquivo);
-          previewImg.src = previewNovoLocal;
-          previewNome.textContent = `${arquivo.name} (${(arquivo.size / 1024).toFixed(0)} KB)`;
-          previewBox.classList.add("visivel");
-        });
-
-        btnLimparArquivo.addEventListener("click", () => {
-          arquivoNovoSelecionado = null;
-          previewNovoLocal = "";
-          inputArquivo.value = "";
-          previewImg.src = "";
-          previewNome.textContent = "";
-          previewBox.classList.remove("visivel");
-        });
-
-        document.getElementById("form-novo-produto").addEventListener("submit", async (e) => {
-          e.preventDefault();
-          const btnPublicar = document.getElementById("btn-publicar-produto");
-          btnPublicar.disabled = true;
-          btnPublicar.textContent = arquivoNovoSelecionado ? "Enviando foto..." : "Publicando...";
-
-          try {
-            const linkInformado = document.getElementById("prod-imagem").value.trim();
-            let imagemFinal =
-              linkInformado ||
-              "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80";
-
-            if (arquivoNovoSelecionado) {
-              const resultadoUpload = await enviarImagemParaNuvem(arquivoNovoSelecionado);
-              imagemFinal = resultadoUpload.url || previewNovoLocal || imagemFinal;
-            }
-
-            const precoMg = parseFloat(document.getElementById("prod-preco-mg").value);
-            const precoForaMg = parseFloat(document.getElementById("prod-preco-fora").value);
-            const promoAtiva = document.getElementById("prod-promo-ativa").checked;
-            const promoMgVal = document.getElementById("prod-promo-mg").value;
-            const promoForaVal = document.getElementById("prod-promo-fora").value;
-
-            const novo = normalizarProduto({
-              id: Date.now(),
-              nome: document.getElementById("prod-nome").value.trim(),
-              categoria: document.getElementById("prod-categoria").value,
-              precoMg,
-              precoForaMg,
-              promocaoAtiva: promoAtiva,
-              precoPromoMg: promoAtiva && promoMgVal ? parseFloat(promoMgVal) : null,
-              precoPromoForaMg: promoAtiva && promoForaVal ? parseFloat(promoForaVal) : null,
-              imagem: imagemFinal,
-              descricao: document.getElementById("prod-desc").value.trim(),
-              criadoEm: Date.now(),
-              comentarios: []
-            });
-
-            produtos.unshift(novo);
-            salvarProdutos();
-            renderizarPainelUsuario();
-            mostrarToast("Produto publicado!", `${novo.nome} já está visível na loja.`);
-          } catch (err) {
-            mostrarToast("Erro no upload", err.message || "Não foi possível enviar a foto.");
-          } finally {
-            btnPublicar.disabled = false;
-            btnPublicar.textContent = "Publicar na Loja";
-          }
-        });
-      } else {
-        const meusPedidos = pedidos.filter((p) => p.email === usuarioLogado.email || p.cliente === usuarioLogado.nome);
-        titulo.innerHTML = `Olá, ${usuarioLogado.nome} <span class="tag-perfil" style="background:#D9A74A; color:#3A2618;">Comprador</span>`;
-        conteudo.innerHTML = `
-          <div class="card-admin">
-            <h3>Meus Pedidos Realizados (${meusPedidos.length})</h3>
-            ${meusPedidos.length === 0
-              ? `<p style="color:#665344;">Você ainda não finalizou nenhum pedido. Escolha seus produtos abaixo para começar!</p>`
-              : meusPedidos.map((ped) => `
-                  <div class="pedido-card">
-                    <div class="pedido-topo">
-                      <span>Pedido #${ped.id} • ${ped.data}</span>
-                      <span>${formatarMoeda(ped.total)}</span>
-                    </div>
-                    <p style="font-size:0.88rem;">${ped.resumo}</p>
-                    <small style="color:#5F7A38; font-weight:600;">Entrega: ${ped.endereco} • Frete Grátis • ${ped.pagamento}</small>
-                  </div>
-                `).join("")
-            }
-          </div>
-        `;
-      }
-    }
-
-    function atualizarPreviewDescontoEdicao() {
-      const ativa = document.getElementById("edit-prod-promo-ativa")?.checked;
-      const aba = document.getElementById("edit-aba-promocao");
-      const preview = document.getElementById("edit-preview-desconto");
-      if (!aba || !preview) return;
-
-      if (!ativa) {
-        aba.classList.remove("visivel");
-        return;
-      }
-
-      aba.classList.add("visivel");
-      const normalMg = document.getElementById("edit-prod-preco-mg").value;
-      const promoMg = document.getElementById("edit-prod-promo-mg").value;
-      const normalFora = document.getElementById("edit-prod-preco-fora").value;
-      const promoFora = document.getElementById("edit-prod-promo-fora").value;
-
-      const offMg = calcularPercentualDesconto(normalMg, promoMg);
-      const offFora = calcularPercentualDesconto(normalFora, promoFora);
-
-      preview.textContent =
-        `Desconto calculado — MG: ${offMg > 0 ? offMg + "% OFF" : "—"} | Fora de MG: ${offFora > 0 ? offFora + "% OFF" : "—"}`;
-    }
-
-    function abrirModalEditarProduto(id) {
-      const produtoEncontrado = produtos.find((p) => p.id === id);
-      if (!produtoEncontrado) return;
-      const produto = normalizarProduto(produtoEncontrado);
-
-      arquivoEdicaoSelecionado = null;
-      previewEdicaoLocal = "";
-      imagemEdicaoAtual = produto.imagem;
-
-      document.getElementById("edit-prod-id").value = produto.id;
-      document.getElementById("edit-prod-nome").value = produto.nome;
-      document.getElementById("edit-prod-categoria").value = produto.categoria;
-      document.getElementById("edit-prod-preco-mg").value = produto.precoMg;
-      document.getElementById("edit-prod-preco-fora").value = produto.precoForaMg;
-
-      document.getElementById("edit-prod-promo-ativa").checked = Boolean(produto.promocaoAtiva);
-      document.getElementById("edit-prod-promo-mg").value = produto.precoPromoMg ?? "";
-      document.getElementById("edit-prod-promo-fora").value = produto.precoPromoForaMg ?? "";
-      atualizarPreviewDescontoEdicao();
-
-      document.getElementById("edit-prod-arquivo").value = "";
-      document.getElementById("edit-prod-imagem").value = produto.imagem.startsWith("data:image") ? "" : produto.imagem;
-      document.getElementById("edit-prod-desc").value = produto.descricao;
-
-      document.getElementById("edit-preview-img").src = produto.imagem;
-      document.getElementById("edit-preview-status").textContent = "Foto atual mantida";
-      document.getElementById("edit-status-nuvem").textContent = nuvemConfigurada()
-        ? `Nuvem ativa (${NUVEM_CONFIG.provedor.toUpperCase()}): nova foto sobe automaticamente ao salvar.`
-        : "Envie um arquivo ou cole um link abaixo para alterar.";
-
-      document.getElementById("modal-editar-produto").classList.add("aberto");
-    }
-
-    function fecharModalEditarProduto() {
-      document.getElementById("modal-editar-produto").classList.remove("aberto");
-    }
-
-    function excluirProdutoVendedor(id) {
-      produtos = produtos.filter((p) => p.id !== id);
-      salvarProdutos();
-      renderizarPainelUsuario();
-      mostrarToast("Produto removido", "O item foi retirado do catálogo.");
-    }
-
-    function abrirModalAvaliacao(id) {
-      const produto = produtos.find((p) => p.id === id);
-      if (!produto) return;
-
-      document.getElementById("aval-produto-id").value = produto.id;
-      document.getElementById("titulo-modal-avaliacao").textContent = `Avaliar — ${produto.nome}`;
-
-      const campoAutor = document.getElementById("aval-autor");
-      if (usuarioLogado && !campoAutor.value) {
-        campoAutor.value = usuarioLogado.nome;
-      }
-
-      const comentarios = Array.isArray(produto.comentarios) ? produto.comentarios : [];
-      const box = document.getElementById("comentarios-existentes-box");
-
-      if (comentarios.length === 0) {
-        box.innerHTML = `<strong>Comentários</strong><p style="color:#665344; margin-top:6px;">Ainda não há comentários neste produto. Seja o primeiro a avaliar!</p>`;
-      } else {
-        box.innerHTML = `
-          <strong>Comentários (${comentarios.length})</strong>
-          <div class="lista-comentarios">
-            ${comentarios.map((c) => `
-              <div class="comentario-item">
-                <div style="display:flex; justify-content:space-between; font-weight:700; color:#3A2618;">
-                  <span>${c.autor}</span>
-                  <span style="color:#B67B1B;">${"★".repeat(c.estrelas)}${"☆".repeat(5 - c.estrelas)}</span>
-                </div>
-                <p style="margin-top:4px; color:#2B1D12;">${c.texto}</p>
-                <small style="color:#665344;">${c.data}</small>
-              </div>
-            `).join("")}
-          </div>
-        `;
-      }
-
-      document.getElementById("modal-avaliacao").classList.add("aberto");
-    }
-
-    function fecharModalAvaliacao() {
-      document.getElementById("modal-avaliacao").classList.remove("aberto");
-    }
-
-    function renderizarProdutos() {
-      const lista = document.getElementById("lista-produtos");
-      const filtrados = produtos.filter((p) => {
-        const bateCategoria = categoriaAtiva === "Todos" || p.categoria === categoriaAtiva;
-        const bateBusca =
-          p.nome.toLowerCase().includes(termoBusca) ||
-          p.descricao.toLowerCase().includes(termoBusca) ||
-          p.categoria.toLowerCase().includes(termoBusca);
-        return bateCategoria && bateBusca;
-      });
-
-      if (filtrados.length === 0) {
-        lista.innerHTML = `<p style="grid-column: 1/-1; text-align:center; color:#665344; padding: 32px 0;">Nenhum produto encontrado.</p>`;
-        return;
-      }
-
-      lista.innerHTML = filtrados.map((p) => {
-        const infoPreco = obterPrecosRegiao(p);
-        const enquadramentoClasse = infoPreco.temPromoValida ? "em-promocao" : "sem-promocao";
-
-        const blocoPrecoHtml = infoPreco.temPromoValida
-          ? `
-            <div class="bloco-preco-promocional">
-              <div class="linha-preco-de">
-                <span class="preco-antigo-riscado">De ${formatarMoeda(infoPreco.precoNormal)}</span>
-                <span class="pill-porcentagem-off">-${infoPreco.percentualDesconto}% OFF</span>
-              </div>
-              <div class="preco-promocional-destaque">${formatarMoeda(infoPreco.precoFinal)}</div>
-              <div class="subinfo-frete-embutido">✓ Frete Grátis (${infoPreco.isMg ? "MG" : "Fora de MG"})</div>
-            </div>
-          `
-          : `
-            <div class="bloco-preco-padrao">
-              <div class="card-preco">${formatarMoeda(infoPreco.precoFinal)}</div>
-              <div class="subinfo-frete-embutido">✓ Frete Grátis</div>
-            </div>
-          `;
-
+      container.innerHTML = cart.map((item) => {
+        const subtotal = item.qty * item.price;
+        total += subtotal;
         return `
-          <article class="card-produto ${enquadramentoClasse}">
+          <div class="item-row">
             <div>
-              ${infoPreco.temPromoValida ? `
-                <div class="banner-destaque-promo">
-                  <span>★ Oferta Especial</span>
-                  <span>${infoPreco.percentualDesconto}% de desconto</span>
-                </div>
-              ` : ""}
-
-              <div class="card-imagem-box">
-                ${ehProdutoNovo(p) ? `<span class="selo-novo">Novo</span>` : ""}
-                ${infoPreco.temPromoValida ? `<span class="selo-promocao">Promoção • -${infoPreco.percentualDesconto}%</span>` : ""}
-                <img src="${p.imagem}" alt="${p.nome}" loading="lazy">
-              </div>
-
-              <div class="card-corpo">
-                <div>
-                  <span class="card-categoria">${p.categoria}</span>
-                  <h3>${p.nome}</h3>
-                  ${renderizarAvaliacaoHtml(p)}
-                  <button type="button" class="btn-avaliar-link" onclick="abrirModalAvaliacao(${p.id})">
-                    Avaliar / Ver comentários
-                  </button>
-                  <p>${p.descricao}</p>
-                </div>
-
-                <div>
-                  ${blocoPrecoHtml}
-
-                  <div class="controle-qtd">
-                    <button type="button" class="btn-qtd" onclick="alterarQtdCard(${p.id}, -1)">−</button>
-                    <span class="valor-qtd" id="qtd-card-${p.id}">${quantidadesCards[p.id] || 1}</span>
-                    <button type="button" class="btn-qtd" onclick="alterarQtdCard(${p.id}, 1)">+</button>
-                  </div>
-
-                  <div class="acoes-card">
-                    <button type="button" class="btn-adicionar" onclick="adicionarAoCarrinho(${p.id})">
-                      Adicionar ao Carrinho
-                    </button>
-                    <button type="button" class="btn-comprar-direto" onclick="comprarDireto(${p.id})">
-                      Comprar Agora
-                    </button>
-                  </div>
-                </div>
-              </div>
+              <div class="item-title">${item.name}</div>
+              <div class="item-meta">Qtd: ${item.qty} × ${formatBRL(item.price)}</div>
             </div>
-          </article>
-        `;
-      }).join("");
-    }
-
-    function alterarQtdCard(id, delta) {
-      const novaQtd = Math.max(1, (quantidadesCards[id] || 1) + delta);
-      quantidadesCards[id] = novaQtd;
-      const el = document.getElementById(`qtd-card-${id}`);
-      if (el) el.textContent = novaQtd;
-    }
-
-    function obterPrecoUnitarioAtual(produto) {
-      return obterPrecosRegiao(produto).precoFinal;
-    }
-
-    function adicionarAoCarrinho(id) {
-      if (!exigirCepAntesDeComprar()) return;
-
-      const produto = produtos.find((p) => p.id === id);
-      if (!produto) return;
-
-      const qtdEscolhida = quantidadesCards[id] || 1;
-      const precoAtual = obterPrecoUnitarioAtual(produto);
-
-      const existente = carrinho.find((item) => item.id === id);
-      if (existente) {
-        existente.quantidade += qtdEscolhida;
-        existente.precoUnitario = precoAtual;
-      } else {
-        carrinho.push({
-          id: produto.id,
-          nome: produto.nome,
-          categoria: produto.categoria,
-          precoMg: produto.precoMg,
-          precoForaMg: produto.precoForaMg,
-          promocaoAtiva: produto.promocaoAtiva,
-          precoPromoMg: produto.precoPromoMg,
-          precoPromoForaMg: produto.precoPromoForaMg,
-          imagem: produto.imagem,
-          quantidade: qtdEscolhida,
-          precoUnitario: precoAtual
-        });
-      }
-
-      quantidadesCards[id] = 1;
-      const el = document.getElementById(`qtd-card-${id}`);
-      if (el) el.textContent = "1";
-
-      salvarCarrinho();
-      animarContadorTopo();
-      mostrarToast("Adicionado ao carrinho", `${qtdEscolhida}x ${produto.nome} • Frete Grátis`);
-    }
-
-    function comprarDireto(id) {
-      if (!exigirCepAntesDeComprar()) return;
-
-      const produto = produtos.find((p) => p.id === id);
-      if (!produto) return;
-
-      const qtd = quantidadesCards[id] || 1;
-      const precoAtual = obterPrecoUnitarioAtual(produto);
-      itensCheckoutAtual = [{ ...produto, quantidade: qtd, precoUnitario: precoAtual }];
-      abrirModalPagamento(itensCheckoutAtual);
-    }
-
-    function mostrarToast(titulo, subtitulo) {
-      const container = document.getElementById("toast-container");
-      const toast = document.createElement("div");
-      toast.className = "toast";
-
-      toast.innerHTML = `
-        <div class="toast-texto">
-          <strong>✓ ${titulo}</strong>
-          <span>${subtitulo}</span>
-        </div>
-        <button type="button" class="toast-acao">Ver carrinho</button>
-      `;
-
-      toast.querySelector(".toast-acao").addEventListener("click", () => {
-        abrirGavetaCarrinho();
-        toast.remove();
-      });
-
-      container.appendChild(toast);
-
-      setTimeout(() => {
-        toast.style.opacity = "0";
-        toast.style.transform = "translateY(10px)";
-        toast.style.transition = "all 0.25s ease";
-        setTimeout(() => toast.remove(), 250);
-      }, 3200);
-    }
-
-    function animarContadorTopo() {
-      const badge = document.getElementById("contador-carrinho");
-      badge.classList.add("badge-pulse");
-      setTimeout(() => badge.classList.remove("badge-pulse"), 220);
-    }
-
-    function sincronizarPrecosCarrinhoComRegiao() {
-      if (!enderecoPorCep) return;
-      carrinho = carrinho.map((item) => {
-        const atualizado = produtos.find((p) => p.id === item.id);
-        const precoNovo = atualizado ? obterPrecoUnitarioAtual(atualizado) : item.precoUnitario;
-        const imagemAtualizada = atualizado && atualizado.imagem ? atualizado.imagem : item.imagem;
-        return { ...item, precoUnitario: precoNovo, imagem: imagemAtualizada };
-      });
-    }
-
-    function atualizarInterfaceCarrinho() {
-      sincronizarPrecosCarrinhoComRegiao();
-
-      const totalUnidades = carrinho.reduce((acc, item) => acc + item.quantidade, 0);
-      const totalFinal = carrinho.reduce((acc, item) => {
-        const unit = item.precoUnitario ?? obterPrecoUnitarioAtual(item);
-        return acc + unit * item.quantidade;
-      }, 0);
-
-      document.getElementById("contador-carrinho").textContent = totalUnidades;
-      document.getElementById("titulo-qtd-carrinho").textContent = totalUnidades;
-      document.getElementById("valor-total-carrinho").textContent = formatarMoeda(totalFinal);
-
-      const boxCepGaveta = document.getElementById("resultado-cep-box");
-      if (cepConsultado && enderecoPorCep) {
-        boxCepGaveta.className = "resultado-cep-box visivel ok";
-        boxCepGaveta.innerHTML = `
-          <div><strong>Rua:</strong> ${enderecoPorCep.logradouro}${enderecoPorCep.bairro ? " - " + enderecoPorCep.bairro : ""}</div>
-          <div><strong>Cidade/UF:</strong> ${enderecoPorCep.localidade}/${enderecoPorCep.uf} (${enderecoPorCep.cep})</div>
-          <div style="margin-top:3px; color:#5F7A38; font-weight:700;">
-            Tabela aplicada: ${ehMinasGerais() ? "Minas Gerais" : "Fora de Minas"} • Frete Grátis
-          </div>
-        `;
-      } else {
-        boxCepGaveta.className = "resultado-cep-box visivel erro";
-        boxCepGaveta.innerHTML = `Informe e confirme um CEP válido para calcular e prosseguir.`;
-      }
-
-      const listaEl = document.getElementById("itens-carrinho");
-      const rodapeEl = document.getElementById("rodape-carrinho");
-
-      if (carrinho.length === 0) {
-        listaEl.innerHTML = `<p class="carrinho-vazio">Seu carrinho está vazio no momento.</p>`;
-        rodapeEl.style.display = "none";
-        return;
-      }
-
-      rodapeEl.style.display = "block";
-      listaEl.innerHTML = carrinho.map((item) => {
-        const produtoCatalogo = produtos.find((p) => p.id === item.id);
-        const thumbUrl =
-          item.imagem ||
-          (produtoCatalogo && produtoCatalogo.imagem) ||
-          "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=200&q=80";
-        const unit = item.precoUnitario ?? obterPrecoUnitarioAtual(item);
-        return `
-          <div class="item-carrinho">
-            <img src="${thumbUrl}" alt="${item.nome}" class="item-carrinho-thumb">
-            <div class="item-carrinho-info">
-              <h4>${item.nome}</h4>
-              <span>${formatarMoeda(unit)} • <strong>${formatarMoeda(unit * item.quantidade)}</strong></span>
-            </div>
-            <div class="item-carrinho-controles">
-              <button type="button" class="btn-mini-qtd" onclick="alterarQtdCarrinho(${item.id}, -1)">−</button>
-              <strong>${item.quantidade}</strong>
-              <button type="button" class="btn-mini-qtd" onclick="alterarQtdCarrinho(${item.id}, 1)">+</button>
-              <button type="button" class="btn-remover" onclick="removerDoCarrinho(${item.id})">Excluir</button>
-            </div>
+            <div class="item-price">${formatBRL(subtotal)}</div>
           </div>
         `;
       }).join("");
+
+      document.getElementById("totalDisplay").textContent = formatBRL(total);
+      return total;
     }
 
-    function alterarQtdCarrinho(id, delta) {
-      const item = carrinho.find((i) => i.id === id);
-      if (!item) return;
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-      item.quantidade += delta;
-      if (item.quantidade <= 0) {
-        carrinho = carrinho.filter((i) => i.id !== id);
-      }
-      salvarCarrinho();
+    function setStepState(id, state, label) {
+      const el = document.getElementById(id);
+      el.className = `step ${state}`;
+      const icon = state === "done" ? "✓" : state === "active" ? "↻" : "○";
+      el.textContent = `${icon} ${label}`;
     }
 
-    function removerDoCarrinho(id) {
-      carrinho = carrinho.filter((i) => i.id !== id);
-      salvarCarrinho();
+    async function notifySellerPhone(order, stageLabel) {
+      const itemsText = order.items
+        .map((i) => `• ${i.qty}x ${i.name} (${formatBRL(i.qty * i.price)})`)
+        .join("\n");
+
+      const message =
+`📲 NOVO ALERTA (${stageLabel})
+Telefone vendedor: ${order.sellerAlertPhone}
+Pedido: ${order.code}
+Vendedor: ${order.seller} (${order.origin})
+Cliente: ${order.buyer} (${order.buyerPhone})
+Itens:
+${itemsText}
+Valor final: ${formatBRL(order.total)}
+Pagamento: ${order.paymentMethod}`;
+
+      document.getElementById("alertStatusBadge").textContent = stageLabel;
+      document.getElementById("sellerAlertPreview").textContent = message;
+
+      // Exemplo real de integração via webhook/API do seu backend:
+      /*
+      await fetch("https://seu-backend.com/api/notificar-vendedor", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: order.sellerAlertPhone, message, order })
+      });
+      */
     }
 
-    function abrirGavetaCarrinho() {
-      atualizarInterfaceCarrinho();
-      document.getElementById("gaveta-carrinho").classList.add("aberta");
-      document.getElementById("overlay-carrinho").classList.add("ativo");
+    async function startPixFlow() {
+      const total = renderCart();
+      const btn = document.getElementById("btnStartPix");
+      const btnText = document.getElementById("btnStartText");
+      const procBox = document.getElementById("processingBox");
+      const pixBox = document.getElementById("pixBox");
+      const receiptBox = document.getElementById("receiptBox");
+
+      pixBox.classList.remove("active");
+      receiptBox.classList.remove("active");
+      procBox.classList.add("active");
+
+      btn.disabled = true;
+      btnText.innerHTML = `<span class="spinner"></span><span>Processando Pix...</span>`;
+
+      setStepState("step1", "active", "1. Registrando pedido na plataforma");
+      setStepState("step2", "", "2. Gerando QR Code e chave Pix copia-e-cola");
+      setStepState("step3", "", "3. Enviando notificação para o celular do vendedor");
+      setStepState("step4", "", "4. Preparando emissão do recibo");
+
+      const code = "PED-" + Math.floor(100000 + Math.random() * 900000);
+      currentOrder = {
+        code,
+        buyer: document.getElementById("buyerName").value.trim() || "Cliente",
+        buyerPhone: document.getElementById("buyerPhone").value.trim() || "-",
+        seller: document.getElementById("sellerName").value.trim() || "Loja",
+        origin: document.getElementById("sellerOrigin").value.trim() || "Brasil",
+        sellerAlertPhone: document.getElementById("sellerAlertPhone").value.trim() || "-",
+        paymentMethod: "Pix",
+        items: [...cart],
+        total,
+        createdAt: new Date().toLocaleString("pt-BR")
+      };
+
+      await sleep(750);
+      setStepState("step1", "done", "1. Pedido registrado na plataforma");
+      setStepState("step2", "active", "2. Gerando QR Code e chave Pix copia-e-cola");
+      document.getElementById("procTitle").textContent = "Gerando QR Code Pix...";
+
+      await sleep(800);
+      setStepState("step2", "done", "2. QR Code e chave Pix gerados");
+      setStepState("step3", "active", "3. Enviando notificação para o celular do vendedor");
+      document.getElementById("procTitle").textContent = "Notificando o celular do vendedor...";
+
+      await notifySellerPhone(currentOrder, "PEDIDO AGUARDANDO PIX");
+
+      await sleep(750);
+      setStepState("step3", "done", "3. Notificação enviada ao celular do vendedor");
+      setStepState("step4", "active", "4. Exibindo área de pagamento Pix");
+      document.getElementById("procTitle").textContent = "Tudo pronto para pagamento!";
+
+      await sleep(450);
+      setStepState("step4", "done", "4. Área de pagamento Pix liberada");
+
+      procBox.classList.remove("active");
+      btn.disabled = false;
+      btnText.textContent = "Gerar Novo Pix";
+
+      document.getElementById("qrOrderId").textContent = "#" + currentOrder.code;
+      document.getElementById("pixCopiaCola").textContent =
+        `00020126580014BR.GOV.BCB.PIX0136${currentOrder.code}@checkout.local5204000053039865802BR5915${currentOrder.seller.slice(0, 15).toUpperCase()}6009MARIANA62070503***6304ABCD`;
+      pixBox.classList.add("active");
     }
 
-    function fecharGavetaCarrinho() {
-      document.getElementById("gaveta-carrinho").classList.remove("aberta");
-      document.getElementById("overlay-carrinho").classList.remove("ativo");
+    function copyPixCode() {
+      const codeText = document.getElementById("pixCopiaCola").textContent;
+      navigator.clipboard?.writeText(codeText);
+      alert("Código Pix copia-e-cola copiado!");
     }
 
-    function abrirModalPagamento(itens) {
-      if (!exigirCepAntesDeComprar()) return;
+    async function confirmPaymentAndIssueReceipt() {
+      if (!currentOrder) return;
+      const confirmBtn = document.getElementById("btnConfirmPaid");
+      const confirmText = document.getElementById("btnConfirmText");
 
-      fecharGavetaCarrinho();
-      const total = itens.reduce((acc, i) => {
-        const unit = i.precoUnitario ?? obterPrecoUnitarioAtual(i);
-        return acc + unit * i.quantidade;
-      }, 0);
+      confirmBtn.disabled = true;
+      confirmText.innerHTML = `<span class="spinner"></span><span>Validando pagamento e emitindo recibo...</span>`;
 
-      const resumo = document.getElementById("resumo-checkout");
-      resumo.innerHTML = `
-        <strong>Resumo do Pedido:</strong>
-        <ul style="margin: 8px 0 8px 18px;">
-          ${itens.map((i) => {
-            const unit = i.precoUnitario ?? obterPrecoUnitarioAtual(i);
-            return "<li>" + i.quantidade + "x " + i.nome + " (" + formatarMoeda(unit * i.quantidade) + ")</li>";
-          }).join("")}
-        </ul>
-        <div style="font-size:0.85rem; color:#2B1D12; margin-bottom:4px;">
-          <strong>Rua (pelo CEP):</strong> ${enderecoPorCep.resumoFormatado}
-        </div>
-        <div style="font-size:0.85rem; color:#5F7A38; font-weight:700; margin-bottom:6px;">
-          Frete: Grátis (${ehMinasGerais() ? "Minas Gerais" : "Fora de Minas"})
-        </div>
-        <div>Total a pagar: <strong style="font-size:1.1rem; color:#3A2618;">${formatarMoeda(total)}</strong></div>
-      `;
+      await sleep(900);
+      currentOrder.paidAt = new Date().toLocaleString("pt-BR");
+      await notifySellerPhone(currentOrder, "PAGAMENTO CONFIRMADO");
 
-      const campoEndereco = document.getElementById("cliente-endereco");
-      if (campoEndereco && !campoEndereco.value.trim()) {
-        campoEndereco.value = `${enderecoPorCep.logradouro}${enderecoPorCep.bairro ? ", " + enderecoPorCep.bairro : ""}, ${enderecoPorCep.localidade}/${enderecoPorCep.uf}`;
-      }
+      document.getElementById("recOrderCode").textContent = "Código: " + currentOrder.code;
+      document.getElementById("recDate").textContent = currentOrder.paidAt;
+      document.getElementById("recBuyer").textContent = currentOrder.buyer;
+      document.getElementById("recSeller").textContent = currentOrder.seller;
+      document.getElementById("recOrigin").textContent = currentOrder.origin;
 
-      document.getElementById("modal-pagamento").classList.add("aberto");
+      document.getElementById("recItems").innerHTML = currentOrder.items
+        .map((item) => `
+          <div class="receipt-line">
+            <span>${item.qty}x ${item.name}</span>
+            <span><strong>${formatBRL(item.qty * item.price)}</strong></span>
+          </div>
+        `).join("");
+
+      document.getElementById("recTotal").textContent = formatBRL(currentOrder.total);
+
+      document.getElementById("pixBox").classList.remove("active");
+      document.getElementById("receiptBox").classList.add("active");
+
+      confirmBtn.disabled = false;
+      confirmText.textContent = "Confirmar Pagamento e Emitir Recibo";
     }
 
-    function fecharModalPagamento() {
-      document.getElementById("modal-pagamento").classList.remove("aberto");
-    }
-
-    async function consultarCepEAtualizarRegiao(cepDigitado) {
-      const cepLimpo = String(cepDigitado || "").replace(/\D/g, "");
-      if (cepLimpo.length !== 8) {
-        cepConsultado = "";
-        enderecoPorCep = null;
-        atualizarSugestaoCepSalvo();
-        atualizarBarraCepPrincipal();
-        atualizarInterfaceCarrinho();
-        renderizarProdutos();
-        mostrarToast("CEP inválido", "Digite um CEP com 8 números.");
-        return;
-      }
-
-      const bar = document.getElementById("endereco-principal-bar");
-      bar.className = "endereco-confirmado-bar visivel";
-      bar.innerHTML = `<span>Consultando endereço do CEP <strong>${formatarCep(cepLimpo)}</strong>...</span>`;
-
-      try {
-        const resposta = await fetch(`https://viacep.com.br/ws/${cepLimpo}/json/`);
-        const dados = await resposta.json();
-
-        if (!dados || dados.erro || !dados.uf) {
-          throw new Error("CEP não encontrado");
-        }
-
-        const rua = dados.logradouro ? dados.logradouro : "Logradouro não informado pelo CEP";
-        const bairro = dados.bairro ? ` - ${dados.bairro}` : "";
-        const cidadeUf = `${dados.localidade}/${dados.uf}`;
-        const resumoFormatado = `${rua}${bairro}, ${cidadeUf} (CEP ${formatarCep(cepLimpo)})`;
-
-        cepConsultado = cepLimpo;
-        enderecoPorCep = {
-          cep: formatarCep(cepLimpo),
-          logradouro: rua,
-          bairro: dados.bairro || "",
-          localidade: dados.localidade || "",
-          uf: dados.uf.toUpperCase(),
-          resumoFormatado
-        };
-
-        cepSalvoLocal = { ...enderecoPorCep };
-        salvarStorageSeguro("cep_salvo_itacolomi", cepSalvoLocal);
-        if (usuarioLogado) {
-          usuarioLogado.cepSalvo = { ...enderecoPorCep };
-          salvarStorageSeguro("sessao_itacolomi", usuarioLogado);
-          const idxUser = usuarios.findIndex((u) => u.email === usuarioLogado.email);
-          if (idxUser !== -1) {
-            usuarios[idxUser].cepSalvo = { ...enderecoPorCep };
-            salvarStorageSeguro("usuarios_itacolomi", usuarios);
-          }
-        }
-        atualizarSugestaoCepSalvo();
-
-        document.getElementById("cep-principal").value = formatarCep(cepLimpo);
-        document.getElementById("input-cep").value = formatarCep(cepLimpo);
-
-        const campoEndereco = document.getElementById("cliente-endereco");
-        if (campoEndereco) {
-          campoEndereco.value = `${rua}${bairro}, ${cidadeUf}`;
-        }
-
-        atualizarBarraCepPrincipal();
-        renderizarProdutos();
-        atualizarInterfaceCarrinho();
-        mostrarToast("CEP confirmado!", `${rua} • Frete Grátis`);
-      } catch (erro) {
-        cepConsultado = "";
-        enderecoPorCep = null;
-        bar.className = "endereco-confirmado-bar visivel alerta";
-        bar.innerHTML = `<span>Não foi possível localizar esse CEP. Confira os 8 números e tente novamente.</span>`;
-        atualizarSugestaoCepSalvo();
-        atualizarInterfaceCarrinho();
-        renderizarProdutos();
-      }
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-      renderizarProdutos();
-      atualizarSugestaoCepSalvo();
-      atualizarBarraCepPrincipal();
-      atualizarInterfaceCarrinho();
-      atualizarEstadoUsuario(false);
-
-      document.getElementById("busca-produto").addEventListener("input", (e) => {
-        termoBusca = e.target.value.trim().toLowerCase();
-        renderizarProdutos();
-      });
-
-      document.querySelectorAll(".chip-filtro").forEach((chip) => {
-        chip.addEventListener("click", () => {
-          document.querySelectorAll(".chip-filtro").forEach((c) => c.classList.remove("ativo"));
-          chip.classList.add("ativo");
-          categoriaAtiva = chip.dataset.categoria;
-          renderizarProdutos();
-        });
-      });
-
-      document.getElementById("abrir-carrinho").addEventListener("click", abrirGavetaCarrinho);
-      document.getElementById("fechar-carrinho").addEventListener("click", fecharGavetaCarrinho);
-      document.getElementById("overlay-carrinho").addEventListener("click", fecharGavetaCarrinho);
-
-      ["cep-principal", "input-cep"].forEach((idCampo) => {
-        document.getElementById(idCampo).addEventListener("input", (e) => {
-          const digitos = e.target.value.replace(/\D/g, "").slice(0, 8);
-          const formatado = formatarCep(digitos);
-          e.target.value = formatado;
-          document.getElementById("cep-principal").value = formatado;
-          document.getElementById("input-cep").value = formatado;
-
-          if (digitos !== cepConsultado) {
-            cepConsultado = "";
-            enderecoPorCep = null;
-            atualizarSugestaoCepSalvo();
-            atualizarBarraCepPrincipal();
-            atualizarInterfaceCarrinho();
-          }
-        });
-      });
-
-      document.getElementById("cep-principal").addEventListener("focus", () => {
-        const cepBase = cepSalvoLocal && cepSalvoLocal.cep
-          ? cepSalvoLocal.cep
-          : (usuarioLogado && usuarioLogado.cepSalvo ? usuarioLogado.cepSalvo.cep : "");
-        const campo = document.getElementById("cep-principal");
-        if (cepBase && !campo.value.trim()) {
-          campo.value = cepBase;
-        }
-        atualizarSugestaoCepSalvo();
-      });
-
-      document.getElementById("btn-usar-cep-salvo").addEventListener("click", confirmarCepSalvoRapido);
-
-      document.getElementById("btn-validar-cep-principal").addEventListener("click", () => {
-        consultarCepEAtualizarRegiao(document.getElementById("cep-principal").value);
-      });
-
-      document.getElementById("btn-calcular-frete").addEventListener("click", () => {
-        consultarCepEAtualizarRegiao(document.getElementById("input-cep").value);
-      });
-
-      document.getElementById("btn-ir-pagamento").addEventListener("click", () => {
-        itensCheckoutAtual = [...carrinho];
-        abrirModalPagamento(itensCheckoutAtual);
-      });
-
-      document.getElementById("fechar-pagamento").addEventListener("click", fecharModalPagamento);
-
-      /* ===== EVENTOS DE EDIÇÃO DE PRODUTO ===== */
-      document.getElementById("fechar-editar-produto").addEventListener("click", fecharModalEditarProduto);
-
-      ["edit-prod-promo-ativa", "edit-prod-preco-mg", "edit-prod-promo-mg", "edit-prod-preco-fora", "edit-prod-promo-fora"].forEach((id) => {
-        document.getElementById(id).addEventListener("input", atualizarPreviewDescontoEdicao);
-        document.getElementById(id).addEventListener("change", atualizarPreviewDescontoEdicao);
-      });
-
-      document.getElementById("edit-prod-arquivo").addEventListener("change", async (e) => {
-        const arquivo = e.target.files && e.target.files[0];
-        if (!arquivo) return;
-
-        if (!arquivo.type.startsWith("image/")) {
-          mostrarToast("Arquivo inválido", "Escolha uma imagem (JPG, PNG, WEBP etc.).");
-          e.target.value = "";
-          return;
-        }
-
-        arquivoEdicaoSelecionado = arquivo;
-        previewEdicaoLocal = await lerArquivoComoDataUrl(arquivo);
-        document.getElementById("edit-preview-img").src = previewEdicaoLocal;
-        document.getElementById("edit-preview-status").textContent = `Nova foto: ${arquivo.name}`;
-      });
-
-      document.getElementById("form-editar-produto").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const btnSalvar = document.getElementById("btn-salvar-edicao");
-        btnSalvar.disabled = true;
-        btnSalvar.textContent = arquivoEdicaoSelecionado ? "Enviando foto..." : "Salvando...";
-
-        try {
-          const idEdit = Number(document.getElementById("edit-prod-id").value);
-          const indice = produtos.findIndex((p) => p.id === idEdit);
-          if (indice === -1) return;
-
-          const linkEdit = document.getElementById("edit-prod-imagem").value.trim();
-          let novaImagem = linkEdit || imagemEdicaoAtual;
-
-          if (arquivoEdicaoSelecionado) {
-            const resultadoUpload = await enviarImagemParaNuvem(arquivoEdicaoSelecionado);
-            novaImagem = resultadoUpload.url || previewEdicaoLocal || novaImagem;
-          }
-
-          const precoMg = parseFloat(document.getElementById("edit-prod-preco-mg").value);
-          const precoForaMg = parseFloat(document.getElementById("edit-prod-preco-fora").value);
-          const promoAtiva = document.getElementById("edit-prod-promo-ativa").checked;
-          const promoMgVal = document.getElementById("edit-prod-promo-mg").value;
-          const promoForaVal = document.getElementById("edit-prod-promo-fora").value;
-
-          produtos[indice] = normalizarProduto({
-            ...produtos[indice],
-            nome: document.getElementById("edit-prod-nome").value.trim(),
-            categoria: document.getElementById("edit-prod-categoria").value,
-            precoMg,
-            precoForaMg,
-            promocaoAtiva: promoAtiva,
-            precoPromoMg: promoAtiva && promoMgVal ? parseFloat(promoMgVal) : null,
-            precoPromoForaMg: promoAtiva && promoForaVal ? parseFloat(promoForaVal) : null,
-            imagem: novaImagem,
-            descricao: document.getElementById("edit-prod-desc").value.trim()
-          });
-
-          salvarProdutos();
-          renderizarPainelUsuario();
-          atualizarInterfaceCarrinho();
-          fecharModalEditarProduto();
-          mostrarToast("Produto atualizado!", `${produtos[indice].nome} foi salvo.`);
-        } catch (err) {
-          mostrarToast("Erro ao salvar", err.message || "Falha ao atualizar o produto.");
-        } finally {
-          btnSalvar.disabled = false;
-          btnSalvar.textContent = "Salvar Alterações";
-        }
-      });
-
-      /* ===== EVENTOS DE AVALIAÇÃO ===== */
-      document.getElementById("fechar-avaliacao").addEventListener("click", fecharModalAvaliacao);
-
-      document.getElementById("form-avaliacao").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const idProduto = Number(document.getElementById("aval-produto-id").value);
-        const autor = document.getElementById("aval-autor").value.trim();
-        const estrelas = Number(document.getElementById("aval-estrelas").value);
-        const texto = document.getElementById("aval-texto").value.trim();
-
-        const produto = produtos.find((p) => p.id === idProduto);
-        if (!produto) return;
-
-        if (!Array.isArray(produto.comentarios)) {
-          produto.comentarios = [];
-        }
-
-        produto.comentarios.unshift({
-          autor,
-          estrelas,
-          texto,
-          data: new Date().toLocaleDateString("pt-BR")
-        });
-
-        salvarProdutos();
-        document.getElementById("aval-texto").value = "";
-        fecharModalAvaliacao();
-        mostrarToast("Avaliação enviada!", `Obrigado por avaliar ${produto.nome}.`);
-      });
-
-      /* ===== EVENTOS DE LOGIN / CADASTRO / PAINEL ===== */
-      const modalAuth = document.getElementById("modal-auth");
-      const formLogin = document.getElementById("form-login");
-      const formCadastro = document.getElementById("form-cadastro");
-      const tabLogin = document.getElementById("tab-login");
-      const tabCadastro = document.getElementById("tab-cadastro");
-
-      document.getElementById("btn-conta").addEventListener("click", () => {
-        if (!usuarioLogado) {
-          modalAuth.classList.add("aberto");
-        } else {
-          const painel = document.getElementById("painel-usuario");
-          painel.classList.toggle("aberto");
-        }
-      });
-
-      document.getElementById("btn-abrir-painel").addEventListener("click", () => {
-        document.getElementById("painel-usuario").classList.add("aberto");
-        document.getElementById("painel-usuario").scrollIntoView({ behavior: "smooth" });
-      });
-
-      document.getElementById("btn-minimizar-painel").addEventListener("click", () => {
-        document.getElementById("painel-usuario").classList.remove("aberto");
-      });
-
-      document.getElementById("btn-logout").addEventListener("click", () => {
-        usuarioLogado = null;
-        localStorage.removeItem("sessao_itacolomi");
-        atualizarEstadoUsuario(false);
-        mostrarToast("Sessão encerrada", "Você saiu da sua conta.");
-      });
-
-      document.getElementById("fechar-auth").addEventListener("click", () => {
-        modalAuth.classList.remove("aberto");
-      });
-
-      tabLogin.addEventListener("click", () => {
-        tabLogin.classList.add("ativo");
-        tabCadastro.classList.remove("ativo");
-        formLogin.style.display = "flex";
-        formCadastro.style.display = "none";
-      });
-
-      tabCadastro.addEventListener("click", () => {
-        tabCadastro.classList.add("ativo");
-        tabLogin.classList.remove("ativo");
-        formCadastro.style.display = "flex";
-        formLogin.style.display = "none";
-      });
-
-      formLogin.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const email = document.getElementById("login-email").value.trim().toLowerCase();
-        const senha = document.getElementById("login-senha").value;
-
-        const encontrado = usuarios.find((u) => u.email === email && u.senha === senha);
-        if (!encontrado) {
-          mostrarToast("Acesso negado", "E-mail ou senha incorretos.");
-          return;
-        }
-
-        usuarioLogado = encontrado;
-        salvarStorageSeguro("sessao_itacolomi", usuarioLogado);
-        modalAuth.classList.remove("aberto");
-        atualizarEstadoUsuario(true);
-        mostrarToast(
-          `Bem-vindo, ${usuarioLogado.nome.split(" ")[0]}!`,
-          usuarioLogado.perfil === "vendedor" ? "Painel do Vendedor aberto." : "Painel do Comprador aberto."
-        );
-      });
-
-      formCadastro.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const nome = document.getElementById("cad-nome").value.trim();
-        const telefone = document.getElementById("cad-telefone").value.trim();
-        const email = document.getElementById("cad-email").value.trim().toLowerCase();
-        const senha = document.getElementById("cad-senha").value;
-        const perfil = document.getElementById("cad-perfil").value;
-
-        if (usuarios.some((u) => u.email === email)) {
-          mostrarToast("E-mail já cadastrado", "Use a aba Entrar para acessar essa conta.");
-          return;
-        }
-
-        const novoUsuario = { nome, telefone, email, senha, perfil };
-        usuarios.push(novoUsuario);
-        salvarStorageSeguro("usuarios_itacolomi", usuarios);
-
-        usuarioLogado = novoUsuario;
-        salvarStorageSeguro("sessao_itacolomi", usuarioLogado);
-        modalAuth.classList.remove("aberto");
-        atualizarEstadoUsuario(true);
-        mostrarToast("Conta criada!", `Redirecionado para o painel de ${perfil}.`);
-      });
-
-      /* ===== CHECKOUT ===== */
-      document.getElementById("form-pagamento").addEventListener("submit", (e) => {
-        e.preventDefault();
-        if (!exigirCepAntesDeComprar()) return;
-
-        const btn = document.getElementById("btn-confirmar-pedido");
-        const spinner = document.getElementById("spinner-checkout");
-        const textoBtn = btn.querySelector(".texto-btn");
-
-        btn.disabled = true;
-        spinner.style.display = "inline-block";
-        textoBtn.textContent = "Processando pedido...";
-
-        setTimeout(() => {
-          const nome = document.getElementById("cliente-nome").value.trim();
-          const telefone = document.getElementById("cliente-telefone").value.trim();
-          const endereco = document.getElementById("cliente-endereco").value.trim();
-          const forma = document.getElementById("forma-pagamento").value;
-          const total = itensCheckoutAtual.reduce((acc, i) => {
-            const unit = i.precoUnitario ?? obterPrecoUnitarioAtual(i);
-            return acc + unit * i.quantidade;
-          }, 0);
-
-          const resumoCurto = itensCheckoutAtual.map((i) => `${i.quantidade}x ${i.nome}`).join(", ");
-          pedidos.unshift({
-            id: Math.floor(1000 + Math.random() * 9000),
-            cliente: nome,
-            telefone,
-            email: usuarioLogado ? usuarioLogado.email : "",
-            cep: enderecoPorCep.cep,
-            endereco,
-            pagamento: forma,
-            resumo: resumoCurto,
-            total,
-            data: new Date().toLocaleDateString("pt-BR")
-          });
-          salvarStorageSeguro("pedidos_itacolomi", pedidos);
-          renderizarPainelUsuario();
-
-          const linhasItens = itensCheckoutAtual
-            .map((i) => {
-              const unit = i.precoUnitario ?? obterPrecoUnitarioAtual(i);
-              return "• " + i.quantidade + "x " + i.nome + " (" + formatarMoeda(unit * i.quantidade) + ")";
-            })
-            .join("\n");
-
-          const mensagemWhatsApp = encodeURIComponent(
-            "*Novo Pedido — Produtos Vargem do Itacolomi*\n\n" +
-            "*Cliente:* " + nome + "\n" +
-            "*Telefone:* " + telefone + "\n" +
-            "*CEP:* " + enderecoPorCep.cep + "\n" +
-            "*Rua (pelo CEP):* " + enderecoPorCep.resumoFormatado + "\n" +
-            "*Endereço / Complemento:* " + endereco + "\n" +
-            "*Região:* " + (ehMinasGerais() ? "Minas Gerais" : "Fora de MG") + "\n" +
-            "*Frete:* Grátis (embutido no valor)\n" +
-            "*Pagamento:* " + forma + "\n\n" +
-            "*Itens:*\n" + linhasItens + "\n\n" +
-            "*Total:* " + formatarMoeda(total)
-          );
-
-          if (itensCheckoutAtual.length === carrinho.length) {
-            carrinho = [];
-            salvarCarrinho();
-          }
-
-          btn.disabled = false;
-          spinner.style.display = "none";
-          textoBtn.textContent = "Confirmar e Finalizar Pedido";
-          fecharModalPagamento();
-
-          mostrarToast("Pedido Confirmado!", "Abrindo resumo do pedido no WhatsApp...");
-          window.open(`https://wa.me/${WHATSAPP_LOJA}?text=${mensagemWhatsApp}`, "_blank");
-        }, 900);
-      });
-    });
+    renderCart();
   </script>
 </body>
 </html>
