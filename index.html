@@ -1801,29 +1801,19 @@
   </footer>
 
   <script>
-    /* =========================================================================
-       CONFIGURAÇÃO CENTRAL DA LOJA E UPLOAD PARA NUVEM
-       1. Preencha WHATSAPP_LOJA com o DDI + DDD + número (ex: "5531999999999").
-       2. Para fotos subirem direto para nuvem e virarem link público (HTTPS):
-          - Cloudinary (gratuito): crie um Upload Preset "Unsigned" e cole abaixo.
-          - Ou ImgBB (gratuito): mude provedor para "imgbb" e cole imgbbApiKey.
-       3. Mesmo sem nuvem configurada, o sistema comprime a foto automaticamente
-          para não estourar o limite do navegador!
-    ========================================================================= */
     const WHATSAPP_LOJA = "5531999999999";
 
     const NUVEM_CONFIG = {
-      provedor: "cloudinary", // "cloudinary" | "imgbb" | "nenhum"
-      cloudinaryCloudName: "", // Ex: "seu-cloud-name"
-      cloudinaryUploadPreset: "", // Ex: "produtos_itacolomi_unsigned"
+      provedor: "cloudinary",
+      cloudinaryCloudName: "",
+      cloudinaryUploadPreset: "",
       cloudinaryPasta: "produtos-vargem-itacolomi",
-      imgbbApiKey: "" // Ex: "sua_api_key_imgbb"
+      imgbbApiKey: ""
     };
 
     const DIAS_PARA_SER_NOVO = 7;
     const UM_DIA_MS = 24 * 60 * 60 * 1000;
 
-    // Catálogo base padrão (você também pode exportar seu catálogo no painel e colar aqui)
     const produtosIniciais = [
       {
         id: 1,
@@ -1969,7 +1959,6 @@
       });
     }
 
-    // Redimensiona e comprime imagens locais para evitar estouro de cota (5 MB) no localStorage
     function comprimirImagemParaFallback(arquivo, larguraMax = 800, qualidade = 0.76) {
       return new Promise((resolve) => {
         const leitor = new FileReader();
@@ -1996,9 +1985,6 @@
       });
     }
 
-    /* =========================================================================
-       UPLOAD DIRETO PARA NUVEM (CLOUDINARY UNSIGNED / IMGBB) COM FALLBACK
-    ========================================================================= */
     function nuvemConfigurada() {
       if (NUVEM_CONFIG.provedor === "cloudinary") {
         return Boolean(NUVEM_CONFIG.cloudinaryCloudName && NUVEM_CONFIG.cloudinaryUploadPreset);
@@ -2050,7 +2036,6 @@
         return { url: dados.data.display_url || dados.data.url, emNuvem: true, motivo: "imgbb" };
       }
 
-      // Fallback otimizado para não estourar o armazenamento local do navegador
       const dataUrlOtimizada = await comprimirImagemParaFallback(arquivo);
       return { url: dataUrlOtimizada, emNuvem: false, motivo: "sem_chave" };
     }
@@ -2064,7 +2049,6 @@
     }
 
     function salvarCarrinho() {
-      // Salva itens leves no carrinho para nunca falhar ao persistir
       const carrinhoLeve = carrinho.map((item) => ({
         id: item.id,
         nome: item.nome,
@@ -2176,7 +2160,6 @@
       return true;
     }
 
-    /* ================= AUTENTICAÇÃO E PAINÉIS ================= */
     function atualizarEstadoUsuario(abrirPainelAutomatico = false) {
       const textoConta = document.getElementById("texto-conta");
       const avatarTopo = document.getElementById("avatar-topo");
@@ -2585,7 +2568,6 @@
       mostrarToast("Produto removido", "O item foi retirado do catálogo.");
     }
 
-    /* ================= AVALIAÇÕES E COMENTÁRIOS ================= */
     function abrirModalAvaliacao(id) {
       const produto = produtos.find((p) => p.id === id);
       if (!produto) return;
@@ -2628,7 +2610,6 @@
       document.getElementById("modal-avaliacao").classList.remove("aberto");
     }
 
-    /* ================= CATÁLOGO E CARRINHO ================= */
     function renderizarProdutos() {
       const lista = document.getElementById("lista-produtos");
       const filtrados = produtos.filter((p) => {
@@ -2929,7 +2910,7 @@
         <ul style="margin: 8px 0 8px 18px;">
           ${itens.map((i) => {
             const unit = i.precoUnitario ?? obterPrecoUnitarioAtual(i);
-            return `<li>${i.quantidade}x ${i.nome} — ${formatarMoeda(unit * i.quantidade)}</li>`;
+            return "<li>" + i.quantidade + "x " + i.nome + " (" + formatarMoeda(unit * i.quantidade) + ")</li>";
           }).join("")}
         </ul>
         <div style="font-size:0.85rem; color:#2B1D12; margin-bottom:4px;">
@@ -3312,37 +3293,22 @@
           const linhasItens = itensCheckoutAtual
             .map((i) => {
               const unit = i.precoUnitario ?? obterPrecoUnitarioAtual(i);
-              return `• ${i.quantidade}x ${i.nome} (${formatarMoeda(unit * i.quantidade)})`;
+              return "• " + i.quantidade + "x " + i.nome + " (" + formatarMoeda(unit * i.quantidade) + ")";
             })
-            .join("
-");
+            .join("\n");
 
           const mensagemWhatsApp = encodeURIComponent(
-            `*Novo Pedido — Produtos Vargem do Itacolomi*
-
-` +
-            `*Cliente:* ${nome}
-` +
-            `*Telefone:* ${telefone}
-` +
-            `*CEP:* ${enderecoPorCep.cep}
-` +
-            `*Rua (pelo CEP):* ${enderecoPorCep.resumoFormatado}
-` +
-            `*Endereço / Complemento:* ${endereco}
-` +
-            `*Região:* ${ehMinasGerais() ? "Minas Gerais" : "Fora de MG"}
-` +
-            `*Frete:* Grátis (embutido no valor)
-` +
-            `*Pagamento:* ${forma}
-
-` +
-            `*Itens:*
-${linhasItens}
-
-` +
-            `*Total:* ${formatarMoeda(total)}`
+            "*Novo Pedido — Produtos Vargem do Itacolomi*\n\n" +
+            "*Cliente:* " + nome + "\n" +
+            "*Telefone:* " + telefone + "\n" +
+            "*CEP:* " + enderecoPorCep.cep + "\n" +
+            "*Rua (pelo CEP):* " + enderecoPorCep.resumoFormatado + "\n" +
+            "*Endereço / Complemento:* " + endereco + "\n" +
+            "*Região:* " + (ehMinasGerais() ? "Minas Gerais" : "Fora de MG") + "\n" +
+            "*Frete:* Grátis (embutido no valor)\n" +
+            "*Pagamento:* " + forma + "\n\n" +
+            "*Itens:*\n" + linhasItens + "\n\n" +
+            "*Total:* " + formatarMoeda(total)
           );
 
           if (itensCheckoutAtual.length === carrinho.length) {
@@ -3363,3 +3329,4 @@ ${linhasItens}
   </script>
 </body>
 </html>
+```[cite: 5, 6]
