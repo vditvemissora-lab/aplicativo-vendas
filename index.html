@@ -362,6 +362,33 @@
       font-weight: 700;
     }
 
+    .box-backup-catalogo {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--borda);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-secundario-admin {
+      background: #fff;
+      border: 1px solid var(--cor-primaria);
+      color: var(--cor-primaria);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secundario-admin:hover {
+      background: var(--cor-dourado);
+      border-color: var(--cor-dourado);
+    }
+
     .lista-admin-itens {
       display: flex;
       flex-direction: column;
@@ -1615,7 +1642,7 @@
         </div>
 
         <label>
-          Trocar Foto (Upload para Nuvem ou Arquivo Local)
+          Trocar Foto (Upload para Nuvem ou Arquivo Otimizado)
           <input type="file" id="edit-prod-arquivo" accept="image/*">
         </label>
 
@@ -1776,15 +1803,19 @@
   <script>
     /* =========================================================================
        CONFIGURAÇÃO CENTRAL DA LOJA E UPLOAD PARA NUVEM
-       - Para upload direto seguro em frontend estático, use Cloudinary (Unsigned)
-         ou ImgBB. Se deixar vazio, o sistema faz fallback automático para Base64.
+       1. Preencha WHATSAPP_LOJA com o DDI + DDD + número (ex: "5531999999999").
+       2. Para fotos subirem direto para nuvem e virarem link público (HTTPS):
+          - Cloudinary (gratuito): crie um Upload Preset "Unsigned" e cole abaixo.
+          - Ou ImgBB (gratuito): mude provedor para "imgbb" e cole imgbbApiKey.
+       3. Mesmo sem nuvem configurada, o sistema comprime a foto automaticamente
+          para não estourar o limite do navegador!
     ========================================================================= */
-    const WHATSAPP_LOJA = "5531999999999"; // Somente DDI + DDD + número (ex: 5531999999999)
+    const WHATSAPP_LOJA = "5531999999999";
 
     const NUVEM_CONFIG = {
       provedor: "cloudinary", // "cloudinary" | "imgbb" | "nenhum"
-      cloudinaryCloudName: "", // Ex: "dxxxxxxxx"
-      cloudinaryUploadPreset: "", // Ex: "produtos_itacolomi_unsigned" (modo Unsigned no Cloudinary)
+      cloudinaryCloudName: "", // Ex: "seu-cloud-name"
+      cloudinaryUploadPreset: "", // Ex: "produtos_itacolomi_unsigned"
       cloudinaryPasta: "produtos-vargem-itacolomi",
       imgbbApiKey: "" // Ex: "sua_api_key_imgbb"
     };
@@ -1792,7 +1823,7 @@
     const DIAS_PARA_SER_NOVO = 7;
     const UM_DIA_MS = 24 * 60 * 60 * 1000;
 
-    // Produtos iniciais com preço para MG e preço para fora de MG (frete embutido), sem promoção ativa
+    // Catálogo base padrão (você também pode exportar seu catálogo no painel e colar aqui)
     const produtosIniciais = [
       {
         id: 1,
@@ -1852,7 +1883,6 @@
       }
     ];
 
-    // Altere aqui o e-mail e a senha padrão da conta de vendedor
     const usuariosPadrao = [
       {
         nome: "Vendedor Itacolomi",
@@ -1911,14 +1941,12 @@
     let categoriaAtiva = "Todos";
     let termoBusca = "";
 
-    // Estado de upload de imagem (novo produto e edição)
     let arquivoNovoSelecionado = null;
     let previewNovoLocal = "";
     let arquivoEdicaoSelecionado = null;
     let previewEdicaoLocal = "";
     let imagemEdicaoAtual = "";
 
-    // Estado obrigatório do CEP do comprador
     let cepConsultado = "";
     let enderecoPorCep = null;
 
@@ -1937,6 +1965,33 @@
         const leitor = new FileReader();
         leitor.onload = () => resolve(String(leitor.result || ""));
         leitor.onerror = () => reject(new Error("Não foi possível ler o arquivo de imagem."));
+        leitor.readAsDataURL(arquivo);
+      });
+    }
+
+    // Redimensiona e comprime imagens locais para evitar estouro de cota (5 MB) no localStorage
+    function comprimirImagemParaFallback(arquivo, larguraMax = 800, qualidade = 0.76) {
+      return new Promise((resolve) => {
+        const leitor = new FileReader();
+        leitor.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const escala = Math.min(1, larguraMax / (img.width || larguraMax));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * escala));
+            canvas.height = Math.max(1, Math.round(img.height * escala));
+            const ctx = canvas.getContext("2d");
+            if (!ctx) {
+              resolve(String(leitor.result || ""));
+              return;
+            }
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", qualidade));
+          };
+          img.onerror = () => resolve(String(leitor.result || ""));
+          img.src = String(leitor.result || "");
+        };
+        leitor.onerror = () => resolve("");
         leitor.readAsDataURL(arquivo);
       });
     }
@@ -1995,21 +2050,35 @@
         return { url: dados.data.display_url || dados.data.url, emNuvem: true, motivo: "imgbb" };
       }
 
-      // Fallback automático quando nenhuma nuvem está configurada
-      const dataUrl = await lerArquivoComoDataUrl(arquivo);
-      return { url: dataUrl, emNuvem: false, motivo: "sem_chave" };
+      // Fallback otimizado para não estourar o armazenamento local do navegador
+      const dataUrlOtimizada = await comprimirImagemParaFallback(arquivo);
+      return { url: dataUrlOtimizada, emNuvem: false, motivo: "sem_chave" };
     }
 
     function salvarProdutos() {
       const salvou = salvarStorageSeguro("produtos_itacolomi", produtos);
       if (!salvou) {
-        mostrarToast("Aviso de armazenamento", "Imagem grande demais para o armazenamento local; use upload em nuvem ou link URL.");
+        mostrarToast("Aviso de armazenamento", "Memória local cheia; configure a nuvem ou use link URL para salvar mais fotos.");
       }
       renderizarProdutos();
     }
 
     function salvarCarrinho() {
-      salvarStorageSeguro("carrinho_itacolomi", carrinho);
+      // Salva itens leves no carrinho para nunca falhar ao persistir
+      const carrinhoLeve = carrinho.map((item) => ({
+        id: item.id,
+        nome: item.nome,
+        categoria: item.categoria,
+        precoMg: item.precoMg,
+        precoForaMg: item.precoForaMg,
+        promocaoAtiva: item.promocaoAtiva,
+        precoPromoMg: item.precoPromoMg,
+        precoPromoForaMg: item.precoPromoForaMg,
+        precoUnitario: item.precoUnitario,
+        quantidade: item.quantidade,
+        imagem: item.imagem && item.imagem.startsWith("data:image") ? "" : item.imagem
+      }));
+      salvarStorageSeguro("carrinho_itacolomi", carrinhoLeve);
       atualizarInterfaceCarrinho();
     }
 
@@ -2170,6 +2239,30 @@
         `Desconto calculado — MG: ${offMg > 0 ? offMg + "% OFF" : "—"} | Fora de MG: ${offFora > 0 ? offFora + "% OFF" : "—"}`;
     }
 
+    function copiarCodigoCatalogoAtual() {
+      const catalogoLimpo = produtos.map((p) => ({
+        id: p.id,
+        categoria: p.categoria,
+        nome: p.nome,
+        precoMg: p.precoMg,
+        precoForaMg: p.precoForaMg,
+        promocaoAtiva: Boolean(p.promocaoAtiva),
+        precoPromoMg: p.precoPromoMg ?? null,
+        precoPromoForaMg: p.precoPromoForaMg ?? null,
+        imagem: p.imagem,
+        descricao: p.descricao,
+        criadoEm: p.criadoEm || Date.now(),
+        comentarios: p.comentarios || []
+      }));
+
+      const textoCodigo = `const produtosIniciais = ${JSON.stringify(catalogoLimpo, null, 2)};`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(textoCodigo)
+          .then(() => mostrarToast("Catálogo copiado!", "Cole no lugar de produtosIniciais no HTML para fixar para todos os visitantes."))
+          .catch(() => mostrarToast("Não foi possível copiar", "Permita o acesso à área de transferência no navegador."));
+      }
+    }
+
     function renderizarPainelUsuario() {
       if (!usuarioLogado) return;
       const titulo = document.getElementById("titulo-painel");
@@ -2179,8 +2272,8 @@
 
       if (usuarioLogado.perfil === "vendedor") {
         const textoStatusNuvem = nuvemConfigurada()
-          ? `Nuvem ativa (${NUVEM_CONFIG.provedor.toUpperCase()}): a foto será enviada e salva como link público.`
-          : `Nuvem não configurada ainda: enviará imagem local (configure NUVEM_CONFIG no código para URL de nuvem).`;
+          ? `Nuvem ativa (${NUVEM_CONFIG.provedor.toUpperCase()}): a foto sobe e gera link público automaticamente.`
+          : `Modo local otimizado ativo: para gerar link público na nuvem, preencha NUVEM_CONFIG no código.`;
         const classeStatusNuvem = nuvemConfigurada() ? "status-nuvem-texto ok" : "status-nuvem-texto aviso";
 
         titulo.innerHTML = `Olá, ${usuarioLogado.nome} <span class="tag-perfil">Vendedor</span>`;
@@ -2292,6 +2385,13 @@
                 }).join("")}
               </div>
 
+              <div class="box-backup-catalogo">
+                <small style="color:#665344; flex:1;">Quer que os novos produtos apareçam para qualquer pessoa que abrir o link?</small>
+                <button type="button" class="btn-secundario-admin" onclick="copiarCodigoCatalogoAtual()">
+                  Copiar Catálogo p/ Código
+                </button>
+              </div>
+
               ${pedidos.length > 0 ? `
                 <h4 style="margin:18px 0 8px 0; color:#3A2618;">Últimos Pedidos Recebidos:</h4>
                 ${pedidos.map((ped) => `
@@ -2360,9 +2460,6 @@
             if (arquivoNovoSelecionado) {
               const resultadoUpload = await enviarImagemParaNuvem(arquivoNovoSelecionado);
               imagemFinal = resultadoUpload.url || previewNovoLocal || imagemFinal;
-              if (!resultadoUpload.emNuvem && resultadoUpload.motivo === "sem_chave") {
-                mostrarToast("Dica de nuvem", "Foto salva localmente; preencha NUVEM_CONFIG para gerar link público na nuvem.");
-              }
             }
 
             const precoMg = parseFloat(document.getElementById("prod-preco-mg").value);
@@ -2637,6 +2734,8 @@
       if (!exigirCepAntesDeComprar()) return;
 
       const produto = produtos.find((p) => p.id === id);
+      if (!produto) return;
+
       const qtdEscolhida = quantidadesCards[id] || 1;
       const precoAtual = obterPrecoUnitarioAtual(produto);
 
@@ -2645,7 +2744,19 @@
         existente.quantidade += qtdEscolhida;
         existente.precoUnitario = precoAtual;
       } else {
-        carrinho.push({ ...produto, quantidade: qtdEscolhida, precoUnitario: precoAtual });
+        carrinho.push({
+          id: produto.id,
+          nome: produto.nome,
+          categoria: produto.categoria,
+          precoMg: produto.precoMg,
+          precoForaMg: produto.precoForaMg,
+          promocaoAtiva: produto.promocaoAtiva,
+          precoPromoMg: produto.precoPromoMg,
+          precoPromoForaMg: produto.precoPromoForaMg,
+          imagem: produto.imagem,
+          quantidade: qtdEscolhida,
+          precoUnitario: precoAtual
+        });
       }
 
       quantidadesCards[id] = 1;
@@ -2661,6 +2772,8 @@
       if (!exigirCepAntesDeComprar()) return;
 
       const produto = produtos.find((p) => p.id === id);
+      if (!produto) return;
+
       const qtd = quantidadesCards[id] || 1;
       const precoAtual = obterPrecoUnitarioAtual(produto);
       itensCheckoutAtual = [{ ...produto, quantidade: qtd, precoUnitario: precoAtual }];
@@ -2706,9 +2819,9 @@
       carrinho = carrinho.map((item) => {
         const atualizado = produtos.find((p) => p.id === item.id);
         const precoNovo = atualizado ? obterPrecoUnitarioAtual(atualizado) : item.precoUnitario;
-        return { ...item, precoUnitario: precoNovo };
+        const imagemAtualizada = atualizado && atualizado.imagem ? atualizado.imagem : item.imagem;
+        return { ...item, precoUnitario: precoNovo, imagem: imagemAtualizada };
       });
-      salvarStorageSeguro("carrinho_itacolomi", carrinho);
     }
 
     function atualizarInterfaceCarrinho() {
@@ -2750,10 +2863,15 @@
 
       rodapeEl.style.display = "block";
       listaEl.innerHTML = carrinho.map((item) => {
+        const produtoCatalogo = produtos.find((p) => p.id === item.id);
+        const thumbUrl =
+          item.imagem ||
+          (produtoCatalogo && produtoCatalogo.imagem) ||
+          "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=200&q=80";
         const unit = item.precoUnitario ?? obterPrecoUnitarioAtual(item);
         return `
           <div class="item-carrinho">
-            <img src="${item.imagem}" alt="${item.nome}" class="item-carrinho-thumb">
+            <img src="${thumbUrl}" alt="${item.nome}" class="item-carrinho-thumb">
             <div class="item-carrinho-info">
               <h4>${item.nome}</h4>
               <span>${formatarMoeda(unit)} • <strong>${formatarMoeda(unit * item.quantidade)}</strong></span>
@@ -2786,6 +2904,7 @@
     }
 
     function abrirGavetaCarrinho() {
+      atualizarInterfaceCarrinho();
       document.getElementById("gaveta-carrinho").classList.add("aberta");
       document.getElementById("overlay-carrinho").classList.add("ativo");
     }
@@ -3195,19 +3314,34 @@
               const unit = i.precoUnitario ?? obterPrecoUnitarioAtual(i);
               return `• ${i.quantidade}x ${i.nome} (${formatarMoeda(unit * i.quantidade)})`;
             })
-            .join("\n");
+            .join("
+");
 
           const mensagemWhatsApp = encodeURIComponent(
-            `*Novo Pedido — Produtos Vargem do Itacolomi*\n\n` +
-            `*Cliente:* ${nome}\n` +
-            `*Telefone:* ${telefone}\n` +
-            `*CEP:* ${enderecoPorCep.cep}\n` +
-            `*Rua (pelo CEP):* ${enderecoPorCep.resumoFormatado}\n` +
-            `*Endereço / Complemento:* ${endereco}\n` +
-            `*Região:* ${ehMinasGerais() ? "Minas Gerais" : "Fora de MG"}\n` +
-            `*Frete:* Grátis (embutido no valor)\n` +
-            `*Pagamento:* ${forma}\n\n` +
-            `*Itens:*\n${linhasItens}\n\n` +
+            `*Novo Pedido — Produtos Vargem do Itacolomi*
+
+` +
+            `*Cliente:* ${nome}
+` +
+            `*Telefone:* ${telefone}
+` +
+            `*CEP:* ${enderecoPorCep.cep}
+` +
+            `*Rua (pelo CEP):* ${enderecoPorCep.resumoFormatado}
+` +
+            `*Endereço / Complemento:* ${endereco}
+` +
+            `*Região:* ${ehMinasGerais() ? "Minas Gerais" : "Fora de MG"}
+` +
+            `*Frete:* Grátis (embutido no valor)
+` +
+            `*Pagamento:* ${forma}
+
+` +
+            `*Itens:*
+${linhasItens}
+
+` +
             `*Total:* ${formatarMoeda(total)}`
           );
 
