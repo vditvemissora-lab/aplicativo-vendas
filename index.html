@@ -125,7 +125,7 @@
     }
     .search-center { max-width: 460px; width: 100%; justify-self: center; }
     .search-center input { border-radius: 999px; padding-left: 16px; }
-    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .badge {
       background: var(--accent); color: #fff; font-size: 0.72rem; padding: 1px 6px;
       border-radius: 999px; font-weight: 800;
@@ -358,6 +358,16 @@
       </div>
 
       <div class="top-actions">
+        <button type="button" class="btn btn-soft" onclick="compartilharSite()" title="Compartilhar link da loja">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+          <span>Compartilhar</span>
+        </button>
         <button type="button" class="btn btn-soft" onclick="abrirContaOuAdmin()">
           <span id="labelContaTopo">Conta / CEP</span>
         </button>
@@ -632,7 +642,6 @@
         <button type="button" class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="salvarConfigVisual()">Salvar Aparência e Configurações</button>
       </div>
 
-      <!-- Cadastrar / Editar Produto -->
       <div class="card-panel">
         <div style="display: flex; justify-content: space-between; align-items: center;">
           <strong style="font-size: 0.88rem;" id="tituloFormProd">Cadastrar Produto</strong>
@@ -828,6 +837,42 @@
         || !document.getElementById("modalPagamento").classList.contains("hidden")
         || !document.getElementById("modalConfirmarSaida").classList.contains("hidden")
         || !document.getElementById("telaLogin").classList.contains("hidden");
+    }
+
+    /* ================= COMPARTILHAR LINK ================= */
+    async function compartilharSite() {
+      const urlSite = window.location.href;
+      const tituloSite = config.nomeLoja || "Produtos Vargem do Itacolomi";
+      const textoShare = `Confira os produtos artesanais de ${tituloSite}!`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: tituloSite,
+            text: textoShare,
+            url: urlSite
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(urlSite);
+          toast("Link da loja copiado! Agora é só colar e enviar.");
+          return;
+        } catch (e) {}
+      }
+
+      const tempInput = document.createElement("input");
+      tempInput.value = urlSite;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand("copy");
+      document.body.removeChild(tempInput);
+      toast("Link da loja copiado!");
     }
 
     /* ================= CATEGORIAS, SUGESTÃO POR NOME & IA DE DESCRIÇÃO ================= */
@@ -1607,14 +1652,17 @@ Total: ${moeda(total)}`;
 
       const txt = q.toLowerCase();
       let resp = "";
-      if (txt.includes("pix") || txt.includes("pagar") || txt.includes("cartão")) {
+      if (txt.includes("entrega") || txt.includes("entregam") || txt.includes("enviar") || txt.includes("ouro preto") || txt.includes("mariana")) {
+        const destinoTexto = txt.includes("ouro preto") ? "Ouro Preto e região" : "a sua região";
+        resp = `Saímos de Vargem do Itacolomi (Mariana - MG) e avaliamos entregas para ${destinoTexto} conforme o CEP e o pedido. Informe o seu CEP ou fale com o vendedor pelo WhatsApp ${config.telefoneVendedor || "(31) 98247-7418"} para combinar a entrega!`;
+      } else if (txt.includes("pix") || txt.includes("pagar") || txt.includes("cartão") || txt.includes("cartao")) {
         resp = `Aceitamos Pix instantâneo (chave CPF ${config.chavePix}), Cartão e Pagamento na Entrega!`;
       } else if (txt.includes("dispon") || txt.includes("tem hoje") || txt.includes("acabo")) {
         const dispList = produtos.filter(estaDisponivel).map(p => p.nome);
         resp = dispList.length
           ? `Disponíveis agora: ${dispList.join(", ")}.`
           : "Nenhum produto está marcado como disponível no momento.";
-      } else if (txt.includes("cep") || txt.includes("frete") || txt.includes("minas") || txt.includes("preço")) {
+      } else if (txt.includes("cep") || txt.includes("frete") || txt.includes("minas") || txt.includes("preço") || txt.includes("preco")) {
         resp = `Seu CEP atual é ${usuario.cep} (${usuario.uf}). Os preços na vitrine já estão ajustados para sua região!`;
       } else if (!produtos.length) {
         resp = "A loja ainda está preparando o catálogo de produtos.";
