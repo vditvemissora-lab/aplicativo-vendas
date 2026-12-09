@@ -14,7 +14,6 @@
       }
     </script>
     <style>
-      /* Estilos específicos do Recibo Digital para impressão e visualização */
       .recibo-card {
         max-width: 400px;
         margin: 20px auto;
@@ -219,7 +218,7 @@
                 </button>
             </div>
 
-            <!-- NOVO BLOCO: PAGAMENTO VIA PIX (QR CODE + COPIA E COLA) -->
+            <!-- PAGAMENTO VIA PIX (QR CODE + COPIA E COLA) -->
             <div id="box-pix-checkout" class="card-bloco" style="display: none; text-align: center; border: 2px solid #2e4d30;">
                 <h2 class="titulo-secao" style="justify-content: center;">💠 Pagamento via Pix</h2>
                 <p style="font-size: 13px; color: #555; margin-bottom: 12px;">
@@ -230,7 +229,7 @@
                 <button type="button" class="btn-principal" onclick="copiarCodigoPix()">📋 Copiar Código Pix</button>
             </div>
 
-            <!-- NOVO BLOCO: COMPROVANTE / RECIBO DIGITAL DO PEDIDO -->
+            <!-- COMPROVANTE / RECIBO DIGITAL DO PEDIDO -->
             <div id="box-recibo" class="recibo-card" style="display: none;">
                 <div class="recibo-header">
                     <h3>PRODUTOS VARGEM DO ITACOLOMI</h3>
@@ -342,7 +341,7 @@
                 </div>
             </div>
 
-            <!-- NOVO BLOCO: CONFIGURAÇÕES DO PIX NA NUVEM -->
+            <!-- CONFIGURAÇÕES DO PIX NA NUVEM -->
             <div class="card-bloco" id="painel-config-pix">
                 <h2 class="titulo-secao">💠 Configurações de Recebimento (Pix na Nuvem)</h2>
                 <div style="display: flex; flex-direction: column; gap: 10px;">
@@ -387,13 +386,42 @@
 
     <!-- MODAL: ADICIONAR / EDITAR PRODUTO (VENDEDOR) -->
     <div id="modal-produto" class="modal-fundo" style="display: none;">
-        <div class="modal-conteudo">
+        <div class="modal-conteudo" style="max-height: 90vh; overflow-y: auto;">
             <span class="modal-fechar" onclick="fecharModalProduto()">&times;</span>
             <h2 style="color: #2e4d30; margin-top: 0;">Gerenciar Produto</h2>
             <input type="hidden" id="edit-prod-id">
+            
             <div style="text-align: left; display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px;">
-                <label style="font-size: 13px; font-weight: bold;">Link ou Caminho da Foto:</label>
-                <input type="text" id="input-prod-icone" placeholder="https://... ou imagens/foto.jpg" class="input-padrao">
+                <label style="font-size: 13px; font-weight: bold;">Foto do Produto (Enquadramento Padrão 1:1):</label>
+
+                <div id="dropzone-foto" 
+                     style="border: 2px dashed #2e4d30; border-radius: 8px; padding: 10px; text-align: center; background: #f4f8f4;">
+                    
+                    <div id="area-instrucao-upload" onclick="document.getElementById('input-prod-arquivo').click()" style="cursor: pointer; padding: 14px;">
+                        <span style="font-size: 12px; color: #2e4d30; font-weight: bold;">
+                            📁 Clique para escolher do explorador ou arraste a foto aqui
+                        </span>
+                    </div>
+                    
+                    <input type="file" id="input-prod-arquivo" accept="image/*" style="display: none;" onchange="carregarImagemNoEditor(this.files[0])">
+
+                    <div id="editor-moldura-wrapper" style="display: none; flex-direction: column; align-items: center; gap: 8px;">
+                        <span id="status-enquadramento" style="font-size: 11px; font-weight: bold; color: #2e4d30;">
+                            ✋ Arraste a foto para enquadrar no quadrado e clique para fixar
+                        </span>
+                        
+                        <canvas id="canvas-editor-foto" width="320" height="320" 
+                                style="border-radius: 6px; cursor: grab; touch-action: none; max-width: 100%; background: #222;"></canvas>
+                        
+                        <div style="display: flex; align-items: center; gap: 8px; width: 100%; max-width: 300px;">
+                            <span style="font-size: 12px;">🔍 Zoom:</span>
+                            <input type="range" id="slider-zoom-foto" min="0.5" max="3" step="0.05" value="1" oninput="ajustarZoomEditor(this.value)" style="flex: 1;">
+                            <button type="button" onclick="document.getElementById('input-prod-arquivo').click()" style="font-size: 11px; padding: 4px 8px; border-radius: 4px; border: 1px solid #999; background: #fff; cursor: pointer;">Trocar foto</button>
+                        </div>
+                    </div>
+                </div>
+
+                <input type="text" id="input-prod-icone" placeholder="Ou cole um link (https://...) ou emoji" class="input-padrao" oninput="atualizarPreviewPorLink(this.value)">
 
                 <label style="font-size: 13px; font-weight: bold;">Nome do Produto:</label>
                 <input type="text" id="input-prod-nome" placeholder="Ex: Queijo Minas" class="input-padrao">
@@ -412,7 +440,7 @@
                 <label style="font-size: 13px; font-weight: bold;">Descrição:</label>
                 <textarea id="input-prod-desc" class="input-padrao" style="height: 60px;"></textarea>
             </div>
-            <button type="button" class="btn-principal" onclick="salvarProduto()">Salvar Produto</button>
+            <button type="button" class="btn-principal" onclick="salvarProduto()">💾 Salvar Produto</button>
         </div>
     </div>
 
