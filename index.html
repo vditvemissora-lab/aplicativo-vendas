@@ -3,2074 +3,1209 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ateliê & Sabores da Roça — Loja Artesanal & Gestão</title>
+  <title>Loja Artesanal — Vitrine & Gestão</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --creme: #fbf6f0;
-      --creme-2: #f3e8dc;
-      --papel: #fffdf9;
-      --marrom-900: #2b1915;
-      --marrom-800: #3e2723;
-      --marrom-600: #5d4037;
-      --marrom-400: #8d6e63;
-      --rosa-600: #a6535e;
-      --rosa-500: #c97b84;
-      --rosa-200: #f6dfe2;
-      --rosa-100: #fcf0f2;
-      --dourado: #cfa972;
-      --verde: #2e6b46;
-      --verde-bg: #e7f4ec;
-      --vermelho: #b91c1c;
-      --vermelho-bg: #fee2e2;
-      --borda: rgba(62, 39, 35, 0.13);
-      --sombra-suave: 0 10px 30px rgba(43, 25, 21, 0.06);
-      --sombra-elevada: 0 24px 60px rgba(43, 25, 21, 0.16);
-      --transicao: cubic-bezier(0.22, 1, 0.36, 1);
+      --bg: #fbf6f0;
+      --card: #fffdf9;
+      --soft: #f3e8dc;
+      --primary: #2b1915;
+      --accent: #a6535e;
+      --text: #3e2723;
+      --muted: #7a5c53;
+      --green: #2e6b46;
+      --border: rgba(62, 39, 35, 0.14);
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-title: 'Cormorant Garamond', serif;
+      --bg-image: none;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-
     body {
-      background-color: var(--creme);
-      color: var(--marrom-800);
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
+      font-family: var(--font-body);
+      background-color: var(--bg);
+      background-image: var(--bg-image);
+      background-size: cover;
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    h1, h2, h3, .serif { font-family: var(--font-title); }
+    button, input, select, textarea { font-family: inherit; }
+    .hidden { display: none !important; }
+
+    /* Botões e Inputs enxutos */
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 15px; font-weight: 700;
+      font-size: 0.84rem; cursor: pointer; display: inline-flex; align-items: center;
+      justify-content: center; gap: 6px; transition: 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--accent); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { filter: brightness(0.92); }
+    .btn-soft { background: var(--soft); color: var(--text); border: 1px solid var(--border); }
+    .btn-soft:hover { border-color: var(--accent); }
+    .input {
+      width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #fff; color: var(--text); font-size: 0.85rem; outline: none;
+    }
+    .input:focus { border-color: var(--accent); }
+    label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+
+    /* ================= TELA DE ENTRADA / LOGIN ================= */
+    #telaLogin {
+      position: fixed; inset: 0; z-index: 100; background: rgba(28, 16, 14, 0.78);
+      backdrop-filter: blur(8px); display: grid; place-items: center; padding: 18px;
+    }
+    .login-box {
+      width: 100%; max-width: 430px; background: var(--card); border-radius: 22px;
+      padding: 28px; box-shadow: 0 24px 60px rgba(0,0,0,0.28); border: 1px solid var(--border);
+    }
+    .login-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--soft);
+      padding: 5px; border-radius: 12px; margin: 16px 0;
+    }
+    .login-tab {
+      border: none; background: transparent; padding: 8px; border-radius: 8px;
+      font-weight: 700; font-size: 0.83rem; cursor: pointer; color: var(--muted);
+    }
+    .login-tab.active { background: #fff; color: var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+    .cep-status {
+      font-size: 0.76rem; padding: 8px 10px; border-radius: 9px; margin-top: 8px;
+      background: var(--soft); color: var(--text);
     }
 
-    h1, h2, h3, .display {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      letter-spacing: -0.01em;
-    }
-
-    /* Faixa superior */
-    .faixa-superior {
-      background: var(--marrom-900);
-      color: var(--creme);
-      text-align: center;
-      font-size: 0.78rem;
-      padding: 8px 16px;
-      letter-spacing: 0.04em;
-    }
-    .faixa-superior span { color: #f4bcc3; font-weight: 600; }
-
-    /* Cabeçalho */
+    /* ================= CABEÇALHO (TELA 1) ================= */
     header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(255, 253, 249, 0.9);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--borda);
+      position: sticky; top: 0; z-index: 40; background: rgba(255, 253, 249, 0.92);
+      backdrop-filter: blur(12px); border-bottom: 1px solid var(--border);
+    }
+    .topbar {
+      max-width: 1200px; margin: 0 auto; padding: 12px 18px;
+      display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--primary); }
+    .brand-logo {
+      width: 42px; height: 42px; border-radius: 50%; object-fit: cover;
+      background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 800;
+    }
+    .search-center { max-width: 460px; width: 100%; justify-self: center; position: relative; }
+    .search-center input { border-radius: 999px; padding-left: 16px; background: var(--soft); }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .badge {
+      background: var(--accent); color: #fff; font-size: 0.72rem; padding: 1px 6px;
+      border-radius: 999px; font-weight: 800;
+    }
+    @media (max-width: 760px) {
+      .topbar { grid-template-columns: 1fr auto; }
+      .search-center { grid-column: 1 / -1; order: 3; max-width: 100%; }
     }
 
-    .nav-wrap {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 14px 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-
-    .marca {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      color: var(--marrom-900);
-    }
-
-    .monograma {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: linear-gradient(145deg, var(--rosa-500), var(--marrom-800));
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-family: 'Cormorant Garamond', serif;
-      font-weight: 700;
-      font-size: 1.2rem;
-      border: 1.5px solid var(--dourado);
-      box-shadow: 0 4px 12px rgba(166, 83, 94, 0.25);
-    }
-
-    .marca-nome {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.4rem;
-      font-weight: 700;
-      line-height: 1.05;
-    }
-    .marca-legenda { font-size: 0.74rem; color: var(--marrom-400); }
-
-    .nav-links { display: flex; gap: 22px; }
-    .nav-links a {
-      text-decoration: none;
-      color: var(--marrom-600);
-      font-size: 0.9rem;
-      font-weight: 600;
-      transition: color 0.2s;
-    }
-    .nav-links a:hover { color: var(--rosa-600); }
-
-    .nav-acoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-    .btn-topo {
-      background: var(--creme-2);
-      color: var(--marrom-800);
-      border: 1px solid var(--borda);
-      padding: 9px 14px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.25s var(--transicao);
-    }
-    .btn-topo:hover { background: var(--rosa-100); border-color: var(--rosa-500); }
-
-    .btn-sacola {
-      background: var(--marrom-900);
-      color: #fff;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      box-shadow: 0 8px 20px rgba(43, 25, 21, 0.2);
-      transition: all 0.25s var(--transicao);
-    }
-    .btn-sacola:hover { background: var(--rosa-600); transform: translateY(-1px); }
-
-    .badge-num {
-      background: var(--rosa-500);
-      color: #fff;
-      font-size: 0.74rem;
-      padding: 1px 7px;
-      border-radius: 999px;
-      font-weight: 800;
-    }
-
-    @media (max-width: 860px) { .nav-links { display: none; } }
-
-    /* Hero */
+    /* Capa / Banner */
     .hero {
-      max-width: 1180px;
-      margin: 28px auto;
-      padding: 0 22px;
+      max-width: 1200px; margin: 20px auto 0; padding: 0 18px;
     }
-
-    .hero-card {
-      background: linear-gradient(125deg, var(--papel) 52%, var(--rosa-100) 100%);
-      border: 1px solid var(--borda);
-      border-radius: 28px;
-      padding: 50px 44px;
-      display: grid;
-      grid-template-columns: 1.25fr 0.75fr;
-      gap: 32px;
-      align-items: center;
-      box-shadow: var(--sombra-suave);
+    .hero-banner {
+      border-radius: 22px; overflow: hidden; border: 1px solid var(--border);
+      background: linear-gradient(120deg, var(--card) 55%, var(--soft) 100%);
+      display: grid; grid-template-columns: 1.3fr 0.7fr; align-items: center;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.05);
     }
+    .hero-info { padding: 30px 32px; }
+    .hero-cover { width: 100%; height: 210px; object-fit: cover; display: block; }
+    @media (max-width: 760px) { .hero-banner { grid-template-columns: 1fr; } .hero-cover { height: 150px; } }
 
-    @media (max-width: 860px) {
-      .hero-card { grid-template-columns: 1fr; padding: 34px 24px; }
+    /* ================= MEIO: CARROSSEL DE PRODUTOS ================= */
+    main { max-width: 1200px; width: 100%; margin: 26px auto; padding: 0 18px; flex: 1; }
+    .carousel-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;
     }
-
-    .selo-hero {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--rosa-200);
-      color: var(--rosa-600);
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 5px 14px;
-      border-radius: 999px;
-      margin-bottom: 16px;
+    .regiao-pill {
+      font-size: 0.76rem; font-weight: 700; padding: 5px 12px; border-radius: 999px;
+      background: var(--soft); color: var(--primary); border: 1px solid var(--border);
     }
-
-    .hero h1 {
-      font-size: 2.7rem;
-      line-height: 1.1;
-      color: var(--marrom-900);
-      margin-bottom: 16px;
+    .carousel-wrap { position: relative; }
+    .carousel-track {
+      display: flex; gap: 18px; overflow-x: auto; scroll-behavior: smooth;
+      scrollbar-width: none; padding: 6px 2px 14px;
     }
-
-    .hero p {
-      color: var(--marrom-600);
-      font-size: 1.02rem;
-      max-width: 550px;
-      margin-bottom: 26px;
+    .carousel-track::-webkit-scrollbar { display: none; }
+    .product-card {
+      flex: 0 0 calc(33.333% - 12px); min-width: 265px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 18px; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.04); position: relative;
     }
-
-    .hero-botoes { display: flex; flex-wrap: wrap; gap: 12px; }
-
-    .btn-primario {
-      background: var(--marrom-900);
-      color: var(--creme);
-      text-decoration: none;
-      padding: 13px 26px;
-      border-radius: 14px;
-      font-weight: 700;
-      font-size: 0.92rem;
-      border: none;
-      cursor: pointer;
-      transition: all 0.25s var(--transicao);
+    body.layout-compacto .product-card { flex: 0 0 calc(25% - 14px); min-width: 225px; }
+    .promo-tag {
+      position: absolute; top: 10px; left: 10px; background: var(--accent); color: #fff;
+      font-size: 0.7rem; font-weight: 800; padding: 3px 9px; border-radius: 999px;
     }
-    .btn-primario:hover { background: var(--rosa-600); transform: translateY(-1px); }
-
-    .btn-secundario {
-      background: var(--papel);
-      color: var(--marrom-800);
-      text-decoration: none;
-      padding: 13px 24px;
-      border-radius: 14px;
-      font-weight: 700;
-      font-size: 0.92rem;
-      border: 1px solid var(--borda);
-      cursor: pointer;
-      transition: all 0.25s var(--transicao);
+    .product-img { width: 100%; height: 155px; object-fit: cover; background: var(--soft); }
+    .product-body { padding: 15px; display: flex; flex-direction: column; gap: 8px; flex: 1; justify-content: space-between; }
+    .price-old { text-decoration: line-through; color: var(--muted); font-size: 0.78rem; margin-right: 6px; }
+    .price-now { font-size: 1.15rem; font-weight: 800; color: var(--primary); }
+    .card-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+    .arrow-btn {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 10;
+      width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.95); color: var(--primary); font-size: 1.2rem;
+      font-weight: 800; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.14);
     }
-    .btn-secundario:hover { border-color: var(--rosa-500); background: var(--rosa-100); }
+    .arrow-left { left: -12px; }
+    .arrow-right { right: -12px; }
 
-    .cartao-origem {
-      background: var(--papel);
-      border: 1px solid var(--borda);
-      border-radius: 22px;
-      padding: 28px 24px;
-      text-align: center;
-      box-shadow: var(--sombra-suave);
-    }
-    .ornamento { color: var(--rosa-500); font-size: 1.25rem; letter-spacing: 8px; margin-bottom: 10px; }
-
-    /* Seções */
-    .secao {
-      max-width: 1180px;
-      margin: 56px auto;
-      padding: 0 22px;
-    }
-
-    .secao-header {
-      text-align: center;
-      max-width: 620px;
-      margin: 0 auto 28px;
-    }
-    .secao-header h2 { font-size: 2.2rem; color: var(--marrom-900); margin-bottom: 8px; }
-    .secao-header p { color: var(--marrom-400); font-size: 0.96rem; }
-
-    .controles-vitrine {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 26px;
-    }
-
-    .filtros { display: flex; flex-wrap: wrap; gap: 8px; }
-    .filtro-btn {
-      background: var(--papel);
-      color: var(--marrom-600);
-      border: 1px solid var(--borda);
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .filtro-btn.ativo, .filtro-btn:hover {
-      background: var(--rosa-500);
-      color: #fff;
-      border-color: var(--rosa-500);
-    }
-
-    .busca-vitrine {
-      background: var(--papel);
-      border: 1px solid var(--borda);
-      padding: 9px 15px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      color: var(--marrom-800);
-      min-width: 240px;
-      outline: none;
-    }
-    .busca-vitrine:focus { border-color: var(--rosa-500); }
-
-    /* Grade de produtos */
-    .grade-produtos {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 22px;
-    }
-
-    .card-produto {
-      background: var(--papel);
-      border: 1px solid var(--borda);
-      border-radius: 20px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      box-shadow: var(--sombra-suave);
-      transition: transform 0.3s var(--transicao), box-shadow 0.3s var(--transicao);
-    }
-    .card-produto:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 18px 38px rgba(43, 25, 21, 0.1);
-    }
-
-    .capa-produto {
-      height: 142px;
-      background: linear-gradient(135deg, var(--creme-2), var(--rosa-200));
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      border-bottom: 1px solid var(--borda);
-      position: relative;
-    }
-
-    .tag-cat {
-      background: var(--papel);
-      color: var(--marrom-600);
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 4px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--borda);
-    }
-
-    .corpo-produto {
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      justify-content: space-between;
-    }
-
-    .titulo-prod {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.32rem;
-      font-weight: 700;
-      color: var(--marrom-900);
-      line-height: 1.2;
-      margin-bottom: 6px;
-    }
-
-    .desc-prod { font-size: 0.85rem; color: var(--marrom-600); margin-bottom: 10px; }
-    .origem-prod { font-size: 0.76rem; color: var(--marrom-400); margin-bottom: 14px; }
-
-    .rodape-prod {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-top: 12px;
-      border-top: 1px dashed var(--borda);
-    }
-
-    .preco-prod { font-size: 1.18rem; font-weight: 800; color: var(--marrom-900); }
-
-    .btn-add {
-      background: var(--rosa-500);
-      color: #fff;
-      border: none;
-      padding: 9px 16px;
-      border-radius: 11px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.15s;
-    }
-    .btn-add:hover { background: var(--rosa-600); transform: scale(1.02); }
-
-    /* História */
-    .historia-grid {
-      background: var(--papel);
-      border: 1px solid var(--borda);
-      border-radius: 24px;
-      padding: 40px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 32px;
-      align-items: center;
-      box-shadow: var(--sombra-suave);
-    }
-    @media (max-width: 820px) { .historia-grid { grid-template-columns: 1fr; padding: 26px; } }
-
-    .pilar {
-      background: var(--creme);
-      border: 1px solid var(--borda);
-      border-radius: 14px;
-      padding: 15px 18px;
-      margin-bottom: 12px;
-    }
-
-    /* Rodapé */
+    /* ================= RODAPÉ (FILTROS, CONTATO, DEV & IA) ================= */
     footer {
-      background: var(--marrom-900);
-      color: var(--creme-2);
-      margin-top: 72px;
-      padding: 46px 22px 24px;
+      background: var(--primary); color: #f6ede6; margin-top: 40px; padding: 34px 18px 20px;
+    }
+    .footer-grid {
+      max-width: 1200px; margin: 0 auto; display: grid;
+      grid-template-columns: 1.2fr 1fr 1.2fr; gap: 24px;
+    }
+    @media (max-width: 860px) { .footer-grid { grid-template-columns: 1fr; } }
+    .footer-box {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px; padding: 16px;
+    }
+    .cat-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      border: 1px solid rgba(255,255,255,0.22); background: transparent; color: #fff;
+      padding: 5px 11px; border-radius: 999px; font-size: 0.76rem; cursor: pointer;
+    }
+    .chip.active { background: var(--accent); border-color: var(--accent); font-weight: 700; }
+    .ia-chat {
+      height: 120px; overflow-y: auto; background: rgba(0,0,0,0.22); border-radius: 10px;
+      padding: 8px; font-size: 0.78rem; margin: 8px 0; display: flex; flex-direction: column; gap: 6px;
+    }
+    .ia-msg { padding: 6px 9px; border-radius: 8px; max-width: 90%; }
+    .ia-bot { background: rgba(255,255,255,0.12); align-self: flex-start; }
+    .ia-user { background: var(--accent); align-self: flex-end; }
+    .footer-bottom {
+      max-width: 1200px; margin: 18px auto 0; padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,0.12); font-size: 0.76rem;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: #d5c5bc;
     }
 
-    .footer-inner {
-      max-width: 1180px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1.4fr 1fr 1fr;
-      gap: 28px;
-      padding-bottom: 26px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    /* ================= MODAIS / GAVETAS (PAGAMENTO E VENDEDOR) ================= */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 80; background: rgba(24, 14, 12, 0.65);
+      backdrop-filter: blur(4px); display: flex; justify-content: flex-end;
     }
-    @media (max-width: 760px) { .footer-inner { grid-template-columns: 1fr; } }
-    .footer-copy { text-align: center; font-size: 0.8rem; color: #bcaaa4; margin-top: 18px; }
+    .drawer {
+      width: 100%; max-width: 560px; height: 100%; background: var(--card);
+      overflow-y: auto; padding: 22px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .col-span-2 { grid-column: 1 / -1; }
+    .card-panel {
+      background: var(--soft); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+    }
+    .pay-methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pay-opt {
+      border: 1.5px solid var(--border); background: #fff; border-radius: 10px;
+      padding: 9px; font-weight: 700; font-size: 0.78rem; cursor: pointer; text-align: center;
+    }
+    .pay-opt.active { border-color: var(--accent); background: #fceef0; color: var(--accent); }
 
-    /* Overlay & Gaveta Lateral */
-    .overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(32, 18, 15, 0.58);
-      backdrop-filter: blur(5px);
-      z-index: 60;
-      justify-content: flex-end;
+    /* Carregamento profissional */
+    .loader-wrap {
+      display: flex; align-items: center; gap: 12px; background: #fff;
+      border: 1px solid var(--accent); border-radius: 12px; padding: 12px;
     }
-    .overlay.aberto { display: flex; }
-
-    .gaveta {
-      width: 100%;
-      max-width: 560px;
-      background: var(--papel);
-      height: 100%;
-      overflow-y: auto;
-      padding: 24px;
-      box-shadow: var(--sombra-elevada);
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      animation: deslizar 0.3s var(--transicao);
-    }
-
-    @keyframes deslizar {
-      from { transform: translateX(28px); opacity: 0; }
-      to { transform: translateX(0); opacity: 1; }
-    }
-
-    .gaveta-topo {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--borda);
-    }
-
-    .btn-fechar {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1px solid var(--borda);
-      background: var(--creme);
-      color: var(--marrom-800);
-      font-size: 1rem;
-      cursor: pointer;
-    }
-
-    .abas-gaveta {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: var(--creme-2);
-      padding: 5px;
-      border-radius: 12px;
-    }
-
-    .aba-btn {
-      border: none;
-      background: transparent;
-      padding: 8px 8px;
-      border-radius: 9px;
-      font-weight: 700;
-      font-size: 0.78rem;
-      color: var(--marrom-600);
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .aba-btn.ativa {
-      background: var(--papel);
-      color: var(--marrom-900);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-    }
-
-    .item-sacola {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--borda);
-    }
-
-    .qtd-ctrl { display: flex; align-items: center; gap: 6px; }
-    .btn-qtd {
-      width: 26px;
-      height: 26px;
-      border-radius: 7px;
-      border: 1px solid var(--borda);
-      background: var(--creme);
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .col-2 { grid-column: 1 / -1; }
-
-    label {
-      display: block;
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--marrom-600);
-      margin-bottom: 4px;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--borda);
-      background: var(--creme);
-      color: var(--marrom-900);
-      font-size: 0.85rem;
-      font-family: inherit;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--rosa-500); background: #fff; }
-
-    /* Seletor visual de formas de pagamento */
-    .metodos-pagamento {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    .metodo-card {
-      border: 1.5px solid var(--borda);
-      background: var(--creme);
-      border-radius: 12px;
-      padding: 10px 12px;
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.2s;
-    }
-    .metodo-card.selecionado {
-      border-color: var(--rosa-600);
-      background: var(--rosa-100);
-    }
-    .metodo-titulo { font-weight: 800; font-size: 0.83rem; color: var(--marrom-900); }
-    .metodo-sub { font-size: 0.72rem; color: var(--marrom-400); }
-
-    .campos-cartao {
-      display: none;
-      background: var(--creme);
-      border: 1px solid var(--borda);
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 8px;
-    }
-    .campos-cartao.ativo { display: block; }
-
-    .total-faixa {
-      background: var(--creme-2);
-      padding: 13px 16px;
-      border-radius: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 800;
-    }
-
-    .btn-executar {
-      width: 100%;
-      background: var(--marrom-900);
-      color: #fff;
-      border: none;
-      padding: 12px 16px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: background 0.2s;
-    }
-    .btn-executar:hover:not(:disabled) { background: var(--rosa-600); }
-    .btn-executar:disabled { opacity: 0.75; cursor: not-allowed; }
-
-    .btn-outline {
-      width: 100%;
-      background: var(--creme);
-      color: var(--marrom-800);
-      border: 1px solid var(--borda);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.83rem;
-      cursor: pointer;
-      margin-top: 8px;
-    }
-
-    /* Spinner & Processamento Profissional */
     .spinner {
-      width: 17px;
-      height: 17px;
-      border: 2.5px solid rgba(255, 255, 255, 0.3);
-      border-top-color: #fff;
-      border-radius: 50%;
-      animation: spin 0.75s linear infinite;
+      width: 28px; height: 28px; border: 3px solid var(--soft); border-top-color: var(--accent);
+      border-radius: 50%; animation: spin 0.75s linear infinite; flex-shrink: 0;
     }
-
-    .loader-anel-duplo {
-      position: relative;
-      width: 42px;
-      height: 42px;
-      flex-shrink: 0;
-    }
-    .loader-anel-duplo::before,
-    .loader-anel-duplo::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      border: 3px solid transparent;
-    }
-    .loader-anel-duplo::before {
-      border-top-color: var(--rosa-600);
-      border-right-color: var(--rosa-500);
-      animation: spin 0.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    }
-    .loader-anel-duplo::after {
-      inset: 7px;
-      border-bottom-color: var(--marrom-800);
-      border-left-color: var(--dourado);
-      animation: spinReverse 1.15s linear infinite;
-    }
-
     @keyframes spin { to { transform: rotate(360deg); } }
-    @keyframes spinReverse { to { transform: rotate(-360deg); } }
 
-    .box-proc {
-      display: none;
-      background: linear-gradient(145deg, var(--papel), var(--creme));
-      border: 1.5px solid rgba(166, 83, 94, 0.45);
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: 0 12px 26px rgba(43, 25, 21, 0.08);
+    .receipt {
+      background: #fff; border: 1.5px solid var(--primary); border-radius: 14px; padding: 16px;
+      font-size: 0.82rem;
     }
-    .box-proc.ativo { display: block; animation: surgir 0.25s var(--transicao); }
-
-    @keyframes surgir {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+    .seller-alert {
+      margin-top: 10px; background: #fceef0; border: 1px dashed var(--accent);
+      border-radius: 10px; padding: 10px; font-size: 0.76rem; white-space: pre-line;
     }
-
-    .barra-progresso-trilha {
-      width: 100%;
-      height: 6px;
-      background: var(--creme-2);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 12px;
+    .admin-item {
+      background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px;
     }
-    .barra-progresso-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--marrom-800), var(--rosa-600));
-      border-radius: 999px;
-      transition: width 0.4s var(--transicao);
-    }
-
-    .etapas { list-style: none; margin-top: 12px; display: grid; gap: 6px; font-size: 0.82rem; }
-    .etapa { color: var(--marrom-400); transition: color 0.2s; }
-    .etapa.ativa { color: var(--rosa-600); font-weight: 700; }
-    .etapa.ok { color: var(--verde); font-weight: 600; }
-
-    /* Área Pix */
-    .box-pix {
-      display: none;
-      background: var(--creme);
-      border: 1.5px solid var(--rosa-500);
-      border-radius: 14px;
-      padding: 16px;
-      text-align: center;
-    }
-    .box-pix.ativo { display: block; animation: surgir 0.25s var(--transicao); }
-
-    .qr-moldura {
-      width: 196px;
-      height: 196px;
-      margin: 12px auto;
-      background: #fff;
-      padding: 11px;
-      border-radius: 12px;
-      border: 2px solid var(--marrom-600);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .emv-box {
-      background: #fff;
-      border: 1px dashed var(--marrom-400);
-      padding: 8px;
-      border-radius: 8px;
-      font-family: monospace;
-      font-size: 0.7rem;
-      word-break: break-all;
-      color: var(--marrom-900);
-      margin: 8px 0;
-    }
-
-    /* Recibo */
-    .box-recibo {
-      display: none;
-      background: #fff;
-      border: 1.5px solid var(--marrom-600);
-      border-radius: 14px;
-      padding: 18px;
-    }
-    .box-recibo.ativo { display: block; animation: surgir 0.25s var(--transicao); }
-
-    .rec-cabecalho {
-      display: flex;
-      justify-content: space-between;
-      border-bottom: 1px dashed var(--borda);
-      padding-bottom: 10px;
-      margin-bottom: 10px;
-    }
-
-    .rec-linha {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.83rem;
-      margin: 4px 0;
-      gap: 8px;
-    }
-
-    .rec-total {
-      display: flex;
-      justify-content: space-between;
-      font-size: 1rem;
-      font-weight: 800;
-      border-top: 2px solid var(--marrom-900);
-      padding-top: 8px;
-      margin-top: 8px;
-    }
-
-    .notificacao-vendedor {
-      margin-top: 12px;
-      background: var(--rosa-100);
-      border: 1px solid rgba(166, 83, 94, 0.3);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.77rem;
-      color: var(--marrom-900);
-      white-space: pre-line;
-    }
-
-    /* Arquivo / Histórico de pedidos */
-    .card-arquivo {
-      background: var(--creme);
-      border: 1px solid var(--borda);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-    }
-    .arquivo-topo {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 4px;
-    }
-    .status-pill {
-      background: var(--verde-bg);
-      color: var(--verde);
-      font-size: 0.7rem;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    /* Painel Admin / Distribuição */
-    .admin-card {
-      background: var(--creme);
-      border: 1px solid var(--borda);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .admin-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .stat-box {
-      background: var(--papel);
-      border: 1px solid var(--borda);
-      border-radius: 10px;
-      padding: 10px;
-      text-align: center;
-    }
-    .stat-val { font-weight: 800; font-size: 0.98rem; color: var(--marrom-900); }
-    .stat-lbl { font-size: 0.7rem; color: var(--marrom-400); }
-
-    .admin-prod-item {
-      background: var(--papel);
-      border: 1px solid var(--borda);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .mini-btns { display: flex; gap: 5px; flex-wrap: wrap; }
-    .btn-mini {
-      border: 1px solid var(--borda);
-      background: var(--creme);
-      color: var(--marrom-800);
-      padding: 5px 8px;
-      border-radius: 7px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-mini.ativo { background: var(--verde-bg); color: var(--verde); border-color: transparent; }
-    .btn-mini.pausado { background: var(--vermelho-bg); color: var(--vermelho); border-color: transparent; }
-    .btn-mini.perigo { color: var(--vermelho); }
-
-    /* Toast discreto */
     .toast {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: var(--marrom-900);
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.28s var(--transicao);
-      z-index: 90;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: var(--primary); color: #fff; padding: 9px 18px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 600; z-index: 120; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
     }
-    .toast.visivel { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
-  <div class="faixa-superior" id="faixaTopoTexto">
-    Produção Artesanal • <span>Sacola salva automaticamente</span> • Pix, Cartão ou Retirada com Recibo e Arquivo
+
+  <!-- ================= TELA DE ENTRADA / LOGIN ================= -->
+  <div id="telaLogin">
+    <div class="login-box">
+      <h2 class="serif" style="font-size: 1.8rem; color: var(--primary);" id="loginTituloLoja">Ateliê & Sabores da Roça</h2>
+      <p style="font-size: 0.82rem; color: var(--muted);">Escolha como deseja acessar a plataforma:</p>
+
+      <div class="login-tabs">
+        <button id="tabComprador" class="login-tab active" onclick="mudarTipoLogin('comprador')">Sou Comprador</button>
+        <button id="tabAdmin" class="login-tab" onclick="mudarTipoLogin('admin')">Administrador</button>
+      </div>
+
+      <!-- Acesso Comprador -->
+      <div id="formLoginComprador">
+        <div style="margin-bottom: 10px;">
+          <label>Seu Nome</label>
+          <input id="loginNome" class="input" type="text" placeholder="Ex.: João Silva" />
+        </div>
+        <div style="margin-bottom: 10px;">
+          <label>Telefone / WhatsApp</label>
+          <input id="loginTel" class="input" type="text" placeholder="(31) 99999-0000" />
+        </div>
+        <div>
+          <label>CEP de Entrega (ajusta preços MG / Outros Estados)</label>
+          <input id="loginCep" class="input" type="text" maxlength="9" placeholder="Ex.: 35420-000" oninput="verificarCepDigitado(this.value)" />
+        </div>
+        <div id="cepFeedback" class="cep-status">Informe seu CEP para calcular a tabela de preços da sua região.</div>
+        <button class="btn btn-primary" style="width: 100%; margin-top: 14px;" onclick="entrarComoComprador()">Entrar na Loja</button>
+      </div>
+
+      <!-- Acesso Administrador -->
+      <div id="formLoginAdmin" class="hidden">
+        <div style="margin-bottom: 10px;">
+          <label>Usuário Administrador</label>
+          <input id="adminUserLogin" class="input" type="text" value="admin" />
+        </div>
+        <div style="margin-bottom: 12px;">
+          <label>Senha / PIN de Administrador</label>
+          <input id="adminPassLogin" class="input" type="password" placeholder="Padrão: 1234" onkeydown="if(event.key==='Enter') entrarComoAdmin()" />
+        </div>
+        <button class="btn btn-accent" style="width: 100%;" onclick="entrarComoAdmin()">Acessar Painel do Vendedor</button>
+      </div>
+    </div>
   </div>
 
+  <!-- ================= TELA 1: VITRINE ================= -->
   <header>
-    <div class="nav-wrap">
-      <a href="#inicio" class="marca">
-        <div class="monograma" id="monogramaLoja">AR</div>
+    <div class="topbar">
+      <a href="#" class="brand">
+        <img id="imgLogoTopo" class="brand-logo hidden" alt="Logo" />
+        <div id="siglaLogoTopo" class="brand-logo">AR</div>
         <div>
-          <div class="marca-nome" id="tituloLojaTopo">Ateliê & Sabores da Roça</div>
-          <div class="marca-legenda" id="subtituloLojaTopo">Tradição Artesanal • Vargem do Itacolomi, MG</div>
+          <strong id="nomeLojaTopo" style="font-size: 1.05rem; display: block; line-height: 1.1;">Ateliê & Sabores da Roça</strong>
+          <small id="subLojaTopo" style="font-size: 0.72rem; color: var(--muted);">Produtos Artesanais</small>
         </div>
       </a>
 
-      <nav class="nav-links">
-        <a href="#inicio">Início</a>
-        <a href="#produtos">Vitrine</a>
-        <a href="#historia">Nossa História</a>
-        <a href="#contato">Contato</a>
-      </nav>
+      <!-- Centro Superior: Campo de Pesquisa -->
+      <div class="search-center">
+        <input id="campoPesquisa" class="input" type="text" placeholder="Pesquisar produtos na vitrine..." oninput="renderizarVitrine()" />
+      </div>
 
-      <div class="nav-acoes">
-        <button class="btn-topo" onclick="abrirGaveta('admin')" title="Painel de Administração e Distribuição">
-          <span>Admin</span>
+      <!-- Lado Direito Superior: Carrinho e Conta -->
+      <div class="top-actions">
+        <button class="btn btn-soft" onclick="abrirContaOuAdmin()">
+          <span id="labelContaTopo">Conta / CEP</span>
         </button>
-        <button class="btn-topo" onclick="abrirGaveta('arquivo')">
-          <span>Arquivo</span>
-          <span class="badge-num" id="contadorArquivo" style="background: var(--marrom-600);">0</span>
-        </button>
-        <button class="btn-sacola" onclick="abrirGaveta('sacola')">
-          <span>Sacola</span>
-          <span class="badge-num" id="contadorSacola">0</span>
+        <button class="btn btn-primary" onclick="abrirPagamento(null)">
+          <span>Carrinho</span>
+          <span id="badgeCarrinho" class="badge">0</span>
         </button>
       </div>
     </div>
   </header>
 
-  <section id="inicio" class="hero">
-    <div class="hero-card">
-      <div>
-        <span class="selo-hero">Feito à mão • Receitas de Família</span>
-        <h1 id="heroTitulo">Tradição artesanal com elegância em cada detalhe.</h1>
-        <p id="heroDescricao">
-          Escolha seus produtos na vitrine. Sua sacola fica salva automaticamente, você escolhe entre Pix com QR Code na tela, Cartão de Crédito, Débito ou Retirada, recebe o recibo completo e o vendedor é avisado na hora.
+  <section class="hero">
+    <div class="hero-banner">
+      <div class="hero-info">
+        <span class="regiao-pill" id="pillRegiaoHero">Tabela: Minas Gerais (Local)</span>
+        <h1 style="font-size: 2.2rem; margin: 10px 0 8px; color: var(--primary);" id="heroTitulo">Sabores e peças feitas com tradição</h1>
+        <p style="font-size: 0.9rem; color: var(--muted);" id="heroDesc">
+          Preços ajustados automaticamente pelo seu CEP. Compre direto no produto ou monte seu carrinho com Pix, cartão ou pagamento na entrega.
         </p>
-        <div class="hero-botoes">
-          <a href="#produtos" class="btn-primario">Explorar Vitrine</a>
-          <button class="btn-secundario" onclick="abrirGaveta('arquivo')">Consultar Pedidos Arquivados</button>
-        </div>
       </div>
-
-      <div class="cartao-origem">
-        <div class="ornamento">❦ ✦ ❦</div>
-        <h3 style="font-size: 1.45rem; margin-bottom: 8px; color: var(--marrom-900);">Compromisso com a Origem</h3>
-        <p style="font-size: 0.88rem; color: var(--marrom-600); margin-bottom: 14px;">
-          Pequenos lotes preparados com ingredientes selecionados, atendimento direto e registro completo de cada compra.
-        </p>
-        <div style="font-size: 0.8rem; color: var(--rosa-600); font-weight: 700;" id="origemHeroTexto">
-          Vargem do Itacolomi • Mariana - MG
-        </div>
-      </div>
+      <img id="imgCapaLoja" class="hero-cover" src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80" alt="Capa da Loja" />
     </div>
   </section>
 
-  <section id="produtos" class="secao">
-    <div class="secao-header">
-      <h2>Vitrine Artesanal</h2>
-      <p>Selecione os itens desejados. Tudo fica guardado na sua sacola mesmo se você atualizar a página.</p>
-    </div>
-
-    <div class="controles-vitrine">
-      <div class="filtros" id="filtrosCategoria"></div>
-      <input id="campoBusca" class="busca-vitrine" type="text" placeholder="Buscar produto artesanal..." oninput="renderizarProdutos()" />
-    </div>
-
-    <div class="grade-produtos" id="gradeProdutos"></div>
-  </section>
-
-  <section id="historia" class="secao">
-    <div class="historia-grid">
+  <!-- Meio: Produtos com deslizamento automático se > 3 e setas manuais -->
+  <main>
+    <div class="carousel-header">
       <div>
-        <span class="selo-hero">Essência & Cuidado</span>
-        <h2 style="font-size: 2rem; color: var(--marrom-900); margin-bottom: 12px;">Do campo e do ateliê direto para você</h2>
-        <p style="color: var(--marrom-600); font-size: 0.95rem; margin-bottom: 14px;">
-          Unimos o respeito às receitas tradicionais com uma experiência de compra simples, transparente e organizada. Cada pedido gera comprovante detalhado e fica arquivado para consulta a qualquer momento.
-        </p>
+        <h2 style="font-size: 1.7rem; color: var(--primary);">Produtos em Destaque</h2>
+        <small style="color: var(--muted);" id="infoDeslizamento">Deslize pelas setas ou aguarde a rotação automática</small>
       </div>
-      <div>
-        <div class="pilar">
-          <strong>Pagamentos Completos na Plataforma</strong>
-          <p style="font-size: 0.84rem; color: var(--marrom-600);">Pix instantâneo com QR Code real, Cartão de Crédito parcelado, Débito ou pagamento na retirada.</p>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <button class="btn btn-soft" onclick="moverCarrossel(-1)">‹ Anterior</button>
+        <button class="btn btn-soft" onclick="moverCarrossel(1)">Próximo ›</button>
+      </div>
+    </div>
+
+    <div class="carousel-wrap" onmouseenter="pausarAutoSlide=true" onmouseleave="pausarAutoSlide=false">
+      <button class="arrow-btn arrow-left" onclick="moverCarrossel(-1)" aria-label="Anterior">‹</button>
+      <div id="carrosselProdutos" class="carousel-track"></div>
+      <button class="arrow-btn arrow-right" onclick="moverCarrossel(1)" aria-label="Próximo">›</button>
+    </div>
+  </main>
+
+  <!-- ================= PARTE DE BAIXO / RODAPÉ ================= -->
+  <footer>
+    <div class="footer-grid">
+      <!-- Filtros e Categorias -->
+      <div class="footer-box">
+        <strong style="font-size: 0.92rem;">Filtros & Ordenação</strong>
+        <div style="margin-top: 8px;">
+          <select id="selectOrdem" class="input" onchange="renderizarVitrine()">
+            <option value="relevancia">Ordenar por: Relevância</option>
+            <option value="recentes">Mais recentes</option>
+            <option value="antigos">Mais antigos</option>
+            <option value="menor_preco">Preço mais baixo</option>
+            <option value="maior_preco">Preço mais alto</option>
+          </select>
         </div>
-        <div class="pilar">
-          <strong>Armazenamento e Arquivamento Automático</strong>
-          <p style="font-size: 0.84rem; color: var(--marrom-600);">Itens da sacola, dados do comprador e recibos emitidos ficam salvos com opção de exportar.</p>
-        </div>
-        <div class="pilar">
-          <strong>Alerta Imediato ao Vendedor</strong>
-          <p style="font-size: 0.84rem; color: var(--marrom-600);">Notificação estruturada disparada para o telefone do vendedor assim que o pedido é fechado.</p>
-        </div>
+        <div style="margin-top: 10px; font-size: 0.76rem; color: #e2d4cc;">Categorias:</div>
+        <div id="filtrosCategorias" class="cat-chips"></div>
       </div>
-    </div>
-  </section>
 
-  <footer id="contato">
-    <div class="footer-inner">
-      <div>
-        <h3 style="color: #fff; font-size: 1.4rem; margin-bottom: 8px;" id="footerNomeLoja">Ateliê & Sabores da Roça</h3>
-        <p style="font-size: 0.86rem;">Produtos artesanais com tradição, elegância e procedência garantida.</p>
+      <!-- Informações de Contato & Desenvolvedor -->
+      <div class="footer-box">
+        <strong style="font-size: 0.92rem;">Contato & Informações</strong>
+        <p style="font-size: 0.82rem; margin-top: 8px;" id="footerContatoTel">WhatsApp / Vendedor: (31) 98247-7418</p>
+        <p style="font-size: 0.82rem; margin-top: 4px;" id="footerContatoLocal">Origem: Vargem do Itacolomi, Mariana - MG</p>
+        <p style="font-size: 0.82rem; margin-top: 4px;">Pix Oficial: <strong id="footerPix">31982477418</strong></p>
+        <button class="btn btn-soft" style="margin-top: 12px; width: 100%;" onclick="abrirPainelVendedor()">
+          Abrir Tela do Vendedor (Admin)
+        </button>
       </div>
-      <div>
-        <h4 style="color: #f4bcc3; margin-bottom: 8px;">Atalhos</h4>
-        <p style="font-size: 0.85rem;"><a href="#produtos" style="color: #efebe9; text-decoration: none;">Vitrine de Produtos</a></p>
-        <p style="font-size: 0.85rem;"><a href="javascript:void(0)" onclick="abrirGaveta('sacola')" style="color: #efebe9; text-decoration: none;">Minha Sacola</a></p>
-        <p style="font-size: 0.85rem;"><a href="javascript:void(0)" onclick="abrirGaveta('arquivo')" style="color: #efebe9; text-decoration: none;">Arquivo de Pedidos</a></p>
-        <p style="font-size: 0.85rem;"><a href="javascript:void(0)" onclick="abrirGaveta('admin')" style="color: #efebe9; text-decoration: none;">Painel de Administração</a></p>
-      </div>
-      <div>
-        <h4 style="color: #f4bcc3; margin-bottom: 8px;">Origem & Contato</h4>
-        <p style="font-size: 0.85rem;" id="footerOrigemLoja">Vargem do Itacolomi, Mariana - MG</p>
-        <p style="font-size: 0.85rem;" id="footerTelefoneLoja">Atendimento: (31) 98888-7777</p>
+
+      <!-- Assistente de IA Funcional -->
+      <div class="footer-box">
+        <strong style="font-size: 0.92rem;">Assistente de IA da Loja</strong>
+        <div id="iaChatLog" class="ia-chat">
+          <div class="ia-msg ia-bot">Olá! Posso informar preços para o seu CEP, produtos em promoção, Pix ou entrega. Pergunte algo!</div>
+        </div>
+        <div style="display: flex; gap: 6px;">
+          <input id="iaPergunta" class="input" type="text" placeholder="Ex.: Qual o mais barato? Aceita Pix?" onkeydown="if(event.key==='Enter') enviarPerguntaIA()" />
+          <button class="btn btn-accent" onclick="enviarPerguntaIA()">Enviar</button>
+        </div>
       </div>
     </div>
-    <div class="footer-copy">© 2026 <span id="footerCopyNome">Ateliê & Sabores da Roça</span> — Todos os direitos reservados.</div>
+
+    <div class="footer-bottom">
+      <span id="footerCopyright">© 2026 Ateliê & Sabores da Roça</span>
+      <span>Desenvolvido com <strong>VitrineExpress Web Studio</strong> • Sistema Leve HTML5/JS</span>
+    </div>
   </footer>
 
-  <!-- Gaveta Lateral -->
-  <div id="overlayGaveta" class="overlay" onclick="fecharSeFora(event)">
-    <div class="gaveta">
-      <div class="gaveta-topo">
+  <!-- ================= TELA DE PAGAMENTO & CARRINHO ================= -->
+  <div id="modalPagamento" class="modal-bg hidden" onclick="if(event.target.id==='modalPagamento') fecharModal('modalPagamento')">
+    <div class="drawer">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="font-size: 1.5rem; color: var(--primary);" id="tituloPagamento">Carrinho & Pagamento</h3>
+        <button class="btn btn-soft" onclick="fecharModal('modalPagamento')">✕</button>
+      </div>
+
+      <div id="listaItensPagamento" class="card-panel"></div>
+
+      <div class="card-panel">
+        <strong style="font-size: 0.85rem;">Dados do Comprador & Endereço (via CEP)</strong>
+        <div class="grid-2" style="margin-top: 8px;">
+          <div>
+            <label>Nome</label>
+            <input id="pagNome" class="input" type="text" />
+          </div>
+          <div>
+            <label>CEP</label>
+            <input id="pagCep" class="input" type="text" maxlength="9" onchange="atualizarCepPagamento(this.value)" />
+          </div>
+          <div class="col-span-2">
+            <label>Endereço Completo (extraído do CEP + número/complemento)</label>
+            <input id="pagEndereco" class="input" type="text" placeholder="Rua, Bairro, Cidade - UF, Número" />
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label>Forma de Pagamento</label>
+        <div class="pay-methods">
+          <button type="button" class="pay-opt active" data-pay="Pix" onclick="selecionarPagamento('Pix')">Pix</button>
+          <button type="button" class="pay-opt" data-pay="Cartão" onclick="selecionarPagamento('Cartão')">Cartão</button>
+          <button type="button" class="pay-opt" data-pay="Na Entrega" onclick="selecionarPagamento('Na Entrega')">Na Entrega</button>
+        </div>
+      </div>
+
+      <div id="boxCartao" class="card-panel hidden">
+        <div class="grid-2">
+          <div class="col-span-2">
+            <label>Número do Cartão</label>
+            <input id="pagCartaoNum" class="input" type="text" placeholder="0000 0000 0000 0000" />
+          </div>
+          <div>
+            <label>Validade</label>
+            <input class="input" type="text" placeholder="MM/AA" />
+          </div>
+          <div>
+            <label>CVV</label>
+            <input class="input" type="text" placeholder="123" />
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; background: var(--soft); padding: 12px 14px; border-radius: 12px;">
+        <strong>Total a Pagar:</strong>
+        <strong id="valorTotalPagamento" style="font-size: 1.2rem; color: var(--primary);">R$ 0,00</strong>
+      </div>
+
+      <button class="btn btn-primary" style="width: 100%; padding: 12px;" onclick="finalizarCompra()">
+        Confirmar Pedido e Gerar Recibo
+      </button>
+
+      <!-- Loader -->
+      <div id="loaderPagamento" class="loader-wrap hidden">
+        <div class="spinner"></div>
         <div>
-          <h3 style="font-size: 1.4rem; color: var(--marrom-900);">Central da Loja</h3>
-          <span style="font-size: 0.76rem; color: var(--marrom-400);">Sacola, Arquivo de Pedidos & Administração</span>
-        </div>
-        <button class="btn-fechar" onclick="fecharGaveta()">✕</button>
-      </div>
-
-      <div class="abas-gaveta">
-        <button id="abaSacola" class="aba-btn ativa" onclick="alternarAba('sacola')">Sacola & Pix</button>
-        <button id="abaArquivo" class="aba-btn" onclick="alternarAba('arquivo')">Arquivo (<span id="abaArquivoQtd">0</span>)</button>
-        <button id="abaAdmin" class="aba-btn" onclick="alternarAba('admin')">Administração</button>
-      </div>
-
-      <!-- ABA 1: SACOLA & PAGAMENTO -->
-      <div id="painelSacola">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-          <strong style="font-size: 0.86rem; color: var(--marrom-800);">Itens selecionados</strong>
-          <button onclick="limparSacola()" style="background: none; border: none; color: var(--rosa-600); font-size: 0.78rem; font-weight: 700; cursor: pointer;">Limpar sacola</button>
-        </div>
-
-        <div id="listaSacola"></div>
-
-        <div class="form-grid" style="margin-top: 12px;">
-          <div>
-            <label for="clienteNome">Nome do comprador</label>
-            <input id="clienteNome" type="text" placeholder="Seu nome completo" oninput="salvarDadosCliente()" />
-          </div>
-          <div>
-            <label for="clienteTel">Telefone do comprador</label>
-            <input id="clienteTel" type="text" placeholder="(31) 99999-0000" oninput="salvarDadosCliente()" />
-          </div>
-          <div>
-            <label for="vendedorNome">Vendedor</label>
-            <input id="vendedorNome" type="text" readonly />
-          </div>
-          <div>
-            <label for="vendedorOrigem">Origem</label>
-            <input id="vendedorOrigem" type="text" readonly />
-          </div>
-          <div class="col-2">
-            <label for="vendedorTel">Telefone do vendedor (recebe notificação)</label>
-            <input id="vendedorTel" type="text" readonly />
-          </div>
-        </div>
-
-        <div style="margin-top: 12px;">
-          <label>Escolha a forma de pagamento</label>
-          <div class="metodos-pagamento">
-            <button type="button" class="metodo-card selecionado" data-metodo="Pix" onclick="selecionarMetodo('Pix')">
-              <div class="metodo-titulo">Pix Instantâneo</div>
-              <div class="metodo-sub">QR Code real na tela</div>
-            </button>
-            <button type="button" class="metodo-card" data-metodo="Cartão de Crédito" onclick="selecionarMetodo('Cartão de Crédito')">
-              <div class="metodo-titulo">Cartão de Crédito</div>
-              <div class="metodo-sub">Até 6x sem juros</div>
-            </button>
-            <button type="button" class="metodo-card" data-metodo="Cartão de Débito" onclick="selecionarMetodo('Cartão de Débito')">
-              <div class="metodo-titulo">Cartão de Débito</div>
-              <div class="metodo-sub">Aprovação imediata</div>
-            </button>
-            <button type="button" class="metodo-card" data-metodo="Dinheiro / Retirada" onclick="selecionarMetodo('Dinheiro / Retirada')">
-              <div class="metodo-titulo">Dinheiro / Retirada</div>
-              <div class="metodo-sub">Pagar na entrega</div>
-            </button>
-          </div>
-        </div>
-
-        <div id="camposCartao" class="campos-cartao">
-          <div class="form-grid">
-            <div class="col-2">
-              <label for="cartaoNumero">Número do cartão</label>
-              <input id="cartaoNumero" type="text" maxlength="19" placeholder="0000 0000 0000 0000" />
-            </div>
-            <div>
-              <label for="cartaoValidade">Validade</label>
-              <input id="cartaoValidade" type="text" maxlength="5" placeholder="MM/AA" />
-            </div>
-            <div>
-              <label for="cartaoCvv">CVV</label>
-              <input id="cartaoCvv" type="text" maxlength="4" placeholder="123" />
-            </div>
-            <div class="col-2" id="boxParcelas">
-              <label for="cartaoParcelas">Parcelamento</label>
-              <select id="cartaoParcelas"></select>
-            </div>
-          </div>
-        </div>
-
-        <div class="total-faixa" style="margin-top: 14px;">
-          <span>Valor final</span>
-          <span id="totalSacola" style="font-size: 1.18rem;">R$ 0,00</span>
-        </div>
-
-        <button id="btnFinalizar" class="btn-executar" style="margin-top: 12px;" onclick="processarPedido()">
-          <span id="textoBtnFinalizar">Finalizar Compra com Pix</span>
-        </button>
-
-        <!-- Processamento profissional com anel duplo e barra de progresso -->
-        <div id="boxProcessando" class="box-proc" style="margin-top: 12px;">
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
-            <div style="display: flex; align-items: center; gap: 12px;">
-              <div class="loader-anel-duplo"></div>
-              <div>
-                <div id="tituloProc" style="font-weight: 800; font-size: 0.92rem; color: var(--marrom-900);">Processando solicitação...</div>
-                <div id="subtituloProc" style="font-size: 0.76rem; color: var(--marrom-600);">Conferindo dados do pedido e preparando cobrança</div>
-              </div>
-            </div>
-            <span id="pctProgresso" style="font-size: 0.8rem; font-weight: 800; color: var(--rosa-600);">0%</span>
-          </div>
-
-          <div class="barra-progresso-trilha">
-            <div id="barraProgressoFill" class="barra-progresso-fill"></div>
-          </div>
-
-          <ul class="etapas">
-            <li id="ep1" class="etapa">○ 1. Conferindo itens e armazenamento</li>
-            <li id="ep2" class="etapa">○ 2. Processando forma de pagamento</li>
-            <li id="ep3" class="etapa">○ 3. Enviando notificação ao telefone do vendedor</li>
-            <li id="ep4" class="etapa">○ 4. Arquivando pedido e emitindo recibo</li>
-          </ul>
-        </div>
-
-        <div id="boxPix" class="box-pix" style="margin-top: 12px;">
-          <div style="font-weight: 800; color: var(--rosa-600);">Pix Pronto para Pagamento</div>
-          <div style="font-size: 0.78rem; color: var(--marrom-600);">Pedido <strong id="pixPedidoId">#PED-000000</strong></div>
-          <div class="qr-moldura"><div id="qrCanvas"></div></div>
-          <div id="pixEmv" class="emv-box"></div>
-          <button class="btn-outline" onclick="copiarCodigoPix()">Copiar Código Pix</button>
-          <button id="btnConfirmarPix" class="btn-executar" style="margin-top: 8px;" onclick="confirmarPixEmitirRecibo()">
-            <span id="textoConfirmarPix">Confirmar Pagamento e Emitir Recibo</span>
-          </button>
-        </div>
-
-        <div id="boxRecibo" class="box-recibo" style="margin-top: 12px;">
-          <div class="rec-cabecalho">
-            <div>
-              <div style="font-weight: 800; font-size: 0.96rem;">RECIBO OFICIAL</div>
-              <div id="recId" style="font-size: 0.74rem; color: var(--marrom-400);"></div>
-            </div>
-            <div style="text-align: right;">
-              <span id="recBadge" class="status-pill">CONCLUÍDO</span>
-              <div id="recData" style="font-size: 0.72rem; color: var(--marrom-400); margin-top: 3px;"></div>
-            </div>
-          </div>
-
-          <div class="rec-linha"><span><strong>Comprador:</strong></span><span id="recCliente"></span></div>
-          <div class="rec-linha"><span><strong>Pagamento:</strong></span><span id="recMetodo"></span></div>
-          <div class="rec-linha"><span><strong>Vendedor:</strong></span><span id="recVendedor"></span></div>
-          <div class="rec-linha"><span><strong>Origem:</strong></span><span id="recOrigem"></span></div>
-
-          <hr style="margin: 8px 0; border: none; border-top: 1px solid var(--borda);" />
-          <div id="recListaItens"></div>
-
-          <div class="rec-total">
-            <span>VALOR FINAL</span>
-            <span id="recValorFinal"></span>
-          </div>
-
-          <div id="recAlertaVendedor" class="notificacao-vendedor"></div>
-
-          <button class="btn-outline" onclick="window.print()">Imprimir / Salvar PDF</button>
+          <strong style="font-size: 0.85rem;">Processando pedido...</strong>
+          <div style="font-size: 0.75rem; color: var(--muted);">Gerando recibo com endereço e notificando o vendedor</div>
         </div>
       </div>
 
-      <!-- ABA 2: ARQUIVO & HISTÓRICO -->
-      <div id="painelArquivo" style="display: none;">
-        <div style="display: flex; gap: 8px; margin-bottom: 12px;">
-          <input id="buscaArquivo" type="text" placeholder="Buscar por código ou cliente..." oninput="renderizarArquivo()" />
-          <button onclick="exportarBackupCompleto()" style="background: var(--marrom-800); color: #fff; border: none; padding: 0 14px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap;">
-            Exportar
-          </button>
-        </div>
-        <div id="listaArquivo"></div>
+      <!-- Área Pix -->
+      <div id="areaPix" class="card-panel hidden" style="text-align: center;">
+        <strong style="color: var(--accent);">Pagamento Pix — Chave: 31982477418</strong>
+        <div id="qrPixBox" style="background: #fff; padding: 10px; width: 184px; height: 184px; margin: 10px auto; border-radius: 10px;"></div>
+        <textarea id="codigoPixTexto" class="input" rows="2" readonly style="font-size: 0.72rem; font-family: monospace;"></textarea>
+        <button class="btn btn-soft" style="width: 100%; margin-top: 6px;" onclick="copiarPix()">Copiar Código Pix</button>
       </div>
 
-      <!-- ABA 3: PAINEL DE ADMINISTRAÇÃO & DISTRIBUIÇÃO -->
-      <div id="painelAdmin" style="display: none;">
-        <div id="adminBloqueado" class="admin-card" style="text-align: center; padding: 24px 16px;">
-          <h4 style="font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; margin-bottom: 6px;">Acesso Administrativo</h4>
-          <p style="font-size: 0.82rem; color: var(--marrom-600); margin-bottom: 14px;">
-            Digite o PIN de administrador para gerenciar catálogo, disponibilidade, configurações e pedidos.
-          </p>
-          <div style="max-width: 240px; margin: 0 auto 12px;">
-            <input id="inputPinAdmin" type="password" placeholder="PIN (padrão: 1234)" style="text-align: center; font-weight: 700; letter-spacing: 0.2em;" onkeydown="if(event.key==='Enter') desbloquearAdmin()" />
-          </div>
-          <button class="btn-executar" style="max-width: 240px; margin: 0 auto;" onclick="desbloquearAdmin()">Entrar no Painel</button>
-        </div>
+      <!-- Recibo + Notificação no Aparelho do Vendedor -->
+      <div id="areaRecibo" class="receipt hidden"></div>
+    </div>
+  </div>
 
-        <div id="adminDesbloqueado" style="display: none;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-            <strong style="font-size: 0.88rem; color: var(--marrom-900);">Painel de Distribuição & Controle</strong>
-            <button onclick="bloquearAdmin()" class="btn-mini">Bloquear Painel</button>
-          </div>
+  <!-- ================= TELA 2: PAINEL DO VENDEDOR (ADMIN) ================= -->
+  <div id="modalVendedor" class="modal-bg hidden" onclick="if(event.target.id==='modalVendedor') fecharModal('modalVendedor')">
+    <div class="drawer">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="font-size: 1.5rem; color: var(--primary);">Tela 2 — Painel do Vendedor</h3>
+        <button class="btn btn-soft" onclick="fecharModal('modalVendedor')">✕</button>
+      </div>
 
-          <div class="admin-stats">
-            <div class="stat-box">
-              <div class="stat-val" id="statProdutos">0</div>
-              <div class="stat-lbl">Produtos Ativos</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-val" id="statPedidos">0</div>
-              <div class="stat-lbl">Pedidos</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-val" id="statFaturamento">R$ 0,00</div>
-              <div class="stat-lbl">Total Vendido</div>
+      <!-- Identidade Visual, Cores, Fontes, Layout e Login -->
+      <div class="card-panel">
+        <strong style="font-size: 0.88rem;">Identidade Visual, Tema & Acesso Admin</strong>
+        <div class="grid-2" style="margin-top: 8px;">
+          <div>
+            <label>Nome da Loja</label>
+            <input id="cfgNomeLoja" class="input" type="text" />
+          </div>
+          <div>
+            <label>Layout da Vitrine</label>
+            <select id="cfgLayout" class="input">
+              <option value="padrao">Padrão (3 cards)</option>
+              <option value="compacto">Compacto (4 cards)</option>
+            </select>
+          </div>
+          <div>
+            <label>Fonte do Site</label>
+            <select id="cfgFonte" class="input">
+              <option value="'Plus Jakarta Sans', sans-serif">Moderna (Jakarta)</option>
+              <option value="'Roboto', sans-serif">Limpa (Roboto)</option>
+              <option value="'Playfair Display', serif">Clássica (Playfair)</option>
+            </select>
+          </div>
+          <div>
+            <label>Cor Principal / Cor Destaque</label>
+            <div style="display: flex; gap: 6px;">
+              <input id="cfgCorPrimaria" type="color" style="height: 36px; width: 50%;" />
+              <input id="cfgCorDestaque" type="color" style="height: 36px; width: 50%;" />
             </div>
           </div>
-
-          <div class="admin-card">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-              <strong id="tituloFormProduto" style="font-size: 0.88rem;">Adicionar Novo Produto</strong>
-              <button id="btnCancelarEdicao" onclick="cancelarEdicaoProduto()" class="btn-mini" style="display: none;">Cancelar edição</button>
-            </div>
-            <input type="hidden" id="editProdId" />
-            <div class="form-grid">
-              <div class="col-2">
-                <label for="adminProdNome">Nome do produto</label>
-                <input id="adminProdNome" type="text" placeholder="Ex.: Queijo Canastra Curado" />
-              </div>
-              <div>
-                <label for="adminProdCat">Categoria</label>
-                <input id="adminProdCat" type="text" placeholder="Ex.: Queijos & Laticínios" />
-              </div>
-              <div>
-                <label for="adminProdPreco">Preço (R$)</label>
-                <input id="adminProdPreco" type="number" step="0.01" min="0" placeholder="45.00" />
-              </div>
-              <div class="col-2">
-                <label for="adminProdOrigem">Origem / Distribuição</label>
-                <input id="adminProdOrigem" type="text" placeholder="Vargem do Itacolomi, Mariana - MG" />
-              </div>
-              <div class="col-2">
-                <label for="adminProdDesc">Descrição</label>
-                <textarea id="adminProdDesc" rows="2" placeholder="Detalhes artesanais do produto..."></textarea>
-              </div>
-            </div>
-            <button class="btn-executar" style="margin-top: 10px;" onclick="salvarProdutoAdmin()">Salvar Produto na Vitrine</button>
+          <div>
+            <label>Cor de Fundo</label>
+            <input id="cfgCorFundo" type="color" style="height: 36px; width: 100%;" />
           </div>
-
-          <div class="admin-card">
-            <strong style="display: block; font-size: 0.88rem; margin-bottom: 8px;">Gerenciar Produtos & Disponibilidade</strong>
-            <div id="adminListaProdutos"></div>
-          </div>
-
-          <div class="admin-card">
-            <strong style="display: block; font-size: 0.88rem; margin-bottom: 8px;">Configurações da Loja, Chave Pix & Segurança</strong>
-            <div class="form-grid">
-              <div>
-                <label for="cfgNomeLoja">Nome da Loja / Vendedor</label>
-                <input id="cfgNomeLoja" type="text" />
-              </div>
-              <div>
-                <label for="cfgMonograma">Sigla / Monograma</label>
-                <input id="cfgMonograma" type="text" maxlength="4" />
-              </div>
-              <div class="col-2">
-                <label for="cfgSubtitulo">Subtítulo do Cabeçalho</label>
-                <input id="cfgSubtitulo" type="text" />
-              </div>
-              <div class="col-2">
-                <label for="cfgOrigem">Origem / Endereço Padrão</label>
-                <input id="cfgOrigem" type="text" />
-              </div>
-              <div>
-                <label for="cfgTelefone">Telefone do Vendedor</label>
-                <input id="cfgTelefone" type="text" />
-              </div>
-              <div>
-                <label for="cfgChavePix">Chave Pix Real (CPF/CNPJ/Tel/Email)</label>
-                <input id="cfgChavePix" type="text" />
-              </div>
-              <div class="col-2">
-                <label for="cfgCidadePix">Cidade da Conta Pix (sem acentos)</label>
-                <input id="cfgCidadePix" type="text" />
-              </div>
-              <div class="col-2">
-                <label for="cfgNovoPin">Alterar PIN do Painel Admin</label>
-                <input id="cfgNovoPin" type="text" placeholder="Deixe em branco para manter o atual" />
-              </div>
+          <div>
+            <label>Novo Login / Senha Admin</label>
+            <div style="display: flex; gap: 4px;">
+              <input id="cfgAdminUser" class="input" type="text" placeholder="Usuário" />
+              <input id="cfgAdminPass" class="input" type="text" placeholder="Senha" />
             </div>
-            <button class="btn-executar" style="margin-top: 10px;" onclick="salvarConfiguracoesLoja()">Salvar Todas as Configurações</button>
           </div>
-
-          <div class="admin-card">
-            <strong style="display: block; font-size: 0.88rem; margin-bottom: 8px;">Backup, Restauração & Manutenção</strong>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-              <button class="btn-outline" style="margin-top: 0;" onclick="exportarBackupCompleto()">Baixar Backup Completo (.json)</button>
-              <label class="btn-outline" style="margin-top: 0; text-align: center; cursor: pointer;">
-                Restaurar Backup (.json)
-                <input type="file" accept=".json" style="display: none;" onchange="importarBackupCompleto(event)" />
-              </label>
+          <div class="col-span-2">
+            <label>Logo da Loja (URL ou Arquivo)</label>
+            <div style="display: flex; gap: 6px;">
+              <input id="cfgLogoUrl" class="input" type="text" placeholder="Cole a URL da logo..." />
+              <label class="btn btn-soft" style="margin:0; white-space:nowrap;">Upload<input type="file" accept="image/*" class="hidden" onchange="lerImagemInput(event, 'cfgLogoUrl')" /></label>
             </div>
-            <button class="btn-outline" style="color: var(--vermelho); border-color: rgba(185, 28, 28, 0.3);" onclick="limparArquivoPedidos()">
-              Apagar Histórico de Pedidos Arquivados
-            </button>
+          </div>
+          <div class="col-span-2">
+            <label>Foto de Capa (URL ou Arquivo)</label>
+            <div style="display: flex; gap: 6px;">
+              <input id="cfgCapaUrl" class="input" type="text" placeholder="Cole a URL da capa..." />
+              <label class="btn btn-soft" style="margin:0; white-space:nowrap;">Upload<input type="file" accept="image/*" class="hidden" onchange="lerImagemInput(event, 'cfgCapaUrl')" /></label>
+            </div>
+          </div>
+          <div class="col-span-2">
+            <label>Imagem de Fundo do Site (URL ou Arquivo)</label>
+            <div style="display: flex; gap: 6px;">
+              <input id="cfgBgUrl" class="input" type="text" placeholder="Deixe vazio para cor sólida..." />
+              <label class="btn btn-soft" style="margin:0; white-space:nowrap;">Upload<input type="file" accept="image/*" class="hidden" onchange="lerImagemInput(event, 'cfgBgUrl')" /></label>
+            </div>
           </div>
         </div>
+        <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="salvarConfigVisual()">Salvar Aparência e Configurações</button>
+      </div>
+
+      <!-- Cadastrar / Editar Produto (Preserva todas as informações ao editar) -->
+      <div class="card-panel">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <strong style="font-size: 0.88rem;" id="tituloFormProd">Cadastrar / Editar Produto</strong>
+          <button id="btnLimparFormProd" class="btn btn-soft hidden" style="padding: 4px 8px; font-size: 0.72rem;" onclick="limparFormProduto()">Novo Produto</button>
+        </div>
+        <input type="hidden" id="prodEditId" />
+        <div class="grid-2" style="margin-top: 8px;">
+          <div class="col-span-2">
+            <label>Nome do Produto</label>
+            <input id="prodNome" class="input" type="text" />
+          </div>
+          <div>
+            <label>Categoria</label>
+            <input id="prodCat" class="input" type="text" placeholder="Ex.: Queijos, Doces..." />
+          </div>
+          <div>
+            <label>Preço Minas Gerais (R$)</label>
+            <input id="prodPrecoMG" class="input" type="number" step="0.01" />
+          </div>
+          <div>
+            <label>Preço Outros Estados (R$)</label>
+            <input id="prodPrecoFora" class="input" type="number" step="0.01" />
+          </div>
+          <div>
+            <label>Promoção Ativa?</label>
+            <select id="prodPromoAtiva" class="input">
+              <option value="nao">Não</option>
+              <option value="sim">Sim (Ativar desconto)</option>
+            </select>
+          </div>
+          <div class="col-span-2">
+            <label>Preço Promocional (R$ — usado se promoção estiver ativa)</label>
+            <input id="prodPrecoPromo" class="input" type="number" step="0.01" placeholder="Opcional" />
+          </div>
+          <div class="col-span-2">
+            <label>Foto do Produto (URL ou Upload do aparelho)</label>
+            <div style="display: flex; gap: 6px;">
+              <input id="prodFoto" class="input" type="text" placeholder="URL da imagem..." />
+              <label class="btn btn-soft" style="margin:0; white-space:nowrap;">Upload<input type="file" accept="image/*" class="hidden" onchange="lerImagemInput(event, 'prodFoto')" /></label>
+            </div>
+          </div>
+          <div class="col-span-2">
+            <label>Descrição do Produto</label>
+            <textarea id="prodDesc" class="input" rows="2"></textarea>
+          </div>
+        </div>
+        <button class="btn btn-accent" style="width: 100%; margin-top: 10px;" onclick="salvarProduto()">Salvar Produto</button>
+      </div>
+
+      <!-- Lista de Produtos Salvos -->
+      <div class="card-panel">
+        <strong style="font-size: 0.88rem;">Produtos Cadastrados (clique em Editar sem perder dados)</strong>
+        <div id="listaAdminProdutos"></div>
+      </div>
+
+      <!-- Notificações Recebidas pelo Vendedor -->
+      <div class="card-panel">
+        <strong style="font-size: 0.88rem;">Notificações de Vendas Recebidas (<span id="qtdNotifVendedor">0</span>)</strong>
+        <div id="listaNotifVendedor" style="margin-top: 8px; display: grid; gap: 8px;"></div>
       </div>
     </div>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast hidden"></div>
 
   <script>
-    const KEY_CATALOGO = "atelie_catalogo_v2";
-    const KEY_CONFIG = "atelie_config_v2";
-    const KEY_SACOLA = "atelie_sacola_v2";
-    const KEY_ARQUIVO = "atelie_arquivo_v2";
-    const KEY_CLIENTE = "atelie_cliente_v2";
-
-    const catalogoPadrao = [
-      { id: 1, nome: "Queijo Minas Artesanal Curado", categoria: "Queijos & Laticínios", preco: 42.00, origem: "Vargem do Itacolomi, Mariana - MG", desc: "Maturação natural na fazenda, textura macia por dentro e casca dourada.", disponivel: true },
-      { id: 2, nome: "Doce de Leite no Tacho de Cobre", categoria: "Doces Artesanais", preco: 28.00, origem: "Vargem do Itacolomi, Mariana - MG", desc: "Receita tradicional cozida lentamente com leite fresco e açúcar cristal.", disponivel: true },
-      { id: 3, nome: "Mel Silvestre Florada Nativa", categoria: "Mel & Derivados", preco: 35.00, origem: "Vargem do Itacolomi, Mariana - MG", desc: "Colhido artesanalmente em área de mata nativa, puro e aromático.", disponivel: true },
-      { id: 4, nome: "Broa de Fubá com Erva-Doce", categoria: "Quitandas", preco: 22.00, origem: "Vargem do Itacolomi, Mariana - MG", desc: "Assada em forma tradicional, receita de família para acompanhar café coado.", disponivel: true },
-      { id: 5, nome: "Geleia Artesanal de Rosas & Morango", categoria: "Doces Artesanais", preco: 26.00, origem: "Vargem do Itacolomi, Mariana - MG", desc: "Preparada com frutas selecionadas e toque floral delicado, sem conservantes.", disponivel: true },
-      { id: 6, nome: "Café Torrado Artesanal Moído (500g)", categoria: "Torrefação", preco: 32.00, origem: "Vargem do Itacolomi, Mariana - MG", desc: "Grãos selecionados de altitude com torra média equilibrada.", disponivel: true }
-    ];
-
-    const configPadrao = {
-      nomeLoja: "Ateliê & Sabores da Roça",
-      monograma: "AR",
-      subtitulo: "Tradição Artesanal • Vargem do Itacolomi, MG",
-      origem: "Vargem do Itacolomi, Mariana - MG",
-      telefone: "(31) 98888-7777",
-      chavePix: "31988887777",
-      cidadePix: "MARIANA",
-      pinAdmin: "1234"
+    const DB = {
+      get: (k, d) => JSON.parse(localStorage.getItem(k) || "null") ?? d,
+      set: (k, v) => localStorage.setItem(k, JSON.stringify(v))
     };
 
-    let catalogo = JSON.parse(localStorage.getItem(KEY_CATALOGO) || "null") || [...catalogoPadrao];
-    let config = { ...configPadrao, ...(JSON.parse(localStorage.getItem(KEY_CONFIG) || "null") || {}) };
-    let sacola = JSON.parse(localStorage.getItem(KEY_SACOLA) || "[]");
-    let arquivoPedidos = JSON.parse(localStorage.getItem(KEY_ARQUIVO) || "[]");
+    let config = DB.get("loja_cfg_v4", {
+      nomeLoja: "Ateliê & Sabores da Roça",
+      logoUrl: "",
+      capaUrl: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80",
+      bgUrl: "",
+      layout: "padrao",
+      fonte: "'Plus Jakarta Sans', sans-serif",
+      corPrimaria: "#2b1915",
+      corDestaque: "#a6535e",
+      corFundo: "#fbf6f0",
+      adminUser: "admin",
+      adminPass: "1234",
+      chavePix: "31982477418",
+      telefoneVendedor: "(31) 98247-7418"
+    });
 
-    let categoriaSelecionada = "Todos";
-    let metodoSelecionado = "Pix";
-    let pedidoPendente = null;
-    let adminAutenticado = false;
+    let produtos = DB.get("loja_prods_v4", [
+      { id: 1, criadoEm: 1, nome: "Queijo Minas Artesanal Curado", categoria: "Queijos", precoMG: 42.00, precoFora: 52.00, promoAtiva: true, precoPromo: 36.90, foto: "https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?auto=format&fit=crop&w=600&q=80", desc: "Maturação natural na fazenda, casca dourada e sabor marcante." },
+      { id: 2, criadoEm: 2, nome: "Doce de Leite no Tacho", categoria: "Doces", precoMG: 28.00, precoFora: 35.00, promoAtiva: false, precoPromo: 24.00, foto: "https://images.unsplash.com/photo-1587132137056-bfbf0166836e?auto=format&fit=crop&w=600&q=80", desc: "Cozido lentamente no tacho de cobre com leite fresco." },
+      { id: 3, criadoEm: 3, nome: "Mel Silvestre Florada Nativa", categoria: "Mel", precoMG: 35.00, precoFora: 43.00, promoAtiva: false, precoPromo: 30.00, foto: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=600&q=80", desc: "Colhido em mata nativa, puro e aromático." },
+      { id: 4, criadoEm: 4, nome: "Broa de Fubá com Erva-Doce", categoria: "Quitandas", precoMG: 22.00, precoFora: 29.00, promoAtiva: true, precoPromo: 18.50, foto: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80", desc: "Receita tradicional de família assada na hora." }
+    ]);
+
+    let usuario = DB.get("loja_user_v4", { tipo: "comprador", nome: "Visitante", tel: "", cep: "35420-000", uf: "MG", endereco: "Mariana - MG" });
+    let carrinho = DB.get("loja_cart_v4", []);
+    let pedidos = DB.get("loja_orders_v4", []);
+    let compraDiretaItem = null;
+    let categoriaAtiva = "Todas";
+    let formaPagamento = "Pix";
+    let pausarAutoSlide = false;
+    let adminLogado = false;
 
     const moeda = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-    const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
-
-    function mostrarToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("visivel");
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.remove("visivel"), 2500);
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.remove("hidden");
+      clearTimeout(window._t); window._t = setTimeout(() => el.classList.add("hidden"), 2500);
     }
 
-    function salvarCatalogo() { localStorage.setItem(KEY_CATALOGO, JSON.stringify(catalogo)); }
-    function salvarConfig() { localStorage.setItem(KEY_CONFIG, JSON.stringify(config)); }
-    function salvarSacola() { localStorage.setItem(KEY_SACOLA, JSON.stringify(sacola)); atualizarContadores(); }
-    function salvarArquivo() { localStorage.setItem(KEY_ARQUIVO, JSON.stringify(arquivoPedidos)); atualizarContadores(); }
-
-    function aplicarConfiguracoesNaTela() {
-      document.title = `${config.nomeLoja} — Loja Artesanal & Gestão`;
-      document.getElementById("monogramaLoja").textContent = config.monograma;
-      document.getElementById("tituloLojaTopo").textContent = config.nomeLoja;
-      document.getElementById("subtituloLojaTopo").textContent = config.subtitulo;
-      document.getElementById("origemHeroTexto").textContent = config.origem;
-      document.getElementById("footerNomeLoja").textContent = config.nomeLoja;
-      document.getElementById("footerOrigemLoja").textContent = config.origem;
-      document.getElementById("footerTelefoneLoja").textContent = "Atendimento: " + config.telefone;
-      document.getElementById("footerCopyNome").textContent = config.nomeLoja;
-
-      document.getElementById("vendedorNome").value = config.nomeLoja;
-      document.getElementById("vendedorOrigem").value = config.origem;
-      document.getElementById("vendedorTel").value = config.telefone;
-
-      document.getElementById("cfgNomeLoja").value = config.nomeLoja;
-      document.getElementById("cfgMonograma").value = config.monograma;
-      document.getElementById("cfgSubtitulo").value = config.subtitulo;
-      document.getElementById("cfgOrigem").value = config.origem;
-      document.getElementById("cfgTelefone").value = config.telefone;
-      document.getElementById("cfgChavePix").value = config.chavePix;
-      document.getElementById("cfgCidadePix").value = config.cidadePix;
+    /* ================= PREÇO POR REGIÃO (MG vs OUTROS ESTADOS) ================= */
+    function obterPrecoProduto(p) {
+      const isMG = (usuario.uf || "MG").toUpperCase() === "MG";
+      const base = isMG ? Number(p.precoMG) : Number(p.precoFora || p.precoMG);
+      if (p.promoAtiva && Number(p.precoPromo) > 0) {
+        const finalPromo = isMG ? Number(p.precoPromo) : Number(p.precoPromo) + (Number(p.precoFora) - Number(p.precoMG));
+        return { atual: finalPromo, antigo: base, promo: true };
+      }
+      return { atual: base, antigo: null, promo: false };
     }
 
-    function salvarDadosCliente() {
-      localStorage.setItem(KEY_CLIENTE, JSON.stringify({
-        nome: document.getElementById("clienteNome").value,
-        tel: document.getElementById("clienteTel").value
-      }));
+    /* ================= TELA DE ENTRADA & CEP ================= */
+    function mudarTipoLogin(tipo) {
+      document.getElementById("tabComprador").classList.toggle("active", tipo === "comprador");
+      document.getElementById("tabAdmin").classList.toggle("active", tipo === "admin");
+      document.getElementById("formLoginComprador").classList.toggle("hidden", tipo !== "comprador");
+      document.getElementById("formLoginAdmin").classList.toggle("hidden", tipo !== "admin");
     }
 
-    function carregarDadosCliente() {
-      const c = JSON.parse(localStorage.getItem(KEY_CLIENTE) || "null");
-      if (!c) return;
-      if (c.nome) document.getElementById("clienteNome").value = c.nome;
-      if (c.tel) document.getElementById("clienteTel").value = c.tel;
+    async function consultarCepInfo(cepRaw) {
+      const cep = cepRaw.replace(/\D/g, "");
+      if (cep.length !== 8) return null;
+      const prefixo = parseInt(cep.slice(0, 2), 10);
+      let uf = (prefixo >= 30 && prefixo <= 39) ? "MG" : "OUTRO";
+      let endereco = uf === "MG" ? `CEP ${cep} - Minas Gerais (MG)` : `CEP ${cep} - Fora de MG`;
+
+      try {
+        const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+        const data = await res.json();
+        if (!data.erro) {
+          uf = data.uf;
+          endereco = `${data.logradouro || "Centro"}, ${data.bairro || "Bairro"} - ${data.localidade}/${data.uf} (CEP ${data.cep})`;
+        }
+      } catch (e) {}
+      return { cep, uf, endereco };
     }
 
-    function atualizarContadores() {
-      const qtdSacola = sacola.reduce((acc, i) => acc + i.qtd, 0);
-      document.getElementById("contadorSacola").textContent = qtdSacola;
-      document.getElementById("contadorArquivo").textContent = arquivoPedidos.length;
-      document.getElementById("abaArquivoQtd").textContent = arquivoPedidos.length;
+    async function verificarCepDigitado(val) {
+      const fb = document.getElementById("cepFeedback");
+      const info = await consultarCepInfo(val);
+      if (!info) {
+        fb.textContent = "Digite os 8 dígitos do CEP para identificar MG ou outros estados.";
+        return;
+      }
+      const tabela = info.uf === "MG" ? "Tabela Local: Minas Gerais (MG)" : `Tabela Interestadual (${info.uf})`;
+      fb.innerHTML = `<strong>${tabela}</strong><br>${info.endereco}`;
+      usuario.cep = info.cep; usuario.uf = info.uf; usuario.endereco = info.endereco;
     }
 
-    function renderizarFiltros() {
-      const ativos = catalogo.filter((p) => p.disponivel !== false);
-      const cats = ["Todos", ...new Set(ativos.map((p) => p.categoria))];
-      if (!cats.includes(categoriaSelecionada)) categoriaSelecionada = "Todos";
-      document.getElementById("filtrosCategoria").innerHTML = cats.map((c) => `
-        <button class="filtro-btn ${categoriaSelecionada === c ? "ativo" : ""}" onclick="filtrarPor('${c}')">${c}</button>
-      `).join("");
+    async function entrarComoComprador() {
+      const nome = document.getElementById("loginNome").value.trim() || "Cliente";
+      const tel = document.getElementById("loginTel").value.trim();
+      const cepVal = document.getElementById("loginCep").value.trim();
+      const info = await consultarCepInfo(cepVal);
+      if (!info) { toast("Digite um CEP válido com 8 números."); return; }
+
+      usuario = { tipo: "comprador", nome, tel, cep: info.cep, uf: info.uf, endereco: info.endereco };
+      DB.set("loja_user_v4", usuario);
+      document.getElementById("telaLogin").classList.add("hidden");
+      atualizarInterfaceUsuario();
+      renderizarVitrine();
+      toast(`Bem-vindo, ${nome}! Preços ajustados para ${info.uf}.`);
     }
 
-    function filtrarPor(cat) {
-      categoriaSelecionada = cat;
-      renderizarFiltros();
-      renderizarProdutos();
+    function entrarComoAdmin() {
+      const u = document.getElementById("adminUserLogin").value.trim();
+      const p = document.getElementById("adminPassLogin").value.trim();
+      if (u === config.adminUser && p === config.adminPass) {
+        adminLogado = true;
+        document.getElementById("telaLogin").classList.add("hidden");
+        abrirPainelVendedor();
+        toast("Acesso administrativo liberado!");
+      } else {
+        toast("Usuário ou senha de administrador incorretos.");
+      }
     }
 
-    function renderizarProdutos() {
-      const busca = (document.getElementById("campoBusca").value || "").toLowerCase().trim();
-      const lista = catalogo.filter((p) => {
-        if (p.disponivel === false) return false;
-        const okCat = categoriaSelecionada === "Todos" || p.categoria === categoriaSelecionada;
-        const okTxt = !busca || p.nome.toLowerCase().includes(busca) || p.desc.toLowerCase().includes(busca);
-        return okCat && okTxt;
+    function abrirContaOuAdmin() {
+      document.getElementById("telaLogin").classList.remove("hidden");
+    }
+
+    function atualizarInterfaceUsuario() {
+      const isMG = usuario.uf === "MG";
+      document.getElementById("labelContaTopo").textContent = `${usuario.nome.split(" ")[0]} (${usuario.uf})`;
+      document.getElementById("pillRegiaoHero").textContent = isMG
+        ? `CEP ${usuario.cep} • Tabela Minas Gerais (MG)`
+        : `CEP ${usuario.cep} • Tabela Fora de MG (${usuario.uf})`;
+      document.getElementById("badgeCarrinho").textContent = carrinho.reduce((s, i) => s + i.qtd, 0);
+    }
+
+    /* ================= APLICAR TEMA & CONFIGURAÇÕES DO VENDEDOR ================= */
+    function aplicarTema() {
+      const r = document.documentElement.style;
+      r.setProperty("--primary", config.corPrimaria);
+      r.setProperty("--accent", config.corDestaque);
+      r.setProperty("--bg", config.corFundo);
+      r.setProperty("--font-body", config.fonte);
+      r.setProperty("--bg-image", config.bgUrl ? `url('${config.bgUrl}')` : "none");
+      document.body.classList.toggle("layout-compacto", config.layout === "compacto");
+
+      document.getElementById("nomeLojaTopo").textContent = config.nomeLoja;
+      document.getElementById("loginTituloLoja").textContent = config.nomeLoja;
+      document.getElementById("footerCopyright").textContent = `© 2026 ${config.nomeLoja}`;
+      document.getElementById("imgCapaLoja").src = config.capaUrl || "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80";
+
+      const imgLogo = document.getElementById("imgLogoTopo");
+      const siglaLogo = document.getElementById("siglaLogoTopo");
+      if (config.logoUrl) {
+        imgLogo.src = config.logoUrl; imgLogo.classList.remove("hidden"); siglaLogo.classList.add("hidden");
+      } else {
+        siglaLogo.textContent = config.nomeLoja.slice(0, 2).toUpperCase();
+        siglaLogo.classList.remove("hidden"); imgLogo.classList.add("hidden");
+      }
+    }
+
+    /* ================= TELA 1: VITRINE, FILTROS & CARROSSEL ================= */
+    function renderizarVitrine() {
+      const busca = document.getElementById("campoPesquisa").value.toLowerCase().trim();
+      const ordem = document.getElementById("selectOrdem").value;
+
+      // Renderiza categorias no rodapé
+      const cats = ["Todas", ...new Set(produtos.map(p => p.categoria))];
+      document.getElementById("filtrosCategorias").innerHTML = cats.map(c =>
+        `<button class="chip ${categoriaAtiva === c ? "active" : ""}" onclick="categoriaAtiva='${c}';renderizarVitrine()">${c}</button>`
+      ).join("");
+
+      let lista = produtos.filter(p => {
+        const okCat = categoriaAtiva === "Todas" || p.categoria === categoriaAtiva;
+        const okBusca = !busca || p.nome.toLowerCase().includes(busca) || p.desc.toLowerCase().includes(busca);
+        return okCat && okBusca;
       });
 
-      const grid = document.getElementById("gradeProdutos");
+      if (ordem === "recentes") lista.sort((a, b) => b.id - a.id);
+      if (ordem === "antigos") lista.sort((a, b) => a.id - b.id);
+      if (ordem === "menor_preco") lista.sort((a, b) => obterPrecoProduto(a).atual - obterPrecoProduto(b).atual);
+      if (ordem === "maior_preco") lista.sort((a, b) => obterPrecoProduto(b).atual - obterPrecoProduto(a).atual);
+
+      const track = document.getElementById("carrosselProdutos");
       if (!lista.length) {
-        grid.innerHTML = `<p style="color: var(--marrom-400); grid-column: 1 / -1; text-align: center; padding: 24px 0;">Nenhum produto disponível encontrado com esse filtro.</p>`;
+        track.innerHTML = `<p style="color: var(--muted); padding: 20px;">Nenhum produto encontrado.</p>`;
         return;
       }
 
-      grid.innerHTML = lista.map((p) => `
-        <article class="card-produto">
-          <div class="capa-produto">
-            <span class="tag-cat">${p.categoria}</span>
-          </div>
-          <div class="corpo-produto">
-            <div>
-              <h3 class="titulo-prod">${p.nome}</h3>
-              <p class="desc-prod">${p.desc}</p>
-              <div class="origem-prod">Origem: ${p.origem}</div>
-            </div>
-            <div class="rodape-prod">
-              <span class="preco-prod">${moeda(p.preco)}</span>
-              <button class="btn-add" onclick="adicionarItem(${p.id})">Adicionar</button>
-            </div>
-          </div>
-        </article>
-      `).join("");
-    }
-
-    function adicionarItem(id) {
-      const prod = catalogo.find((p) => p.id === id && p.disponivel !== false);
-      if (!prod) return;
-      const existente = sacola.find((i) => i.id === id);
-      if (existente) existente.qtd += 1;
-      else sacola.push({ ...prod, qtd: 1 });
-      salvarSacola();
-      renderizarSacola();
-      mostrarToast(`"${prod.nome}" adicionado à sacola`);
-    }
-
-    function alterarQtd(id, delta) {
-      const item = sacola.find((i) => i.id === id);
-      if (!item) return;
-      item.qtd += delta;
-      if (item.qtd <= 0) sacola = sacola.filter((i) => i.id !== id);
-      salvarSacola();
-      renderizarSacola();
-    }
-
-    function limparSacola() {
-      sacola = [];
-      salvarSacola();
-      renderizarSacola();
-    }
-
-    function totalSacolaValor() {
-      return sacola.reduce((acc, i) => acc + i.preco * i.qtd, 0);
-    }
-
-    function atualizarParcelas() {
-      const total = totalSacolaValor();
-      const sel = document.getElementById("cartaoParcelas");
-      if (!sel) return;
-      let html = "";
-      for (let p = 1; p <= 6; p++) {
-        html += `<option value="${p}x de ${moeda(total / p)}">${p}x de ${moeda(total / p)} sem juros</option>`;
-      }
-      sel.innerHTML = html;
-    }
-
-    function renderizarSacola() {
-      const el = document.getElementById("listaSacola");
-      if (!sacola.length) {
-        el.innerHTML = `<p style="font-size: 0.85rem; color: var(--marrom-400); padding: 8px 0;">Sua sacola está vazia. Adicione produtos da vitrine.</p>`;
-      } else {
-        el.innerHTML = sacola.map((i) => `
-          <div class="item-sacola">
-            <div>
-              <div style="font-weight: 700; font-size: 0.88rem;">${i.nome}</div>
-              <div style="font-size: 0.78rem; color: var(--marrom-600);">${moeda(i.preco * i.qtd)}</div>
-            </div>
-            <div class="qtd-ctrl">
-              <button class="btn-qtd" onclick="alterarQtd(${i.id}, -1)">-</button>
-              <span style="font-weight: 700; font-size: 0.86rem; min-width: 18px; text-align: center;">${i.qtd}</span>
-              <button class="btn-qtd" onclick="alterarQtd(${i.id}, 1)">+</button>
-            </div>
-          </div>
-        `).join("");
-      }
-      document.getElementById("totalSacola").textContent = moeda(totalSacolaValor());
-      atualizarParcelas();
-    }
-
-    function selecionarMetodo(metodo) {
-      metodoSelecionado = metodo;
-      document.querySelectorAll(".metodo-card").forEach((c) => {
-        c.classList.toggle("selecionado", c.dataset.metodo === metodo);
-      });
-
-      const boxCartao = document.getElementById("camposCartao");
-      const boxParcelas = document.getElementById("boxParcelas");
-      const isCartao = metodo === "Cartão de Crédito" || metodo === "Cartão de Débito";
-      boxCartao.classList.toggle("ativo", isCartao);
-      boxParcelas.style.display = metodo === "Cartão de Crédito" ? "block" : "none";
-
-      document.getElementById("textoBtnFinalizar").textContent =
-        metodo === "Pix" ? "Finalizar Compra com Pix" : `Concluir Pedido (${metodo})`;
-    }
-
-    function abrirGaveta(aba = "sacola") {
-      document.getElementById("overlayGaveta").classList.add("aberto");
-      alternarAba(aba);
-    }
-
-    function fecharGaveta() {
-      document.getElementById("overlayGaveta").classList.remove("aberto");
-    }
-
-    function fecharSeFora(e) {
-      if (e.target.id === "overlayGaveta") fecharGaveta();
-    }
-
-    function alternarAba(aba) {
-      document.getElementById("abaSacola").classList.toggle("ativa", aba === "sacola");
-      document.getElementById("abaArquivo").classList.toggle("ativa", aba === "arquivo");
-      document.getElementById("abaAdmin").classList.toggle("ativa", aba === "admin");
-
-      document.getElementById("painelSacola").style.display = aba === "sacola" ? "block" : "none";
-      document.getElementById("painelArquivo").style.display = aba === "arquivo" ? "block" : "none";
-      document.getElementById("painelAdmin").style.display = aba === "admin" ? "block" : "none";
-
-      if (aba === "sacola") renderizarSacola();
-      if (aba === "arquivo") renderizarArquivo();
-      if (aba === "admin" && adminAutenticado) renderizarPainelAdmin();
-    }
-
-    function atualizarProgresso(pct, titulo, subtitulo) {
-      document.getElementById("barraProgressoFill").style.width = `${pct}%`;
-      document.getElementById("pctProgresso").textContent = `${pct}%`;
-      if (titulo) document.getElementById("tituloProc").textContent = titulo;
-      if (subtitulo) document.getElementById("subtituloProc").textContent = subtitulo;
-    }
-
-    function setEtapa(id, estado, texto) {
-      const el = document.getElementById(id);
-      el.className = `etapa ${estado}`;
-      const sym = estado === "ok" ? "✓" : estado === "ativa" ? "↻" : "○";
-      el.textContent = `${sym} ${texto}`;
-    }
-
-    function crc16Pix(str) {
-      let crc = 0xFFFF;
-      for (let i = 0; i < str.length; i++) {
-        crc ^= str.charCodeAt(i) << 8;
-        for (let j = 0; j < 8; j++) {
-          crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
-          crc &= 0xFFFF;
-        }
-      }
-      return crc.toString(16).toUpperCase().padStart(4, "0");
-    }
-
-    function montarPayloadPix(chave, nomeRecebedor, cidade, valor, txid) {
-      const campo = (id, val) => id + String(val.length).padStart(2, "0") + val;
-      const gui = campo("00", "br.gov.bcb.pix");
-      const key = campo("01", chave.trim());
-      const merchantAccount = campo("26", gui + key);
-      const valorStr = valor.toFixed(2);
-      const nomeLimpo = nomeRecebedor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").slice(0, 25).toUpperCase();
-      const cidadeLimpa = cidade.normalize("NFD").replace(/[\u0300-\u036f]/g, "").slice(0, 15).toUpperCase();
-      const adf = campo("62", campo("05", txid.replace(/[^a-zA-Z0-9]/g, "").slice(0, 20)));
-
-      const semCrc =
-        campo("00", "01") +
-        merchantAccount +
-        campo("52", "0000") +
-        campo("53", "986") +
-        campo("54", valorStr) +
-        campo("58", "BR") +
-        campo("59", nomeLimpo || "ATELIE ARTESANAL") +
-        campo("60", cidadeLimpa || "MARIANA") +
-        adf +
-        "6304";
-
-      return semCrc + crc16Pix(semCrc);
-    }
-
-    function renderizarQR(texto) {
-      const box = document.getElementById("qrCanvas");
-      box.innerHTML = "";
-      if (typeof QRCode !== "undefined") {
-        new QRCode(box, {
-          text: texto,
-          width: 168,
-          height: 168,
-          colorDark: "#2b1915",
-          colorLight: "#ffffff",
-          correctLevel: QRCode.CorrectLevel.M
-        });
-      }
-    }
-
-    function gerarTextoAlertaVendedor(pedido) {
-      const itensStr = pedido.itens.map((i) => `• ${i.qtd}x ${i.nome} (${moeda(i.qtd * i.preco)})`).join("\n");
-      return `Notificação enviada ao telefone do vendedor (${pedido.vendedorTel}):
-Pedido: ${pedido.codigo} | Status: ${pedido.status}
-Cliente: ${pedido.cliente} (${pedido.clienteTel})
-Pagamento: ${pedido.pagamentoDetalhe}
-Itens:
-${itensStr}
-Valor final: ${moeda(pedido.total)}`;
-    }
-
-    async function processarPedido() {
-      if (!sacola.length) {
-        mostrarToast("Adicione pelo menos um produto à sacola.");
-        return;
-      }
-
-      const cliente = document.getElementById("clienteNome").value.trim();
-      if (!cliente) {
-        mostrarToast("Informe o nome do comprador.");
-        document.getElementById("clienteNome").focus();
-        return;
-      }
-
-      if (metodoSelecionado === "Cartão de Crédito" || metodoSelecionado === "Cartão de Débito") {
-        const num = document.getElementById("cartaoNumero").value.replace(/\s+/g, "");
-        if (num.length < 12) {
-          mostrarToast("Preencha o número do cartão para continuar.");
-          document.getElementById("cartaoNumero").focus();
-          return;
-        }
-      }
-
-      const btn = document.getElementById("btnFinalizar");
-      const txtBtn = document.getElementById("textoBtnFinalizar");
-      const boxProc = document.getElementById("boxProcessando");
-      const boxPix = document.getElementById("boxPix");
-      const boxRecibo = document.getElementById("boxRecibo");
-
-      boxPix.classList.remove("ativo");
-      boxRecibo.classList.remove("ativo");
-      boxProc.classList.add("ativo");
-
-      btn.disabled = true;
-      txtBtn.innerHTML = `<span class="spinner"></span><span>Processando...</span>`;
-
-      setEtapa("ep1", "ativa", "1. Conferindo itens e armazenamento");
-      setEtapa("ep2", "", "2. Processando forma de pagamento");
-      setEtapa("ep3", "", "3. Enviando notificação ao telefone do vendedor");
-      setEtapa("ep4", "", "4. Arquivando pedido e emitindo recibo");
-      atualizarProgresso(18, "Conferindo pedido...", "Validando sacola, quantidades e total");
-
-      const total = totalSacolaValor();
-      const codigo = "PED-" + Math.floor(100000 + Math.random() * 900000);
-      let pagamentoDetalhe = metodoSelecionado;
-      if (metodoSelecionado === "Cartão de Crédito") {
-        const parc = document.getElementById("cartaoParcelas").value;
-        const finalCartao = document.getElementById("cartaoNumero").value.slice(-4) || "0000";
-        pagamentoDetalhe = `Cartão de Crédito (•••• ${finalCartao}) — ${parc}`;
-      } else if (metodoSelecionado === "Cartão de Débito") {
-        const finalCartao = document.getElementById("cartaoNumero").value.slice(-4) || "0000";
-        pagamentoDetalhe = `Cartão de Débito (•••• ${finalCartao})`;
-      }
-
-      const pedido = {
-        codigo,
-        data: new Date().toLocaleString("pt-BR"),
-        cliente,
-        clienteTel: document.getElementById("clienteTel").value.trim() || "-",
-        vendedor: config.nomeLoja,
-        origem: config.origem,
-        vendedorTel: config.telefone,
-        metodo: metodoSelecionado,
-        pagamentoDetalhe,
-        itens: sacola.map((i) => ({ ...i })),
-        total,
-        status: metodoSelecionado === "Pix" ? "AGUARDANDO PIX" : "PAGO / CONFIRMADO"
-      };
-
-      await esperar(550);
-      setEtapa("ep1", "ok", "1. Itens conferidos e armazenados");
-      setEtapa("ep2", "ativa", "2. Processando forma de pagamento");
-      atualizarProgresso(45, metodoSelecionado === "Pix" ? "Gerando QR Code Pix..." : "Autorizando pagamento...", "Estruturando cobrança e dados da transação");
-
-      await esperar(650);
-      setEtapa("ep2", "ok", "2. Pagamento preparado");
-      setEtapa("ep3", "ativa", "3. Enviando notificação ao telefone do vendedor");
-      atualizarProgresso(75, "Notificando o vendedor...", `Enviando resumo do pedido para ${pedido.vendedorTel}`);
-
-      await esperar(550);
-      setEtapa("ep3", "ok", "3. Vendedor notificado");
-      setEtapa("ep4", "ativa", "4. Arquivando pedido e emitindo recibo");
-      atualizarProgresso(95, "Finalizando registro...", "Salvando no arquivo e gerando comprovante");
-
-      await esperar(400);
-      setEtapa("ep4", "ok", "4. Concluído");
-      atualizarProgresso(100, "Tudo pronto!", "Operação concluída com sucesso");
-
-      await esperar(220);
-      boxProc.classList.remove("ativo");
-      btn.disabled = false;
-      selecionarMetodo(metodoSelecionado);
-
-      if (metodoSelecionado === "Pix") {
-        pedidoPendente = pedido;
-        const emv = montarPayloadPix(config.chavePix, config.nomeLoja, config.cidadePix, pedido.total, pedido.codigo);
-        document.getElementById("pixPedidoId").textContent = "#" + pedido.codigo;
-        document.getElementById("pixEmv").textContent = emv;
-        renderizarQR(emv);
-        boxPix.classList.add("ativo");
-        mostrarToast("QR Code Pix gerado!");
-      } else {
-        concluirEArquivarPedido(pedido);
-      }
-    }
-
-    function copiarCodigoPix() {
-      const txt = document.getElementById("pixEmv").textContent;
-      navigator.clipboard?.writeText(txt);
-      mostrarToast("Código Pix copiado!");
-    }
-
-    async function confirmarPixEmitirRecibo() {
-      if (!pedidoPendente) return;
-      const btn = document.getElementById("btnConfirmarPix");
-      const txt = document.getElementById("textoConfirmarPix");
-      btn.disabled = true;
-      txt.innerHTML = `<span class="spinner"></span><span>Confirmando pagamento...</span>`;
-
-      await esperar(650);
-      pedidoPendente.status = "PAGO VIA PIX";
-      pedidoPendente.data = new Date().toLocaleString("pt-BR");
-
-      document.getElementById("boxPix").classList.remove("ativo");
-      btn.disabled = false;
-      txt.textContent = "Confirmar Pagamento e Emitir Recibo";
-
-      concluirEArquivarPedido(pedidoPendente);
-      pedidoPendente = null;
-    }
-
-    function concluirEArquivarPedido(pedido) {
-      arquivoPedidos.unshift(pedido);
-      salvarArquivo();
-
-      sacola = [];
-      salvarSacola();
-      renderizarSacola();
-
-      exibirRecibo(pedido);
-      mostrarToast("Recibo emitido e pedido salvo no Arquivo!");
-    }
-
-    function exibirRecibo(pedido) {
-      document.getElementById("recId").textContent = "Código: " + pedido.codigo;
-      document.getElementById("recBadge").textContent = pedido.status;
-      document.getElementById("recData").textContent = pedido.data;
-      document.getElementById("recCliente").textContent = pedido.cliente;
-      document.getElementById("recMetodo").textContent = pedido.pagamentoDetalhe;
-      document.getElementById("recVendedor").textContent = pedido.vendedor;
-      document.getElementById("recOrigem").textContent = pedido.origem;
-
-      document.getElementById("recListaItens").innerHTML = pedido.itens.map((i) => `
-        <div class="rec-linha">
-          <span>${i.qtd}x ${i.nome}</span>
-          <strong>${moeda(i.qtd * i.preco)}</strong>
-        </div>
-      `).join("");
-
-      document.getElementById("recValorFinal").textContent = moeda(pedido.total);
-      document.getElementById("recAlertaVendedor").textContent = gerarTextoAlertaVendedor(pedido);
-      document.getElementById("boxRecibo").classList.add("ativo");
-    }
-
-    function renderizarArquivo() {
-      const termo = (document.getElementById("buscaArquivo")?.value || "").toLowerCase().trim();
-      const lista = arquivoPedidos.filter((p) =>
-        !termo || p.codigo.toLowerCase().includes(termo) || p.cliente.toLowerCase().includes(termo)
-      );
-
-      const container = document.getElementById("listaArquivo");
-      if (!lista.length) {
-        container.innerHTML = `<p style="font-size: 0.86rem; color: var(--marrom-400); padding: 12px 0;">Nenhum pedido arquivado encontrado.</p>`;
-        return;
-      }
-
-      container.innerHTML = lista.map((p, idx) => `
-        <div class="card-arquivo">
-          <div class="arquivo-topo">
-            <strong style="font-size: 0.9rem;">${p.codigo} — ${p.cliente}</strong>
-            <span class="status-pill">${p.status}</span>
-          </div>
-          <div style="font-size: 0.78rem; color: var(--marrom-600);">${p.data} • ${p.pagamentoDetalhe}</div>
-          <div style="font-size: 0.82rem; margin-top: 6px; font-weight: 700;">Total: ${moeda(p.total)} (${p.itens.length} item(ns))</div>
-          <div style="display: flex; gap: 8px; margin-top: 8px;">
-            <button onclick="reabrirReciboArquivo(${idx})" style="background: var(--marrom-800); color: #fff; border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.76rem; font-weight: 700; cursor: pointer;">
-              Ver Recibo
-            </button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function reabrirReciboArquivo(index) {
-      const pedido = arquivoPedidos[index];
-      if (!pedido) return;
-      alternarAba("sacola");
-      exibirRecibo(pedido);
-    }
-
-    /* ================= PAINEL DE ADMINISTRAÇÃO & DISTRIBUIÇÃO ================= */
-    function desbloquearAdmin() {
-      const pin = document.getElementById("inputPinAdmin").value.trim();
-      if (pin === config.pinAdmin) {
-        adminAutenticado = true;
-        document.getElementById("inputPinAdmin").value = "";
-        document.getElementById("adminBloqueado").style.display = "none";
-        document.getElementById("adminDesbloqueado").style.display = "block";
-        renderizarPainelAdmin();
-        mostrarToast("Painel administrativo desbloqueado!");
-      } else {
-        mostrarToast("PIN incorreto.");
-      }
-    }
-
-    function bloquearAdmin() {
-      adminAutenticado = false;
-      document.getElementById("adminBloqueado").style.display = "block";
-      document.getElementById("adminDesbloqueado").style.display = "none";
-    }
-
-    function renderizarPainelAdmin() {
-      const ativos = catalogo.filter((p) => p.disponivel !== false).length;
-      const totalVendido = arquivoPedidos.reduce((acc, p) => acc + Number(p.total || 0), 0);
-
-      document.getElementById("statProdutos").textContent = `${ativos}/${catalogo.length}`;
-      document.getElementById("statPedidos").textContent = arquivoPedidos.length;
-      document.getElementById("statFaturamento").textContent = moeda(totalVendido);
-
-      const listaEl = document.getElementById("adminListaProdutos");
-      if (!catalogo.length) {
-        listaEl.innerHTML = `<p style="font-size: 0.82rem; color: var(--marrom-400);">Nenhum produto cadastrado.</p>`;
-        return;
-      }
-
-      listaEl.innerHTML = catalogo.map((p) => {
-        const isAtivo = p.disponivel !== false;
+      track.innerHTML = lista.map(p => {
+        const preco = obterPrecoProduto(p);
         return `
-          <div class="admin-prod-item">
-            <div>
-              <div style="font-weight: 700; font-size: 0.85rem;">${p.nome}</div>
-              <div style="font-size: 0.74rem; color: var(--marrom-600);">${p.categoria} • <strong>${moeda(p.preco)}</strong></div>
+          <article class="product-card">
+            ${preco.promo ? `<span class="promo-tag">PROMOÇÃO</span>` : ""}
+            <img class="product-img" src="${p.foto}" alt="${p.nome}" />
+            <div class="product-body">
+              <div>
+                <small style="color: var(--accent); font-weight: 700;">${p.categoria}</small>
+                <h3 style="font-size: 1.25rem; color: var(--primary);">${p.nome}</h3>
+                <p style="font-size: 0.8rem; color: var(--muted); margin-top: 4px;">${p.desc}</p>
+              </div>
+              <div>
+                <div style="margin-top: 8px;">
+                  ${preco.antigo ? `<span class="price-old">${moeda(preco.antigo)}</span>` : ""}
+                  <span class="price-now">${moeda(preco.atual)}</span>
+                </div>
+                <div class="card-btns">
+                  <button class="btn btn-soft" onclick="adicionarAoCarrinho(${p.id})">+ Carrinho</button>
+                  <button class="btn btn-primary" onclick="abrirPagamento(${p.id})">Comprar Agora</button>
+                </div>
+              </div>
             </div>
-            <div class="mini-btns">
-              <button class="btn-mini ${isAtivo ? "ativo" : "pausado"}" onclick="alternarDisponibilidade(${p.id})">
-                ${isAtivo ? "Disponível" : "Pausado"}
-              </button>
-              <button class="btn-mini" onclick="editarProdutoAdmin(${p.id})">Editar</button>
-              <button class="btn-mini perigo" onclick="apagarProdutoAdmin(${p.id})">Apagar</button>
-            </div>
-          </div>
+          </article>
         `;
       }).join("");
     }
 
-    function salvarProdutoAdmin() {
-      const idEdit = document.getElementById("editProdId").value;
-      const nome = document.getElementById("adminProdNome").value.trim();
-      const categoria = document.getElementById("adminProdCat").value.trim() || "Artesanais";
-      const preco = parseFloat(document.getElementById("adminProdPreco").value);
-      const origem = document.getElementById("adminProdOrigem").value.trim() || config.origem;
-      const desc = document.getElementById("adminProdDesc").value.trim() || "Produto artesanal selecionado.";
+    function moverCarrossel(dir) {
+      const track = document.getElementById("carrosselProdutos");
+      track.scrollBy({ left: dir * 310, behavior: "smooth" });
+    }
 
-      if (!nome || isNaN(preco) || preco < 0) {
-        mostrarToast("Preencha o nome e um preço válido.");
+    // Desliza automaticamente para a direita se houver mais de 3 produtos
+    setInterval(() => {
+      const track = document.getElementById("carrosselProdutos");
+      if (pausarAutoSlide || !track || track.children.length <= 3) return;
+      if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 10) {
+        track.scrollTo({ left: 0, behavior: "smooth" });
+      } else {
+        track.scrollBy({ left: 300, behavior: "smooth" });
+      }
+    }, 3200);
+
+    /* ================= CARRINHO & TELA DE PAGAMENTO ================= */
+    function adicionarAoCarrinho(id) {
+      const item = carrinho.find(i => i.id === id);
+      if (item) item.qtd++;
+      else carrinho.push({ id, qtd: 1 });
+      DB.set("loja_cart_v4", carrinho);
+      atualizarInterfaceUsuario();
+      toast("Adicionado ao carrinho!");
+    }
+
+    function abrirPagamento(produtoDiretoId) {
+      compraDiretaItem = produtoDiretoId ? [{ id: produtoDiretoId, qtd: 1 }] : null;
+      document.getElementById("tituloPagamento").textContent = produtoDiretoId ? "Compra Direta do Produto" : "Meu Carrinho & Pagamento";
+      document.getElementById("pagNome").value = usuario.nome || "";
+      document.getElementById("pagCep").value = usuario.cep || "";
+      document.getElementById("pagEndereco").value = usuario.endereco || "";
+      document.getElementById("areaPix").classList.add("hidden");
+      document.getElementById("areaRecibo").classList.add("hidden");
+      renderizarItensPagamento();
+      document.getElementById("modalPagamento").classList.remove("hidden");
+    }
+
+    function renderizarItensPagamento() {
+      const lista = compraDiretaItem || carrinho;
+      const box = document.getElementById("listaItensPagamento");
+      if (!lista.length) {
+        box.innerHTML = `<p style="font-size: 0.84rem; color: var(--muted);">Seu carrinho está vazio.</p>`;
+        document.getElementById("valorTotalPagamento").textContent = "R$ 0,00";
         return;
       }
 
-      if (idEdit) {
-        const idx = catalogo.findIndex((p) => String(p.id) === String(idEdit));
-        if (idx !== -1) {
-          catalogo[idx] = { ...catalogo[idx], nome, categoria, preco, origem, desc };
-        }
-        mostrarToast("Produto atualizado!");
+      let total = 0;
+      box.innerHTML = lista.map(item => {
+        const p = produtos.find(prod => prod.id === item.id);
+        if (!p) return "";
+        const unit = obterPrecoProduto(p).atual;
+        total += unit * item.qtd;
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border); font-size:0.84rem;">
+            <div><strong>${p.nome}</strong><br><small>${moeda(unit)} cada</small></div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button class="btn btn-soft" style="padding:2px 8px;" onclick="alterarQtdPagamento(${p.id}, -1)">-</button>
+              <strong>${item.qtd}</strong>
+              <button class="btn btn-soft" style="padding:2px 8px;" onclick="alterarQtdPagamento(${p.id}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("valorTotalPagamento").textContent = moeda(total);
+    }
+
+    function alterarQtdPagamento(id, delta) {
+      const lista = compraDiretaItem || carrinho;
+      const item = lista.find(i => i.id === id);
+      if (!item) return;
+      item.qtd += delta;
+      if (item.qtd <= 0) {
+        const idx = lista.indexOf(item);
+        lista.splice(idx, 1);
+      }
+      if (!compraDiretaItem) {
+        DB.set("loja_cart_v4", carrinho);
+        atualizarInterfaceUsuario();
+      }
+      renderizarItensPagamento();
+    }
+
+    async function atualizarCepPagamento(val) {
+      const info = await consultarCepInfo(val);
+      if (!info) return;
+      usuario.cep = info.cep; usuario.uf = info.uf; usuario.endereco = info.endereco;
+      DB.set("loja_user_v4", usuario);
+      document.getElementById("pagEndereco").value = info.endereco;
+      atualizarInterfaceUsuario();
+      renderizarVitrine();
+      renderizarItensPagamento();
+      toast(`Preços recalculados para ${info.uf}!`);
+    }
+
+    function selecionarPagamento(metodo) {
+      formaPagamento = metodo;
+      document.querySelectorAll(".pay-opt").forEach(b => b.classList.toggle("active", b.dataset.pay === metodo));
+      document.getElementById("boxCartao").classList.toggle("hidden", metodo !== "Cartão");
+    }
+
+    function gerarPayloadPix(chave, nome, valor, txid) {
+      const f = (id, v) => id + String(v.length).padStart(2, "0") + v;
+      const telPix = "+55" + chave.replace(/\D/g, "");
+      const mAcc = f("26", f("00", "br.gov.bcb.pix") + f("01", telPix));
+      const semCrc = f("00", "01") + mAcc + f("52", "0000") + f("53", "986") +
+        f("54", valor.toFixed(2)) + f("58", "BR") + f("59", nome.slice(0, 25).toUpperCase()) +
+        f("60", "MARIANA") + f("62", f("05", txid)) + "6304";
+      let crc = 0xFFFF;
+      for (let i = 0; i < semCrc.length; i++) {
+        crc ^= semCrc.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+      }
+      return semCrc + (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, "0");
+    }
+
+    async function finalizarCompra() {
+      const lista = compraDiretaItem || carrinho;
+      if (!lista.length) { toast("Nenhum item selecionado."); return; }
+
+      const nomeCli = document.getElementById("pagNome").value.trim() || "Cliente";
+      const cepCli = document.getElementById("pagCep").value.trim();
+      const endCli = document.getElementById("pagEndereco").value.trim();
+      if (!endCli) { toast("Confirme o CEP e endereço para entrega."); return; }
+
+      const loader = document.getElementById("loaderPagamento");
+      loader.classList.remove("hidden");
+      await new Promise(r => setTimeout(r, 950));
+      loader.classList.add("hidden");
+
+      let total = 0;
+      const itensResumo = lista.map(i => {
+        const p = produtos.find(prod => prod.id === i.id);
+        const unit = obterPrecoProduto(p).atual;
+        total += unit * i.qtd;
+        return `${i.qtd}x ${p.nome} (${moeda(unit * i.qtd)})`;
+      });
+
+      const codPedido = "PED-" + Math.floor(100000 + Math.random() * 900000);
+      const dataHora = new Date().toLocaleString("pt-BR");
+
+      if (formaPagamento === "Pix") {
+        const emv = gerarPayloadPix(config.chavePix, config.nomeLoja, total, codPedido.replace("-", ""));
+        document.getElementById("codigoPixTexto").value = emv;
+        const qrEl = document.getElementById("qrPixBox");
+        qrEl.innerHTML = "";
+        new QRCode(qrEl, { text: emv, width: 164, height: 164 });
+        document.getElementById("areaPix").classList.remove("hidden");
       } else {
-        const novoId = catalogo.length ? Math.max(...catalogo.map((p) => p.id)) + 1 : 1;
-        catalogo.push({ id: novoId, nome, categoria, preco, origem, desc, disponivel: true });
-        mostrarToast("Novo produto adicionado à vitrine!");
+        document.getElementById("areaPix").classList.add("hidden");
       }
 
-      salvarCatalogo();
-      cancelarEdicaoProduto();
-      renderizarFiltros();
-      renderizarProdutos();
-      renderizarPainelAdmin();
+      const alertaVendedor = `📲 NOTIFICAÇÃO NO APARELHO DO VENDEDOR (${config.telefoneVendedor})
+Pedido: ${codPedido} | Pagamento: ${formaPagamento}
+Comprador: ${nomeCli}
+Endereço (CEP ${cepCli}): ${endCli}
+Itens: ${itensResumo.join(", ")}
+Total: ${moeda(total)}`;
+
+      const pedidoObj = { codPedido, dataHora, nomeCli, cepCli, endCli, formaPagamento, itensResumo, total, alertaVendedor };
+      pedidos.unshift(pedidoObj);
+      DB.set("loja_orders_v4", pedidos);
+
+      const rec = document.getElementById("areaRecibo");
+      rec.innerHTML = `
+        <div style="display:flex; justify-content:space-between; border-bottom:1px dashed var(--border); padding-bottom:6px; margin-bottom:8px;">
+          <strong>RECIBO OFICIAL • ${codPedido}</strong>
+          <span>${dataHora}</span>
+        </div>
+        <p><strong>Cliente:</strong> ${nomeCli}</p>
+        <p><strong>Endereço (CEP ${cepCli}):</strong> ${endCli}</p>
+        <p><strong>Pagamento:</strong> ${formaPagamento}</p>
+        <p style="margin-top:6px;"><strong>Itens:</strong> ${itensResumo.join(" | ")}</p>
+        <p style="font-size:1rem; margin-top:8px;"><strong>Valor Final: ${moeda(total)}</strong></p>
+        <div class="seller-alert">${alertaVendedor}</div>
+      `;
+      rec.classList.remove("hidden");
+
+      if (!compraDiretaItem) {
+        carrinho = [];
+        DB.set("loja_cart_v4", carrinho);
+        atualizarInterfaceUsuario();
+      }
+      toast("Pedido concluído! Recibo e notificação enviados.");
     }
 
-    function editarProdutoAdmin(id) {
-      const p = catalogo.find((item) => item.id === id);
-      if (!p) return;
-      document.getElementById("editProdId").value = p.id;
-      document.getElementById("adminProdNome").value = p.nome;
-      document.getElementById("adminProdCat").value = p.categoria;
-      document.getElementById("adminProdPreco").value = p.preco;
-      document.getElementById("adminProdOrigem").value = p.origem;
-      document.getElementById("adminProdDesc").value = p.desc;
-
-      document.getElementById("tituloFormProduto").textContent = "Editando Produto #" + p.id;
-      document.getElementById("btnCancelarEdicao").style.display = "inline-block";
+    function copiarPix() {
+      navigator.clipboard?.writeText(document.getElementById("codigoPixTexto").value);
+      toast("Código Pix copiado!");
     }
 
-    function cancelarEdicaoProduto() {
-      document.getElementById("editProdId").value = "";
-      document.getElementById("adminProdNome").value = "";
-      document.getElementById("adminProdCat").value = "";
-      document.getElementById("adminProdPreco").value = "";
-      document.getElementById("adminProdOrigem").value = "";
-      document.getElementById("adminProdDesc").value = "";
-      document.getElementById("tituloFormProduto").textContent = "Adicionar Novo Produto";
-      document.getElementById("btnCancelarEdicao").style.display = "none";
-    }
+    /* ================= ASSISTENTE DE IA FUNCIONAL ================= */
+    function enviarPerguntaIA() {
+      const inp = document.getElementById("iaPergunta");
+      const q = inp.value.trim();
+      if (!q) return;
+      inp.value = "";
 
-    function alternarDisponibilidade(id) {
-      const p = catalogo.find((item) => item.id === id);
-      if (!p) return;
-      p.disponivel = p.disponivel === false ? true : false;
-      salvarCatalogo();
-      renderizarFiltros();
-      renderizarProdutos();
-      renderizarPainelAdmin();
-      mostrarToast(p.disponivel ? "Produto disponibilizado na vitrine!" : "Produto ocultado da vitrine.");
-    }
+      const log = document.getElementById("iaChatLog");
+      log.innerHTML += `<div class="ia-msg ia-user">${q}</div>`;
 
-    function apagarProdutoAdmin(id) {
-      if (!confirm("Deseja realmente apagar este produto do catálogo?")) return;
-      catalogo = catalogo.filter((item) => item.id !== id);
-      sacola = sacola.filter((item) => item.id !== id);
-      salvarCatalogo();
-      salvarSacola();
-      renderizarFiltros();
-      renderizarProdutos();
-      renderizarSacola();
-      renderizarPainelAdmin();
-      mostrarToast("Produto removido!");
-    }
-
-    function salvarConfiguracoesLoja() {
-      config.nomeLoja = document.getElementById("cfgNomeLoja").value.trim() || config.nomeLoja;
-      config.monograma = document.getElementById("cfgMonograma").value.trim() || config.monograma;
-      config.subtitulo = document.getElementById("cfgSubtitulo").value.trim() || config.subtitulo;
-      config.origem = document.getElementById("cfgOrigem").value.trim() || config.origem;
-      config.telefone = document.getElementById("cfgTelefone").value.trim() || config.telefone;
-      config.chavePix = document.getElementById("cfgChavePix").value.trim() || config.chavePix;
-      config.cidadePix = document.getElementById("cfgCidadePix").value.trim() || config.cidadePix;
-
-      const novoPin = document.getElementById("cfgNovoPin").value.trim();
-      if (novoPin) {
-        config.pinAdmin = novoPin;
-        document.getElementById("cfgNovoPin").value = "";
+      const txt = q.toLowerCase();
+      let resp = "";
+      if (txt.includes("pix") || txt.includes("pagar") || txt.includes("cartão")) {
+        resp = `Aceitamos Pix instantâneo (chave ${config.chavePix}), Cartão e Pagamento na Entrega!`;
+      } else if (txt.includes("cep") || txt.includes("frete") || txt.includes("minas") || txt.includes("preço")) {
+        resp = `Seu CEP atual é ${usuario.cep} (${usuario.uf}). Os preços exibidos na vitrine já estão ajustados para sua região!`;
+      } else if (txt.includes("promo") || txt.includes("barato") || txt.includes("desconto")) {
+        const promos = produtos.filter(p => p.promoAtiva).map(p => `${p.nome} (${moeda(obterPrecoProduto(p).atual)})`);
+        resp = promos.length ? `Temos em promoção agora: ${promos.join(", ")}.` : "No momento estamos com preços especiais de tabela regional.";
+      } else {
+        const match = produtos.find(p => txt.includes(p.nome.toLowerCase().split(" ")[0]));
+        resp = match
+          ? `${match.nome}: ${match.desc} Valor para ${usuario.uf}: ${moeda(obterPrecoProduto(match).atual)}.`
+          : `Temos ${produtos.length} produtos disponíveis. Você pode filtrar por categoria ou clicar em "Comprar Agora" em qualquer item!`;
       }
 
-      salvarConfig();
-      aplicarConfiguracoesNaTela();
-      mostrarToast("Configurações salvas e aplicadas!");
+      setTimeout(() => {
+        log.innerHTML += `<div class="ia-msg ia-bot">${resp}</div>`;
+        log.scrollTop = log.scrollHeight;
+      }, 280);
     }
 
-    function exportarBackupCompleto() {
-      const pacote = {
-        exportadoEm: new Date().toISOString(),
-        config,
-        catalogo,
-        arquivoPedidos
-      };
-      const blob = new Blob([JSON.stringify(pacote, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `backup-loja-artesanal-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      mostrarToast("Backup exportado com sucesso!");
+    /* ================= TELA 2: PAINEL DO VENDEDOR (ADMIN) ================= */
+    function abrirPainelVendedor() {
+      if (!adminLogado) {
+        mudarTipoLogin("admin");
+        document.getElementById("telaLogin").classList.remove("hidden");
+        return;
+      }
+      document.getElementById("cfgNomeLoja").value = config.nomeLoja;
+      document.getElementById("cfgLayout").value = config.layout;
+      document.getElementById("cfgFonte").value = config.fonte;
+      document.getElementById("cfgCorPrimaria").value = config.corPrimaria;
+      document.getElementById("cfgCorDestaque").value = config.corDestaque;
+      document.getElementById("cfgCorFundo").value = config.corFundo;
+      document.getElementById("cfgAdminUser").value = config.adminUser;
+      document.getElementById("cfgAdminPass").value = config.adminPass;
+      document.getElementById("cfgLogoUrl").value = config.logoUrl;
+      document.getElementById("cfgCapaUrl").value = config.capaUrl;
+      document.getElementById("cfgBgUrl").value = config.bgUrl;
+
+      renderizarListaAdminProdutos();
+      renderizarNotificacoesVendedor();
+      document.getElementById("modalVendedor").classList.remove("hidden");
     }
 
-    function importarBackupCompleto(event) {
+    function fecharModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+    function lerImagemInput(event, targetInputId) {
       const file = event.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const dados = JSON.parse(e.target.result);
-          if (dados.catalogo) { catalogo = dados.catalogo; salvarCatalogo(); }
-          if (dados.config) { config = { ...config, ...dados.config }; salvarConfig(); }
-          if (dados.arquivoPedidos) { arquivoPedidos = dados.arquivoPedidos; salvarArquivo(); }
-          aplicarConfiguracoesNaTela();
-          renderizarFiltros();
-          renderizarProdutos();
-          renderizarPainelAdmin();
-          mostrarToast("Backup restaurado com sucesso!");
-        } catch (err) {
-          mostrarToast("Arquivo de backup inválido.");
-        }
-      };
-      reader.readAsText(file);
+      reader.onload = (e) => { document.getElementById(targetInputId).value = e.target.result; };
+      reader.readAsDataURL(file);
     }
 
-    function limparArquivoPedidos() {
-      if (!confirm("Deseja apagar todos os pedidos arquivados?")) return;
-      arquivoPedidos = [];
-      salvarArquivo();
-      renderizarArquivo();
-      renderizarPainelAdmin();
-      mostrarToast("Histórico de pedidos apagado.");
+    function salvarConfigVisual() {
+      config.nomeLoja = document.getElementById("cfgNomeLoja").value.trim() || config.nomeLoja;
+      config.layout = document.getElementById("cfgLayout").value;
+      config.fonte = document.getElementById("cfgFonte").value;
+      config.corPrimaria = document.getElementById("cfgCorPrimaria").value;
+      config.corDestaque = document.getElementById("cfgCorDestaque").value;
+      config.corFundo = document.getElementById("cfgCorFundo").value;
+      config.adminUser = document.getElementById("cfgAdminUser").value.trim() || config.adminUser;
+      config.adminPass = document.getElementById("cfgAdminPass").value.trim() || config.adminPass;
+      config.logoUrl = document.getElementById("cfgLogoUrl").value.trim();
+      config.capaUrl = document.getElementById("cfgCapaUrl").value.trim();
+      config.bgUrl = document.getElementById("cfgBgUrl").value.trim();
+
+      DB.set("loja_cfg_v4", config);
+      aplicarTema();
+      toast("Visual e configurações salvos!");
+    }
+
+    function renderizarListaAdminProdutos() {
+      document.getElementById("listaAdminProdutos").innerHTML = produtos.map(p => `
+        <div class="admin-item">
+          <div>
+            <strong>${p.nome}</strong> ${p.promoAtiva ? '<span class="badge">PROMO</span>' : ''}
+            <div style="font-size:0.75rem; color:var(--muted);">MG: ${moeda(p.precoMG)} | Fora: ${moeda(p.precoFora)}</div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button class="btn btn-soft" style="padding:5px 9px;" onclick="carregarProdutoParaEditar(${p.id})">Editar</button>
+            <button class="btn btn-soft" style="padding:5px 9px; color:#b91c1c;" onclick="excluirProduto(${p.id})">Excluir</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function carregarProdutoParaEditar(id) {
+      const p = produtos.find(item => item.id === id);
+      if (!p) return;
+      document.getElementById("prodEditId").value = p.id;
+      document.getElementById("prodNome").value = p.nome;
+      document.getElementById("prodCat").value = p.categoria;
+      document.getElementById("prodPrecoMG").value = p.precoMG;
+      document.getElementById("prodPrecoFora").value = p.precoFora;
+      document.getElementById("prodPromoAtiva").value = p.promoAtiva ? "sim" : "nao";
+      document.getElementById("prodPrecoPromo").value = p.precoPromo || "";
+      document.getElementById("prodFoto").value = p.foto || "";
+      document.getElementById("prodDesc").value = p.desc || "";
+      document.getElementById("tituloFormProd").textContent = `Editando: ${p.nome}`;
+      document.getElementById("btnLimparFormProd").classList.remove("hidden");
+    }
+
+    function limparFormProduto() {
+      ["prodEditId","prodNome","prodCat","prodPrecoMG","prodPrecoFora","prodPrecoPromo","prodFoto","prodDesc"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("prodPromoAtiva").value = "nao";
+      document.getElementById("tituloFormProd").textContent = "Cadastrar / Editar Produto";
+      document.getElementById("btnLimparFormProd").classList.add("hidden");
+    }
+
+    function salvarProduto() {
+      const editId = document.getElementById("prodEditId").value;
+      const existente = editId ? produtos.find(p => String(p.id) === String(editId)) : null;
+
+      const dados = {
+        id: existente ? existente.id : (produtos.length ? Math.max(...produtos.map(p => p.id)) + 1 : 1),
+        nome: document.getElementById("prodNome").value.trim() || (existente?.nome || "Produto"),
+        categoria: document.getElementById("prodCat").value.trim() || (existente?.categoria || "Geral"),
+        precoMG: parseFloat(document.getElementById("prodPrecoMG").value) || (existente?.precoMG || 0),
+        precoFora: parseFloat(document.getElementById("prodPrecoFora").value) || (existente?.precoFora || 0),
+        promoAtiva: document.getElementById("prodPromoAtiva").value === "sim",
+        precoPromo: parseFloat(document.getElementById("prodPrecoPromo").value) || (existente?.precoPromo || 0),
+        foto: document.getElementById("prodFoto").value.trim() || (existente?.foto || "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80"),
+        desc: document.getElementById("prodDesc").value.trim() || (existente?.desc || "")
+      };
+
+      if (existente) {
+        Object.assign(existente, dados);
+        toast("Produto atualizado sem perder informações!");
+      } else {
+        produtos.push(dados);
+        toast("Produto cadastrado!");
+      }
+
+      DB.set("loja_prods_v4", produtos);
+      limparFormProduto();
+      renderizarListaAdminProdutos();
+      renderizarVitrine();
+    }
+
+    function excluirProduto(id) {
+      if (!confirm("Remover este produto?")) return;
+      produtos = produtos.filter(p => p.id !== id);
+      DB.set("loja_prods_v4", produtos);
+      renderizarListaAdminProdutos();
+      renderizarVitrine();
+    }
+
+    function renderizarNotificacoesVendedor() {
+      document.getElementById("qtdNotifVendedor").textContent = pedidos.length;
+      const el = document.getElementById("listaNotifVendedor");
+      el.innerHTML = pedidos.length
+        ? pedidos.map(p => `<div class="seller-alert" style="margin:0;">${p.alertaVendedor}</div>`).join("")
+        : `<small style="color:var(--muted);">Nenhuma venda registrada ainda.</small>`;
     }
 
     // Inicialização
-    aplicarConfiguracoesNaTela();
-    carregarDadosCliente();
-    renderizarFiltros();
-    renderizarProdutos();
-    atualizarContadores();
-    renderizarSacola();
+    aplicarTema();
+    atualizarInterfaceUsuario();
+    renderizarVitrine();
   </script>
 </body>
 </html>
