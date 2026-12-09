@@ -1,526 +1,190 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title id="titulo-pagina-seo">Produtos Vargem do Itacolomi - Queijo, Mel e Produtos Artesanais</title>
-    <meta name="description" content="Compre queijo fresco, mel puro e produtos artesanais direto de Vargem do Itacolomi, Mariana - MG. Entrega rápida e pedido online.">
-    <link rel="stylesheet" href="estilo.css">
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#2e4d30">
-    <script>
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js');
-      }
-    </script>
-    <style>
-      .recibo-card {
-        max-width: 400px;
-        margin: 20px auto;
-        padding: 20px;
-        background: #fffdf7;
-        border: 1px solid #d6d1c4;
-        border-top: 6px solid #2e4d30;
-        border-radius: 8px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-        font-family: 'Courier New', Courier, monospace;
-        color: #222;
-      }
-      .recibo-header {
-        text-align: center;
-        border-bottom: 1px dashed #999;
-        padding-bottom: 12px;
-        margin-bottom: 12px;
-      }
-      .recibo-header h3 {
-        margin: 0 0 4px;
-        font-size: 16px;
-        color: #2e4d30;
-      }
-      .recibo-info {
-        font-size: 12px;
-        line-height: 1.5;
-        margin-bottom: 12px;
-      }
-      .recibo-tabela {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 12px;
-        margin-bottom: 12px;
-      }
-      .recibo-tabela th {
-        text-align: left;
-        border-bottom: 1px solid #999;
-        padding-bottom: 4px;
-      }
-      .recibo-tabela td {
-        padding: 6px 0;
-        border-bottom: 1px dotted #ccc;
-      }
-      .recibo-total {
-        display: flex;
-        justify-content: space-between;
-        font-size: 15px;
-        font-weight: bold;
-        border-top: 1px dashed #999;
-        padding-top: 10px;
-        margin-top: 8px;
-      }
-      .recibo-status {
-        text-align: center;
-        background: #e8f5e9;
-        color: #2e4d30;
-        font-weight: bold;
-        padding: 8px;
-        border-radius: 4px;
-        margin-top: 14px;
-        font-size: 12px;
-      }
-      .recibo-acoes {
-        display: flex;
-        gap: 8px;
-        margin-top: 15px;
-      }
-      .recibo-acoes button {
-        flex: 1;
-        padding: 10px;
-        border: none;
-        border-radius: 6px;
-        cursor: pointer;
-        font-weight: bold;
-        font-family: sans-serif;
-      }
-      @media print {
-        body * { visibility: hidden; }
-        #box-recibo, #box-recibo * { visibility: visible; }
-        #box-recibo { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; border: none; }
-        .recibo-acoes { display: none; }
-      }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Produtos Vargem do Itacolomi — Naturais & de Qualidade</title>
+
+  <!-- Favicon e Open Graph (prévia bonita ao compartilhar link no WhatsApp) -->
+  <link rel="icon" type="image/png" href="logo-itacolomi.png">
+  <meta property="og:title" content="Produtos Vargem do Itacolomi — Naturais & de Qualidade">
+  <meta property="og:description" content="Mel puro silvestre, queijos artesanais, ovos caipiras e cachaça da serra direto para a sua mesa.">
+  <meta property="og:image" content="capa-1200x300.jpg">
+  <meta property="og:type" content="website">
+
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <!-- TELA 1: ACESSO / LOGIN -->
-    <section id="tela-login" class="login-wrapper animar-aba">
-        <div class="card-bloco card-login" style="overflow: hidden; padding: 0;">
-            <!-- Foto de Capa no Login (aparece se cadastrada) -->
-            <div id="login-capa-wrapper" class="capa-banner-wrapper" style="display: none; max-height: 150px;">
-                <img id="login-capa-img" src="" alt="Capa da Loja">
-            </div>
+  <!-- BARRA SUPERIOR FIXA -->
+  <div class="navbar-wrapper">
+    <div class="container navbar">
+      <a href="#" class="marca-texto">Vargem do Itacolomi</a>
 
-            <div style="padding: 24px;">
-                <span class="tag-badge-verde">🌿 ACESSO AO CATÁLOGO</span>
-                <h1 id="login-titulo-loja">Produtos Vargem do Itacolomi</h1>
-                <p class="texto-descricao">Entre para fazer seus pedidos ou gerenciar a loja.</p>
+      <div class="navbar-acoes">
+        <button class="btn-conta" id="btn-conta" title="Minha Conta">
+          <img
+            src="https://ui-avatars.com/api/?name=Cliente+VIP&background=D9A74A&color=3A2618&bold=true"
+            alt="Foto da conta"
+            class="avatar-conta"
+          >
+          <span class="texto-conta" id="texto-conta">Entrar</span>
+        </button>
 
-                <form onsubmit="realizarLogin(event)" class="form-login">
-                    <div class="campo-grupo">
-                        <label for="login-email">E-mail ou Usuário:</label>
-                        <input type="text" id="login-email" placeholder="Ex: cliente@email.com ou admin" required>
-                    </div>
+        <button class="btn-carrinho-topo" id="abrir-carrinho" aria-label="Abrir carrinho">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span class="label-carrinho">Carrinho</span>
+          <span class="badge-carrinho" id="contador-carrinho">0</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
-                    <div class="campo-grupo">
-                        <label for="login-senha">Senha:</label>
-                        <input type="password" id="login-senha" placeholder="Digite sua senha" required>
-                    </div>
+  <!-- CAPA 1200x300 -->
+  <header class="topo">
+    <div class="container">
+      <div class="banner-capa">
+        <img src="capa-1200x300.jpg" alt="Produtos Vargem do Itacolomi - Naturais & de Qualidade">
+      </div>
+    </div>
+  </header>
 
-                    <div class="campo-grupo" id="grupo-nome-cadastro" style="display: none;">
-                        <label for="login-nome">Seu Nome Completo:</label>
-                        <input type="text" id="login-nome" placeholder="Como devemos te chamar?">
-                    </div>
+  <!-- CATÁLOGO COM BUSCA E FILTROS -->
+  <main class="container">
+    <section id="produtos" class="secao">
+      <div class="cabecalho-secao">
+        <h1>Direto da Roça para a Sua Mesa</h1>
+        <p>Produção artesanal em lotes frescos selecionados na região do Itacolomi.</p>
+      </div>
 
-                    <label class="checkbox-lembrar">
-                        <input type="checkbox" id="login-lembrar" checked>
-                        <span>Salvar login neste dispositivo</span>
-                    </label>
-
-                    <button type="submit" class="btn-principal" id="btn-submit-login">Entrar</button>
-                </form>
-
-                <div class="login-alternar">
-                    <button type="button" class="btn-link" id="btn-alternar-modo" onclick="alternarCadastroLogin()">
-                        Não tem conta? Criar cadastro de comprador
-                    </button>
-                </div>
-
-                <div class="dica-acesso-teste">
-                    <small><strong>Acesso rápido para teste:</strong><br>
-                    Vendedor: <code>admin</code> / senha <code>1234</code><br>
-                    Comprador: qualquer e-mail e senha (ou cadastre-se acima)</small>
-                </div>
-            </div>
+      <!-- Barra de Busca e Filtros por Categoria -->
+      <div class="barra-filtros">
+        <div class="campo-busca-wrapper">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="busca-produto" placeholder="Buscar mel, queijo, ovos, cachaça...">
         </div>
+
+        <div class="filtros-categorias" id="filtros-categorias">
+          <button type="button" class="chip-filtro ativo" data-categoria="Todos">Todos</button>
+          <button type="button" class="chip-filtro" data-categoria="Apiário">Apiário</button>
+          <button type="button" class="chip-filtro" data-categoria="Laticínios">Laticínios</button>
+          <button type="button" class="chip-filtro" data-categoria="Granja Caipira">Granja Caipira</button>
+          <button type="button" class="chip-filtro" data-categoria="Alambique">Alambique</button>
+        </div>
+      </div>
+
+      <!-- Grade de Produtos -->
+      <div class="grid-produtos" id="lista-produtos"></div>
     </section>
+  </main>
 
-    <!-- BARRA SUPERIOR QUANDO LOGADO -->
-    <header id="barra-usuario" class="barra-topo-logado" style="display: none;">
-        <div class="barra-conteudo">
-            <div>
-                <strong id="usuario-logado-nome">Usuário</strong>
-                <span id="usuario-logado-perfil" class="pill-perfil">Comprador</span>
-            </div>
-            <button type="button" class="btn-sair" onclick="sairDaConta()">Sair</button>
-        </div>
-    </header>
-
-    <!-- TELA 2: PERFIL DO COMPRADOR -->
-    <main id="area-comprador" class="main-container animar-aba" style="display: none;">
-        
-        <div class="card-bloco card-topo-com-capa">
-            <!-- Imagem de Capa da Loja (Canva) -->
-            <div id="vitrine-capa-wrapper" class="capa-banner-wrapper" style="display: none;">
-                <img id="vitrine-capa-img" src="" alt="Capa Produtos Vargem do Itacolomi">
-            </div>
-
-            <div class="capa-conteudo-sobreposto">
-                <span class="tag-badge">🌿 TRADIÇÃO E QUALIDADE ARTESANAL</span>
-                <h1 id="topo-titulo" style="margin: 8px 0 4px;">Produtos Vargem do Itacolomi</h1>
-                <p class="texto-descricao" id="topo-descricao" style="color: #e8f5e9; margin: 0;">
-                    Escolha seus produtos, acompanhe o envio e confirme o recebimento direto por aqui.
-                </p>
-            </div>
-        </div>
-
-        <!-- Abas do Comprador: Vitrine vs Meus Pedidos -->
-        <div class="abas-navegacao">
-            <button type="button" class="aba-btn ativa" id="tab-comp-vitrine" onclick="mudarAbaComprador('vitrine')">🛍️ Catálogo</button>
-            <button type="button" class="aba-btn" id="tab-comp-pedidos" onclick="mudarAbaComprador('pedidos')">
-                📦 Meus Pedidos <span id="badge-pedidos-cliente" class="contador-aba" style="display:none;">0</span>
-            </button>
-        </div>
-
-        <!-- Sub-tela Comprador: Vitrine -->
-        <div id="sub-comprador-vitrine" class="animar-aba">
-            <!-- CEP discreto -->
-            <div class="card-bloco bloco-cep">
-                <label for="input-cep-cliente" style="font-weight: bold; color: #2e4d30; display: block; margin-bottom: 6px;">
-                    📍 Informe seu CEP para disponibilidade e envio:
-                </label>
-                <div class="cep-input-grupo">
-                    <input type="text" id="input-cep-cliente" placeholder="00000-000" maxlength="9" oninput="mascaraEVerificarCEP(this)">
-                    <span id="status-cep-discreto" class="texto-cep-status"></span>
-                </div>
-            </div>
-
-            <!-- Lista de Produtos -->
-            <div class="card-bloco">
-                <h2 class="titulo-secao">🧀 Produtos Disponíveis</h2>
-                <div class="grid-produtos" id="grid-produtos"></div>
-            </div>
-
-            <!-- Carrinho -->
-            <div class="card-bloco card-carrinho" id="secao-carrinho">
-                <h2 class="titulo-secao">🛒 Seu Carrinho</h2>
-                <div id="lista-carrinho-vazia" class="texto-descricao-centro">O carrinho está vazio.</div>
-                <ul id="lista-carrinho-itens" class="carrinho-itens"></ul>
-                
-                <div id="container-total" class="carrinho-total" style="display: none;">
-                    <span>Total do pedido:</span>
-                    <strong id="valor-total">R$ 0,00</strong>
-                </div>
-
-                <div id="container-entrega" style="display: none; margin-top: 15px; flex-direction: column; gap: 8px;">
-                    <label for="input-endereco" style="font-size: 13px; font-weight: bold; color: #2e4d30;">Endereço completo para entrega:</label>
-                    <input type="text" id="input-endereco" placeholder="Rua, número, bairro e cidade" class="input-padrao">
-                    
-                    <label for="input-telefone" style="font-size: 13px; font-weight: bold; color: #2e4d30;">Telefone / WhatsApp para contato:</label>
-                    <input type="text" id="input-telefone" placeholder="(31) 99999-9999" class="input-padrao">
-                </div>
-
-                <button type="button" id="btn-finalizar-pedido" class="btn-principal" style="display: none; margin-top: 12px;" onclick="finalizarPedidoNoSite()">
-                    ✅ Finalizar Pedido no Site
-                </button>
-            </div>
-
-            <!-- PAGAMENTO VIA PIX (QR CODE + COPIA E COLA) -->
-            <div id="box-pix-checkout" class="card-bloco animar-aba" style="display: none; text-align: center; border: 2px solid #2e4d30;">
-                <h2 class="titulo-secao" style="justify-content: center;">💠 Pagamento via Pix</h2>
-                <p style="font-size: 13px; color: #555; margin-bottom: 12px;">
-                    Escaneie o QR Code no aplicativo do seu banco ou copie o código abaixo:
-                </p>
-                <div id="qrcode-container" style="display: flex; justify-content: center; margin: 15px 0;"></div>
-                <input type="text" id="campo-copia-cola" readonly class="input-padrao" style="font-size: 12px; text-align: center; margin-bottom: 10px;">
-                <button type="button" class="btn-principal" onclick="copiarCodigoPix()">📋 Copiar Código Pix</button>
-            </div>
-
-            <!-- COMPROVANTE / RECIBO DIGITAL DO PEDIDO -->
-            <div id="box-recibo" class="recibo-card animar-aba" style="display: none;">
-                <div class="recibo-header">
-                    <h3>PRODUTOS VARGEM DO ITACOLOMI</h3>
-                    <small>Tradição e Qualidade Artesanal • Mariana - MG</small>
-                </div>
-                <div class="recibo-info" id="recibo-dados-cliente"></div>
-                <table class="recibo-tabela">
-                    <thead>
-                        <tr>
-                            <th>Qtd</th>
-                            <th>Produto</th>
-                            <th style="text-align: right;">Subtotal</th>
-                        </tr>
-                    </thead>
-                    <tbody id="recibo-lista-itens"></tbody>
-                </table>
-                <div class="recibo-total">
-                    <span>VALOR TOTAL:</span>
-                    <span id="recibo-valor-final">R$ 0,00</span>
-                </div>
-                <div class="recibo-status" id="recibo-status-pagamento">
-                    ✔ PEDIDO REGISTRADO NA NUVEM
-                </div>
-                <div class="recibo-acoes">
-                    <button type="button" onclick="window.print()" style="background: #2e4d30; color: white;">📄 Salvar PDF</button>
-                    <button type="button" onclick="enviarReciboWhatsApp()" style="background: #128C7E; color: white;">📲 Enviar WhatsApp</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Sub-tela Comprador: Meus Pedidos -->
-        <div id="sub-comprador-pedidos" class="animar-aba" style="display: none;">
-            <div class="card-bloco">
-                <h2 class="titulo-secao">📦 Acompanhamento dos Meus Pedidos</h2>
-                <div id="lista-pedidos-comprador" class="lista-pedidos-cards"></div>
-            </div>
-        </div>
-
-    </main>
-
-    <!-- TELA 3: PERFIL DO VENDEDOR / ADMINISTRADOR -->
-    <main id="area-vendedor" class="main-container animar-aba" style="display: none;">
-        
-        <div class="card-bloco card-topo-admin">
-            <span class="tag-badge">⚙️ PAINEL DO VENDEDOR</span>
-            <h1 id="admin-titulo-loja">Gestão da Loja</h1>
-            <p style="font-size: 13px; margin: 5px 0 0 0; opacity: 0.9;">Controle de pedidos, envios, avaliações e catálogo.</p>
-        </div>
-
-        <!-- Abas Principais do Vendedor -->
-        <div class="abas-navegacao">
-            <button type="button" class="aba-btn ativa" id="tab-vend-pedidos" onclick="mudarAbaVendedor('pedidos')">📋 Pedidos</button>
-            <button type="button" class="aba-btn" id="tab-vend-produtos" onclick="mudarAbaVendedor('produtos')">🧀 Produtos</button>
-            <button type="button" class="aba-btn" id="tab-vend-avaliacoes" onclick="mudarAbaVendedor('avaliacoes')">⭐ Avaliações</button>
-            <button type="button" class="aba-btn" id="tab-vend-config" onclick="mudarAbaVendedor('config')">🔧 Loja</button>
-        </div>
-
-        <!-- Aba Vendedor 1: Pedidos por Status -->
-        <div id="sub-vendedor-pedidos" class="animar-aba">
-            <div class="filtros-status">
-                <button type="button" class="filtro-btn ativo" id="filtro-pendente" onclick="filtrarPedidosVendedor('pendente')">
-                    ⏳ Pendentes (<span id="cont-pendente">0</span>)
-                </button>
-                <button type="button" class="filtro-btn" id="filtro-envio" onclick="filtrarPedidosVendedor('envio')">
-                    🚚 Em fase de envio (<span id="cont-envio">0</span>)
-                </button>
-                <button type="button" class="filtro-btn" id="filtro-concluido" onclick="filtrarPedidosVendedor('concluido')">
-                    ✅ Concluídos (<span id="cont-concluido">0</span>)
-                </button>
-            </div>
-
-            <div id="lista-pedidos-vendedor" class="lista-pedidos-cards"></div>
-        </div>
-
-        <!-- Aba Vendedor 2: Catálogo de Produtos -->
-        <div id="sub-vendedor-produtos" class="animar-aba" style="display: none;">
-            <div class="card-bloco">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                    <h2 class="titulo-secao" style="margin: 0;">Produtos Cadastrados</h2>
-                    <button type="button" class="btn-add-rapido" onclick="abrirModalProduto()">➕ Novo Produto</button>
-                </div>
-                <div id="grid-produtos-admin" class="grid-produtos"></div>
-            </div>
-        </div>
-
-        <!-- Aba Vendedor 3: Avaliações Recebidas -->
-        <div id="sub-vendedor-avaliacoes" class="animar-aba" style="display: none;">
-            <div class="card-bloco">
-                <h2 class="titulo-secao">⭐ Avaliações dos Compradores</h2>
-                <div id="lista-avaliacoes-vendedor" class="lista-pedidos-cards"></div>
-            </div>
-        </div>
-
-        <!-- Aba Vendedor 4: Configurações da Loja e Foto de Capa -->
-        <div id="sub-vendedor-config" class="animar-aba" style="display: none;">
-            
-            <!-- FOTO DE CAPA DA LOJA (CANVA) -->
-            <div class="card-bloco">
-                <h2 class="titulo-secao">🖼️ Foto de Capa da Loja (Canva)</h2>
-                <p style="font-size: 12px; color: #555; margin-top: 0;">
-                    Crie uma arte no Canva (recomendado <strong>1200 x 360 px</strong>), arraste abaixo e enquadre na moldura panorâmica.
-                </p>
-
-                <div id="dropzone-capa" style="border: 2px dashed #2e4d30; border-radius: 8px; padding: 10px; text-align: center; background: #f4f8f4; margin-bottom: 10px;">
-                    <div id="instrucao-upload-capa" onclick="document.getElementById('input-capa-arquivo').click()" style="cursor: pointer; padding: 12px;">
-                        <span style="font-size: 12px; color: #2e4d30; font-weight: bold;">
-                            📁 Clique para escolher a arte do Canva ou arraste aqui
-                        </span>
-                    </div>
-
-                    <input type="file" id="input-capa-arquivo" accept="image/*" style="display: none;" onchange="carregarCapaNoEditor(this.files[0])">
-
-                    <div id="editor-capa-wrapper" style="display: none; flex-direction: column; align-items: center; gap: 8px;">
-                        <span style="font-size: 11px; font-weight: bold; color: #2e4d30;">✋ Arraste a imagem para enquadrar a capa</span>
-                        <canvas id="canvas-editor-capa" width="340" height="140" style="border-radius: 6px; cursor: grab; touch-action: none; max-width: 100%; background: #222;"></canvas>
-                        <div style="display: flex; align-items: center; gap: 8px; width: 100%; max-width: 320px;">
-                            <span style="font-size: 12px;">🔍 Zoom:</span>
-                            <input type="range" id="slider-zoom-capa" min="0.2" max="3" step="0.05" value="1" oninput="ajustarZoomCapa(this.value)" style="flex: 1;">
-                            <button type="button" onclick="document.getElementById('input-capa-arquivo').click()" style="font-size: 11px; padding: 4px 8px; border-radius: 4px; border: 1px solid #999; background: #fff; cursor: pointer;">Trocar</button>
-                        </div>
-                    </div>
-                </div>
-
-                <input type="text" id="conf-capa-url" placeholder="Ou cole o link direto da imagem de capa" class="input-padrao" style="margin-bottom: 10px;">
-                
-                <div style="display: flex; gap: 8px;">
-                    <button type="button" class="btn-principal" onclick="salvarCapaLoja()" style="flex: 1;">💾 Salvar Foto de Capa</button>
-                    <button type="button" onclick="removerCapaLoja()" style="background: #c62828; color: #fff; border: none; border-radius: 8px; padding: 0 14px; cursor: pointer; font-weight: bold;">Remover</button>
-                </div>
-            </div>
-
-            <!-- CONFIGURAÇÕES GERAIS -->
-            <div class="card-bloco">
-                <h2 class="titulo-secao">🔧 Configurações Gerais</h2>
-                <div style="display: flex; flex-direction: column; gap: 10px;">
-                    <label style="font-size: 13px; font-weight: bold;">Nome do Estabelecimento:</label>
-                    <input type="text" id="conf-nome-site" class="input-padrao">
-
-                    <label style="font-size: 13px; font-weight: bold;">Descrição da Vitrine:</label>
-                    <textarea id="conf-desc-site" class="input-padrao" style="height: 60px;"></textarea>
-
-                    <label style="font-size: 13px; font-weight: bold;">Alterar Senha do Vendedor:</label>
-                    <input type="password" id="conf-nova-senha" placeholder="Deixe em branco para manter a atual" class="input-padrao">
-
-                    <button type="button" class="btn-principal" onclick="salvarConfiguracoes()">Salvar Configurações</button>
-                </div>
-            </div>
-
-            <!-- CONFIGURAÇÕES DO PIX NA NUVEM -->
-            <div class="card-bloco" id="painel-config-pix">
-                <h2 class="titulo-secao">💠 Configurações de Recebimento (Pix na Nuvem)</h2>
-                <div style="display: flex; flex-direction: column; gap: 10px;">
-                    <label style="font-size: 13px; font-weight: bold;">Chave Pix (CPF, CNPJ, E-mail, Telefone ou Aleatória):</label>
-                    <input type="text" id="cfg-chave-pix" placeholder="Ex: 31990739972" class="input-padrao">
-
-                    <label style="font-size: 13px; font-weight: bold;">Nome do Recebedor (sem acentos, máx. 25 letras):</label>
-                    <input type="text" id="cfg-nome-pix" maxlength="25" placeholder="PRODUTOS VARGEM ITACOLOMI" class="input-padrao">
-
-                    <label style="font-size: 13px; font-weight: bold;">Cidade (sem acentos, máx. 15 letras):</label>
-                    <input type="text" id="cfg-cidade-pix" maxlength="15" placeholder="MARIANA" class="input-padrao">
-
-                    <label style="font-size: 13px; font-weight: bold;">WhatsApp do Vendedor (com DDI 55 e DDD):</label>
-                    <input type="text" id="cfg-whatsapp-vendedor" placeholder="5531990739972" class="input-padrao">
-
-                    <button type="button" class="btn-principal" onclick="salvarConfiguracoesNuvem()">💾 Salvar Pix na Nuvem</button>
-                </div>
-            </div>
-        </div>
-
-    </main>
-
-    <!-- MODAL: DETALHES DO PRODUTO (COMPRADOR) -->
-    <div id="modal-detalhes" class="modal-fundo" style="display: none;">
-        <div class="modal-conteudo">
-            <span class="modal-fechar" onclick="fecharDetalhes()">&times;</span>
-            <div id="modal-icone" style="margin-bottom: 10px;"></div>
-            <h2 id="modal-titulo">Produto</h2>
-            <p id="modal-preco" class="modal-preco-destaque">R$ 0,00</p>
-            <p id="modal-descricao" class="modal-texto-desc"></p>
-            <div class="modal-controle-qtd">
-                <span>Quantidade:</span>
-                <div class="seletor-qtd">
-                    <button type="button" onclick="alterarQtdModal(-1)">-</button>
-                    <span id="modal-qtd">1</span>
-                    <button type="button" onclick="alterarQtdModal(1)">+</button>
-                </div>
-            </div>
-            <button type="button" class="btn-principal" id="btn-modal-add" onclick="adicionarDoModalAoCarrinho()">Adicionar ao Carrinho</button>
-        </div>
+  <!-- GAVETA LATERAL DO CARRINHO -->
+  <div class="overlay" id="overlay-carrinho"></div>
+  <aside class="gaveta-carrinho" id="gaveta-carrinho" aria-hidden="true">
+    <div class="gaveta-topo">
+      <h2>Seu Carrinho (<span id="titulo-qtd-carrinho">0</span>)</h2>
+      <button class="btn-fechar" id="fechar-carrinho" aria-label="Fechar carrinho">&times;</button>
     </div>
 
-    <!-- MODAL: ADICIONAR / EDITAR PRODUTO (VENDEDOR) -->
-    <div id="modal-produto" class="modal-fundo" style="display: none;">
-        <div class="modal-conteudo" style="max-height: 90vh; overflow-y: auto;">
-            <span class="modal-fechar" onclick="fecharModalProduto()">&times;</span>
-            <h2 style="color: #2e4d30; margin-top: 0;">Gerenciar Produto</h2>
-            <input type="hidden" id="edit-prod-id">
-            
-            <div style="text-align: left; display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px;">
-                <label style="font-size: 13px; font-weight: bold;">Foto do Produto (Enquadramento Padrão 1:1):</label>
-
-                <div id="dropzone-foto" 
-                     style="border: 2px dashed #2e4d30; border-radius: 8px; padding: 10px; text-align: center; background: #f4f8f4;">
-                    
-                    <div id="area-instrucao-upload" onclick="document.getElementById('input-prod-arquivo').click()" style="cursor: pointer; padding: 14px;">
-                        <span style="font-size: 12px; color: #2e4d30; font-weight: bold;">
-                            📁 Clique para escolher do explorador ou arraste a foto aqui
-                        </span>
-                    </div>
-                    
-                    <input type="file" id="input-prod-arquivo" accept="image/*" style="display: none;" onchange="carregarImagemNoEditor(this.files[0])">
-
-                    <div id="editor-moldura-wrapper" style="display: none; flex-direction: column; align-items: center; gap: 8px;">
-                        <span id="status-enquadramento" style="font-size: 11px; font-weight: bold; color: #2e4d30;">
-                            ✋ Arraste a foto para enquadrar no quadrado e clique para fixar
-                        </span>
-                        
-                        <canvas id="canvas-editor-foto" width="320" height="320" 
-                                style="border-radius: 6px; cursor: grab; touch-action: none; max-width: 100%; background: #222;"></canvas>
-                        
-                        <div style="display: flex; align-items: center; gap: 8px; width: 100%; max-width: 300px;">
-                            <span style="font-size: 12px;">🔍 Zoom:</span>
-                            <input type="range" id="slider-zoom-foto" min="0.5" max="3" step="0.05" value="1" oninput="ajustarZoomEditor(this.value)" style="flex: 1;">
-                            <button type="button" onclick="document.getElementById('input-prod-arquivo').click()" style="font-size: 11px; padding: 4px 8px; border-radius: 4px; border: 1px solid #999; background: #fff; cursor: pointer;">Trocar foto</button>
-                        </div>
-                    </div>
-                </div>
-
-                <input type="text" id="input-prod-icone" placeholder="Ou cole um link (https://...) ou emoji" class="input-padrao" oninput="atualizarPreviewPorLink(this.value)">
-
-                <label style="font-size: 13px; font-weight: bold;">Nome do Produto:</label>
-                <input type="text" id="input-prod-nome" placeholder="Ex: Queijo Minas" class="input-padrao">
-
-                <div style="display: flex; gap: 10px;">
-                    <div style="flex: 1;">
-                        <label style="font-size: 12px; font-weight: bold; color: #2e4d30;">Preço Local / MG (R$):</label>
-                        <input type="number" step="0.01" id="input-prod-preco-mg" class="input-padrao">
-                    </div>
-                    <div style="flex: 1;">
-                        <label style="font-size: 12px; font-weight: bold; color: #b85d19;">Preço Demais Estados (R$):</label>
-                        <input type="number" step="0.01" id="input-prod-preco-br" class="input-padrao">
-                    </div>
-                </div>
-
-                <label style="font-size: 13px; font-weight: bold;">Descrição:</label>
-                <textarea id="input-prod-desc" class="input-padrao" style="height: 60px;"></textarea>
-            </div>
-            <button type="button" class="btn-principal" onclick="salvarProduto()">💾 Salvar Produto</button>
-        </div>
+    <!-- Barra de Progresso de Frete Grátis -->
+    <div class="barra-frete-gratis" id="barra-frete-gratis">
+      <p id="texto-frete-gratis">Faltam <strong>R$ 120,00</strong> para <strong>Frete Grátis</strong>!</p>
+      <div class="progresso-trilha">
+        <div class="progresso-preenchimento" id="progresso-frete" style="width: 0%;"></div>
+      </div>
     </div>
 
-    <!-- MODAL: AVALIAR PEDIDO APÓS RECEBIMENTO (COMPRADOR) -->
-    <div id="modal-avaliacao" class="modal-fundo" style="display: none;">
-        <div class="modal-conteudo">
-            <span class="modal-fechar" onclick="fecharModalAvaliacao()">&times;</span>
-            <h2 style="color: #2e4d30; margin-top: 0;">⭐ Avaliar Pedido</h2>
-            <p style="font-size: 13px; color: #666;">Recebimento confirmado! Conte como foi sua experiência com os produtos e a entrega.</p>
-            <input type="hidden" id="aval-pedido-id">
+    <div class="gaveta-corpo" id="itens-carrinho"></div>
 
-            <div class="estrelas-seletor" id="estrelas-seletor">
-                <span onclick="selecionarNota(1)" data-nota="1">★</span>
-                <span onclick="selecionarNota(2)" data-nota="2">★</span>
-                <span onclick="selecionarNota(3)" data-nota="3">★</span>
-                <span onclick="selecionarNota(4)" data-nota="4">★</span>
-                <span onclick="selecionarNota(5)" data-nota="5">★</span>
-            </div>
-
-            <textarea id="aval-comentario" placeholder="Escreva um comentário opcional..." class="input-padrao" style="height: 70px; margin-bottom: 12px;"></textarea>
-            <button type="button" class="btn-principal" onclick="enviarAvaliacaoPedido()">Enviar Avaliação</button>
+    <!-- Cálculo de Entrega / Frete -->
+    <div class="gaveta-rodape" id="rodape-carrinho">
+      <div class="box-frete">
+        <label for="opcao-entrega">Opção de Entrega / Frete:</label>
+        <div class="linha-cep">
+          <input type="text" id="input-cep" maxlength="9" placeholder="Digite seu CEP (ex: 35420-000)">
+          <button type="button" id="btn-calcular-frete" class="btn-cep">Calcular</button>
         </div>
+        <select id="opcao-entrega" class="select-entrega">
+          <option value="0" data-nome="Retirada na Propriedade (Grátis)">Retirada na Propriedade — Grátis</option>
+          <option value="12" data-nome="Entrega Local (Mariana / Região)">Entrega Local (Mariana / Região) — R$ 12,00</option>
+          <option value="24.9" data-nome="Envio Transportadora / Correios">Envio Transportadora / Correios — R$ 24,90</option>
+        </select>
+      </div>
+
+      <div class="resumo-valores">
+        <div class="linha-sub">
+          <span>Subtotal</span>
+          <span id="subtotal-carrinho">R$ 0,00</span>
+        </div>
+        <div class="linha-sub">
+          <span>Entrega</span>
+          <span id="valor-frete-exibido">Grátis</span>
+        </div>
+        <div class="linha-total">
+          <span>Total do Pedido</span>
+          <strong id="valor-total-carrinho">R$ 0,00</strong>
+        </div>
+      </div>
+
+      <button class="btn-finalizar" id="btn-ir-pagamento">Ir para Pagamento</button>
     </div>
+  </aside>
 
-    <!-- Bibliotecas Firebase e Gerador de QR Code Pix -->
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- MODAL DE CHECKOUT / PAGAMENTO -->
+  <div class="modal-backdrop" id="modal-pagamento">
+    <div class="modal-box">
+      <div class="modal-topo">
+        <h3>Finalizar Pagamento</h3>
+        <button class="btn-fechar" id="fechar-pagamento">&times;</button>
+      </div>
 
-    <script src="script.js"></script>
+      <div class="resumo-checkout" id="resumo-checkout"></div>
+
+      <form id="form-pagamento" class="form-checkout">
+        <label>
+          Seu Nome Completo
+          <input type="text" id="cliente-nome" required placeholder="Ex: João da Silva">
+        </label>
+
+        <label>
+          Endereço ou Ponto de Referência
+          <input type="text" id="cliente-endereco" required placeholder="Rua, número, bairro ou Retirada">
+        </label>
+
+        <label>
+          Forma de Pagamento
+          <select id="forma-pagamento">
+            <option value="Pix (Aprovação Imediata)">Pix (Aprovação Imediata)</option>
+            <option value="Cartão de Crédito">Cartão de Crédito</option>
+            <option value="Pagar na Entrega">Pagar na Entrega</option>
+          </select>
+        </label>
+
+        <button type="submit" class="btn-finalizar" id="btn-confirmar-pedido">
+          <span class="texto-btn">Confirmar e Finalizar Pedido</span>
+          <span class="spinner" id="spinner-checkout"></span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- NOTIFICAÇÕES TOAST -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <footer class="rodape">
+    <div class="container">
+      <p><strong>Produtos Vargem do Itacolomi</strong> — Naturais & de Qualidade</p>
+      <p class="rodape-sub">Produção artesanal da serra • Atendimento direto</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
 </body>
 </html>
