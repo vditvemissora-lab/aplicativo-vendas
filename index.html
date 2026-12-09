@@ -410,9 +410,9 @@
 
       <div class="footer-box">
         <strong style="font-size: 0.92rem;">Contato & Informações</strong>
-        <p style="font-size: 0.82rem; margin-top: 8px;">WhatsApp / Vendedor: (31) 98247-7418</p>
+        <p style="font-size: 0.82rem; margin-top: 8px;">WhatsApp / Vendedor: <span id="footerFone">(31) 98247-7418</span></p>
         <p style="font-size: 0.82rem; margin-top: 4px;">Origem: Vargem do Itacolomi, Mariana - MG</p>
-        <p style="font-size: 0.82rem; margin-top: 4px;">Pix Oficial: <strong>31982477418</strong></p>
+        <p style="font-size: 0.82rem; margin-top: 4px;">Pix Oficial: <strong id="footerPix">31982477418</strong></p>
         <button type="button" class="btn btn-soft" style="margin-top: 12px; width: 100%;" onclick="abrirPainelVendedor()">
           Abrir Tela do Vendedor (Admin)
         </button>
@@ -508,7 +508,7 @@
       </div>
 
       <div id="areaPix" class="card-panel hidden" style="text-align: center;">
-        <strong style="color: var(--accent);">Pagamento Pix — Chave: 31982477418</strong>
+        <strong style="color: var(--accent);" id="tituloPixPagamento">Pagamento Pix — Chave: 31982477418</strong>
         <div id="qrPixBox" style="background: #fff; padding: 10px; width: 184px; height: 184px; margin: 10px auto; border-radius: 10px;"></div>
         <textarea id="codigoPixTexto" class="input" rows="2" readonly style="font-size: 0.72rem;"></textarea>
         <button type="button" class="btn btn-soft" style="width: 100%; margin-top: 6px;" onclick="copiarPix()">Copiar Código Pix</button>
@@ -527,7 +527,7 @@
       </div>
 
       <div class="card-panel">
-        <strong style="font-size: 0.88rem;">Identidade Visual, Cores, Fonte & Acesso Admin</strong>
+        <strong style="font-size: 0.88rem;">Identidade Visual, Cores, Fonte, Pix & Acesso Admin</strong>
         <div class="grid-2" style="margin-top: 8px;">
           <div>
             <label class="field-label">Nome da Loja</label>
@@ -567,6 +567,14 @@
           <div>
             <label class="field-label">Cor dos Cartões / Painéis</label>
             <input id="cfgCorCard" type="color" style="height: 38px; width: 100%; border-radius: 8px; cursor: pointer;" oninput="aplicarPreviewAoVivo()" />
+          </div>
+          <div>
+            <label class="field-label">Chave Pix Oficial</label>
+            <input id="cfgChavePix" class="input" type="text" placeholder="Telefone, e-mail, CPF/CNPJ ou aleatória" oninput="aplicarPreviewAoVivo()" />
+          </div>
+          <div>
+            <label class="field-label">WhatsApp / Telefone Vendedor</label>
+            <input id="cfgTelefoneVendedor" class="input" type="text" placeholder="(31) 99999-9999" oninput="aplicarPreviewAoVivo()" />
           </div>
           <div class="col-span-2">
             <label class="field-label">Novo Login / Senha Admin</label>
@@ -742,14 +750,14 @@
       telefoneVendedor: "(31) 98247-7418"
     };
 
-    let config = DB.get("loja_cfg_v8", { ...CONFIG_PADRAO });
+    let config = DB.get("loja_cfg_v9", { ...CONFIG_PADRAO });
 
     // Começa SEM produtos
-    let produtos = DB.get("loja_prods_v8", []);
+    let produtos = DB.get("loja_prods_v9", []);
 
-    let usuario = DB.get("loja_user_v8", { tipo: "comprador", nome: "Visitante", tel: "", cep: "35420-000", uf: "MG", endereco: "Mariana - MG" });
-    let carrinho = DB.get("loja_cart_v8", []);
-    let pedidos = DB.get("loja_orders_v8", []);
+    let usuario = DB.get("loja_user_v9", { tipo: "comprador", nome: "Visitante", tel: "", cep: "35420-000", uf: "MG", endereco: "Mariana - MG" });
+    let carrinho = DB.get("loja_cart_v9", []);
+    let pedidos = DB.get("loja_orders_v9", []);
     let compraDiretaItem = null;
     let categoriaAtiva = "Todas";
     let formaPagamento = "Pix";
@@ -813,7 +821,7 @@
       const info = await consultarCepInfo(document.getElementById("loginCep").value.trim());
       if (!info) { toast("Digite um CEP válido com 8 números."); return; }
       usuario = { tipo: "comprador", nome, tel, cep: info.cep, uf: info.uf, endereco: info.endereco };
-      DB.set("loja_user_v8", usuario);
+      DB.set("loja_user_v9", usuario);
       document.getElementById("telaLogin").classList.add("hidden");
       atualizarInterfaceUsuario();
       renderizarVitrine();
@@ -876,6 +884,9 @@
       document.getElementById("nomeLojaTopo").textContent = cfgObj.nomeLoja;
       document.getElementById("loginTituloLoja").textContent = cfgObj.nomeLoja;
       document.getElementById("footerCopyright").textContent = `© 2026 ${cfgObj.nomeLoja}`;
+      document.getElementById("footerPix").textContent = cfgObj.chavePix || CONFIG_PADRAO.chavePix;
+      document.getElementById("footerFone").textContent = cfgObj.telefoneVendedor || CONFIG_PADRAO.telefoneVendedor;
+      document.getElementById("tituloPixPagamento").textContent = `Pagamento Pix — Chave: ${cfgObj.chavePix || CONFIG_PADRAO.chavePix}`;
       document.getElementById("imgCapaLoja").src = cfgObj.capaUrl || CONFIG_PADRAO.capaUrl;
 
       const imgLogo = document.getElementById("imgLogoTopo");
@@ -974,7 +985,7 @@
       const item = carrinho.find(i => i.id === id);
       if (item) item.qtd++;
       else carrinho.push({ id, qtd: 1 });
-      DB.set("loja_cart_v8", carrinho);
+      DB.set("loja_cart_v9", carrinho);
       atualizarInterfaceUsuario();
       toast("Adicionado ao carrinho!");
     }
@@ -982,6 +993,7 @@
     function abrirPagamento(produtoDiretoId) {
       compraDiretaItem = produtoDiretoId ? [{ id: produtoDiretoId, qtd: 1 }] : null;
       document.getElementById("tituloPagamento").textContent = produtoDiretoId ? "Compra Direta do Produto" : "Meu Carrinho & Pagamento";
+      document.getElementById("tituloPixPagamento").textContent = `Pagamento Pix — Chave: ${config.chavePix || CONFIG_PADRAO.chavePix}`;
       document.getElementById("pagNome").value = usuario.nome || "";
       document.getElementById("pagCep").value = usuario.cep || "";
       document.getElementById("pagEndereco").value = usuario.endereco || "";
@@ -1025,7 +1037,7 @@
       if (!item) return;
       item.qtd += delta;
       if (item.qtd <= 0) lista.splice(lista.indexOf(item), 1);
-      if (!compraDiretaItem) { DB.set("loja_cart_v8", carrinho); atualizarInterfaceUsuario(); }
+      if (!compraDiretaItem) { DB.set("loja_cart_v9", carrinho); atualizarInterfaceUsuario(); }
       renderizarItensPagamento();
     }
 
@@ -1033,7 +1045,7 @@
       const info = await consultarCepInfo(val);
       if (!info) return;
       usuario.cep = info.cep; usuario.uf = info.uf; usuario.endereco = info.endereco;
-      DB.set("loja_user_v8", usuario);
+      DB.set("loja_user_v9", usuario);
       document.getElementById("pagEndereco").value = info.endereco;
       atualizarInterfaceUsuario();
       renderizarVitrine();
@@ -1049,8 +1061,10 @@
 
     function gerarPayloadPix(chave, nome, valor, txid) {
       const f = (id, v) => id + String(v.length).padStart(2, "0") + v;
-      const telPix = "+55" + chave.replace(/\D/g, "");
-      const mAcc = f("26", f("00", "br.gov.bcb.pix") + f("01", telPix));
+      const chaveLimpa = String(chave || "").trim();
+      const isTelefone = /^\d{10,11}$/.test(chaveLimpa);
+      const chaveFormatada = isTelefone ? "+55" + chaveLimpa : chaveLimpa;
+      const mAcc = f("26", f("00", "br.gov.bcb.pix") + f("01", chaveFormatada));
       const semCrc = f("00", "01") + mAcc + f("52", "0000") + f("53", "986") +
         f("54", valor.toFixed(2)) + f("58", "BR") + f("59", nome.slice(0, 25).toUpperCase()) +
         f("60", "MARIANA") + f("62", f("05", txid)) + "6304";
@@ -1105,7 +1119,7 @@ Itens: ${itensResumo.join(", ")}
 Total: ${moeda(total)}`;
 
       pedidos.unshift({ codPedido, dataHora, nomeCli, cepCli, endCli, formaPagamento, itensResumo, total, alertaVendedor });
-      DB.set("loja_orders_v8", pedidos);
+      DB.set("loja_orders_v9", pedidos);
 
       const rec = document.getElementById("areaRecibo");
       rec.innerHTML = `
@@ -1122,7 +1136,7 @@ Total: ${moeda(total)}`;
       `;
       rec.classList.remove("hidden");
 
-      if (!compraDiretaItem) { carrinho = []; DB.set("loja_cart_v8", carrinho); atualizarInterfaceUsuario(); }
+      if (!compraDiretaItem) { carrinho = []; DB.set("loja_cart_v9", carrinho); atualizarInterfaceUsuario(); }
       toast("Pedido concluído! Recibo e notificação enviados.");
     }
 
@@ -1215,7 +1229,7 @@ Total: ${moeda(total)}`;
 
           if (targetInputId === "cfgLogoUrl" || targetInputId === "cfgCapaUrl" || targetInputId === "cfgBgUrl") {
             config = coletarConfigFormulario();
-            DB.set("loja_cfg_v8", config);
+            DB.set("loja_cfg_v9", config);
             aplicarTema(config);
             toast(`"${file.name}" aplicada e salva no site!`);
           } else {
@@ -1252,7 +1266,7 @@ Total: ${moeda(total)}`;
           atualizarPreview(targetId, previewId);
           if (targetId !== "prodFoto") {
             config = coletarConfigFormulario();
-            DB.set("loja_cfg_v8", config);
+            DB.set("loja_cfg_v9", config);
             aplicarTema(config);
           }
           toast("Imagem aplicada!");
@@ -1274,6 +1288,8 @@ Total: ${moeda(total)}`;
       document.getElementById("cfgCorDestaque").value = config.corDestaque;
       document.getElementById("cfgCorFundo").value = config.corFundo;
       document.getElementById("cfgCorCard").value = config.corCard || "#fffdf9";
+      document.getElementById("cfgChavePix").value = config.chavePix || "";
+      document.getElementById("cfgTelefoneVendedor").value = config.telefoneVendedor || "";
       document.getElementById("cfgAdminUser").value = config.adminUser;
       document.getElementById("cfgAdminPass").value = config.adminPass;
       document.getElementById("cfgLogoUrl").value = config.logoUrl;
@@ -1301,6 +1317,8 @@ Total: ${moeda(total)}`;
         corDestaque: document.getElementById("cfgCorDestaque").value,
         corFundo: document.getElementById("cfgCorFundo").value,
         corCard: document.getElementById("cfgCorCard").value,
+        chavePix: document.getElementById("cfgChavePix").value.trim() || config.chavePix,
+        telefoneVendedor: document.getElementById("cfgTelefoneVendedor").value.trim() || config.telefoneVendedor,
         adminUser: document.getElementById("cfgAdminUser").value.trim() || config.adminUser,
         adminPass: document.getElementById("cfgAdminPass").value.trim() || config.adminPass,
         logoUrl: document.getElementById("cfgLogoUrl").value.trim(),
@@ -1311,9 +1329,9 @@ Total: ${moeda(total)}`;
 
     function salvarConfigVisual() {
       config = coletarConfigFormulario();
-      DB.set("loja_cfg_v8", config);
+      DB.set("loja_cfg_v9", config);
       aplicarTema(config);
-      toast("Cores, fonte e aparência salvas!");
+      toast("Chave Pix, cores, fonte e aparência salvas!");
     }
 
     function solicitarSaidaEdicao() {
@@ -1326,7 +1344,7 @@ Total: ${moeda(total)}`;
 
     function salvarESairEdicao() {
       config = coletarConfigFormulario();
-      DB.set("loja_cfg_v8", config);
+      DB.set("loja_cfg_v9", config);
       aplicarTema(config);
       document.getElementById("modalConfirmarSaida").classList.add("hidden");
       document.getElementById("modalVendedor").classList.add("hidden");
@@ -1407,7 +1425,7 @@ Total: ${moeda(total)}`;
       if (existente) { Object.assign(existente, dados); toast("Produto atualizado!"); }
       else { produtos.push(dados); toast("Produto cadastrado!"); }
 
-      DB.set("loja_prods_v8", produtos);
+      DB.set("loja_prods_v9", produtos);
       limparFormProduto();
       renderizarListaAdminProdutos();
       renderizarVitrine();
@@ -1416,7 +1434,7 @@ Total: ${moeda(total)}`;
     function excluirProduto(id) {
       if (!confirm("Remover este produto?")) return;
       produtos = produtos.filter(p => p.id !== id);
-      DB.set("loja_prods_v8", produtos);
+      DB.set("loja_prods_v9", produtos);
       renderizarListaAdminProdutos();
       renderizarVitrine();
     }
