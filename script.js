@@ -17,7 +17,7 @@ const db = firebase.database();
 
 let modoCadastro = false;
 let usuarioAtual = null;
-let ehMinasGerais = true; // Padrão local MG
+let ehMinasGerais = true;
 let carrinho = [];
 let produtoModalAtual = null;
 let qtdModalAtual = 1;
@@ -38,7 +38,6 @@ let configPixAtual = {
   whatsapp: "5531990739972"
 };
 
-// Produtos iniciais caso o banco de dados esteja vazio
 const produtosPadrao = [
   {
     id: "prod1",
@@ -74,7 +73,6 @@ let listaAvaliacoes = [];
 // 2. SINCRONIZAÇÃO EM TEMPO REAL COM O FIREBASE
 // =========================================================================
 function iniciarListenersFirebase() {
-  // Configurações gerais da loja
   db.ref("configuracoes/loja").on("value", (snapshot) => {
     const dados = snapshot.val();
     if (dados) {
@@ -83,7 +81,6 @@ function iniciarListenersFirebase() {
     aplicarConfiguracoesNaTela();
   });
 
-  // Configurações do Pix
   db.ref("configuracoes/pix").on("value", (snapshot) => {
     const dados = snapshot.val();
     if (dados) {
@@ -97,13 +94,11 @@ function iniciarListenersFirebase() {
     }
   });
 
-  // Produtos
   db.ref("produtos").on("value", (snapshot) => {
     const dados = snapshot.val();
     if (dados) {
       listaProdutos = Object.keys(dados).map(key => ({ id: key, ...dados[key] }));
     } else {
-      // Popula os produtos iniciais na primeira execução
       produtosPadrao.forEach(p => db.ref("produtos/" + p.id).set(p));
       listaProdutos = [...produtosPadrao];
     }
@@ -111,7 +106,6 @@ function iniciarListenersFirebase() {
     renderizarProdutosAdmin();
   });
 
-  // Pedidos
   db.ref("pedidos").on("value", (snapshot) => {
     const dados = snapshot.val();
     listaPedidos = dados ? Object.keys(dados).map(key => ({ numero: key, ...dados[key] })) : [];
@@ -120,7 +114,6 @@ function iniciarListenersFirebase() {
     renderizarPedidosVendedor();
   });
 
-  // Avaliações
   db.ref("avaliacoes").on("value", (snapshot) => {
     const dados = snapshot.val();
     listaAvaliacoes = dados ? Object.keys(dados).map(key => ({ id: key, ...dados[key] })) : [];
@@ -150,6 +143,7 @@ function aplicarConfiguracoesNaTela() {
 // =========================================================================
 window.addEventListener("DOMContentLoaded", () => {
   iniciarListenersFirebase();
+  configurarEventosEditorFoto();
 
   const sessaoSalva = localStorage.getItem("vdi_usuario_logado");
   if (sessaoSalva) {
@@ -184,7 +178,6 @@ function realizarLogin(event) {
   const nomeInput = document.getElementById("login-nome").value.trim();
   const lembrar = document.getElementById("login-lembrar").checked;
 
-  // Acesso do Vendedor / Administrador
   if (emailInput.toLowerCase() === "admin") {
     if (senhaInput === configLoja.senhaAdmin || senhaInput === "1234") {
       usuarioAtual = {
@@ -197,7 +190,6 @@ function realizarLogin(event) {
       return;
     }
   } else {
-    // Acesso do Comprador
     const nomeExibicao = nomeInput || emailInput.split("@")[0];
     usuarioAtual = {
       nome: nomeExibicao,
@@ -275,7 +267,6 @@ function mascaraEVerificarCEP(input) {
   const statusEl = document.getElementById("status-cep-discreto");
   if (v.length === 9) {
     const prefixo = parseInt(v.substring(0, 2), 10);
-    // CEPs de Minas Gerais começam entre 30 e 39
     ehMinasGerais = prefixo >= 30 && prefixo <= 39;
     statusEl.innerText = ehMinasGerais
       ? "✔ Entrega Local / MG (Tabela Regional aplicada)"
@@ -293,8 +284,8 @@ function obterPrecoProduto(prod) {
 }
 
 function renderizarIconeOuFoto(icone) {
-  if (icone && (icone.startsWith("http") || icone.includes("/"))) {
-    return `<img src="${icone}" alt="Produto" style="width: 100%; height: 120px; object-fit: cover; border-radius: 6px;">`;
+  if (icone && (icone.startsWith("http") || icone.startsWith("data:image") || icone.includes("/"))) {
+    return `<img src="${icone}" alt="Produto" style="width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 6px; background: #f9f9f9;">`;
   }
   return `<div style="font-size: 42px; text-align: center; padding: 15px 0;">${icone || "🌿"}</div>`;
 }
@@ -506,11 +497,10 @@ function finalizarPedidoNoSite() {
     endereco: endereco,
     itens: itensFormatados,
     total: totalPedido,
-    status: "pendente", // pendente | envio | concluido
+    status: "pendente",
     avaliado: false
   };
 
-  // Salva no Firebase
   db.ref("pedidos/" + numeroPedido).set(dadosPedido)
     .then(() => {
       exibirPixERecibo(dadosPedido);
@@ -523,7 +513,6 @@ function finalizarPedidoNoSite() {
 function exibirPixERecibo(dadosPedido) {
   ultimoPedidoGerado = dadosPedido;
 
-  // 1. Gera QR Code e Copia e Cola
   const codigoPix = gerarStringPix(dadosPedido.total, "PED" + dadosPedido.numero);
   document.getElementById("box-pix-checkout").style.display = "block";
   document.getElementById("campo-copia-cola").value = codigoPix;
@@ -532,7 +521,6 @@ function exibirPixERecibo(dadosPedido) {
   containerQR.innerHTML = "";
   new QRCode(containerQR, { text: codigoPix, width: 200, height: 200 });
 
-  // 2. Preenche o Recibo Digital
   document.getElementById("recibo-dados-cliente").innerHTML = `
     <strong>PEDIDO:</strong> #${dadosPedido.numero}<br>
     <strong>DATA:</strong> ${dadosPedido.data}<br>
@@ -696,7 +684,7 @@ function enviarAvaliacaoPedido() {
 }
 
 // =========================================================================
-// 9. PAINEL DO VENDEDOR (PEDIDOS, PRODUTOS, AVALIAÇÕES E CONFIGURAÇÕES)
+// 9. PAINEL DO VENDEDOR (PEDIDOS, AVALIAÇÕES E CONFIGURAÇÕES)
 // =========================================================================
 function filtrarPedidosVendedor(status) {
   filtroStatusAtual = status;
@@ -760,7 +748,6 @@ function excluirPedido(numero) {
   }
 }
 
-// Gestão de Produtos (Admin)
 function renderizarProdutosAdmin() {
   const grid = document.getElementById("grid-produtos-admin");
   if (!grid) return;
@@ -782,59 +769,12 @@ function renderizarProdutosAdmin() {
   });
 }
 
-function abrirModalProduto(id = "") {
-  document.getElementById("edit-prod-id").value = id;
-  if (id) {
-    const prod = listaProdutos.find(p => p.id === id);
-    document.getElementById("input-prod-icone").value = prod.icone || "";
-    document.getElementById("input-prod-nome").value = prod.nome || "";
-    document.getElementById("input-prod-preco-mg").value = prod.precoMG || "";
-    document.getElementById("input-prod-preco-br").value = prod.precoBR || "";
-    document.getElementById("input-prod-desc").value = prod.descricao || "";
-  } else {
-    document.getElementById("input-prod-icone").value = "";
-    document.getElementById("input-prod-nome").value = "";
-    document.getElementById("input-prod-preco-mg").value = "";
-    document.getElementById("input-prod-preco-br").value = "";
-    document.getElementById("input-prod-desc").value = "";
-  }
-  document.getElementById("modal-produto").style.display = "flex";
-}
-
-function fecharModalProduto() {
-  document.getElementById("modal-produto").style.display = "none";
-}
-
-function salvarProduto() {
-  const idExistente = document.getElementById("edit-prod-id").value;
-  const id = idExistente || "prod_" + Date.now();
-
-  const dadosProduto = {
-    id: id,
-    icone: document.getElementById("input-prod-icone").value.trim() || "🌿",
-    nome: document.getElementById("input-prod-nome").value.trim(),
-    precoMG: parseFloat(document.getElementById("input-prod-preco-mg").value) || 0,
-    precoBR: parseFloat(document.getElementById("input-prod-preco-br").value) || 0,
-    descricao: document.getElementById("input-prod-desc").value.trim()
-  };
-
-  if (!dadosProduto.nome) {
-    alert("Informe o nome do produto.");
-    return;
-  }
-
-  db.ref("produtos/" + id).set(dadosProduto).then(() => {
-    fecharModalProduto();
-  });
-}
-
 function excluirProduto(id) {
   if (confirm("Remover este produto do catálogo?")) {
     db.ref("produtos/" + id).remove();
   }
 }
 
-// Avaliações Recebidas (Admin)
 function renderizarAvaliacoesVendedor() {
   const container = document.getElementById("lista-avaliacoes-vendedor");
   if (!container) return;
@@ -862,7 +802,6 @@ function renderizarAvaliacoesVendedor() {
   });
 }
 
-// Salvar Configurações Gerais e Pix na Nuvem
 function salvarConfiguracoes() {
   const nomeSite = document.getElementById("conf-nome-site").value.trim();
   const descSite = document.getElementById("conf-desc-site").value.trim();
@@ -893,4 +832,300 @@ function salvarConfiguracoesNuvem() {
   db.ref("configuracoes/pix").set(novaConfig)
     .then(() => alert("Configurações do Pix salvas na nuvem!"))
     .catch((erro) => alert("Erro ao salvar Pix: " + erro.message));
+}
+
+// =========================================================================
+// 10. EDITOR 1:1 PADRÃO COM MÁSCARA SEMITRANSPARENTE E TRAVA POR CLIQUE
+// =========================================================================
+let editorImg = null;
+let editorZoom = 1;
+let editorOffsetX = 0;
+let editorOffsetY = 0;
+let arrastandoImagem = false;
+let moveuDuranteClique = false;
+let posicaoTravada = false;
+let inicioArrastoX = 0;
+let inicioArrastoY = 0;
+
+const CANVAS_TAM = 320;
+const MOLDURA_TAM = 220;
+const MOLDURA_MARGEM = (CANVAS_TAM - MOLDURA_TAM) / 2;
+const SAIDA_FINAL_PX = 500;
+
+function configurarEventosEditorFoto() {
+  const dropzone = document.getElementById("dropzone-foto");
+  const canvas = document.getElementById("canvas-editor-foto");
+
+  if (dropzone) {
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.style.background = "#e0efe0";
+    });
+    dropzone.addEventListener("dragleave", () => {
+      dropzone.style.background = "#f4f8f4";
+    });
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.style.background = "#f4f8f4";
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        carregarImagemNoEditor(e.dataTransfer.files[0]);
+      }
+    });
+  }
+
+  if (canvas) {
+    canvas.addEventListener("mousedown", (e) => {
+      if (e.button !== 0 || !editorImg) return;
+      arrastandoImagem = true;
+      moveuDuranteClique = false;
+      inicioArrastoX = e.clientX - editorOffsetX;
+      inicioArrastoY = e.clientY - editorOffsetY;
+      canvas.style.cursor = "grabbing";
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!arrastandoImagem || !editorImg) return;
+      const dx = Math.abs((e.clientX - inicioArrastoX) - editorOffsetX);
+      const dy = Math.abs((e.clientY - inicioArrastoY) - editorOffsetY);
+      if (dx > 2 || dy > 2) {
+        moveuDuranteClique = true;
+        posicaoTravada = false;
+        atualizarTextoStatusEditor();
+      }
+      editorOffsetX = e.clientX - inicioArrastoX;
+      editorOffsetY = e.clientY - inicioArrastoY;
+      desenharEditorCanvas();
+    });
+
+    window.addEventListener("mouseup", (e) => {
+      if (!arrastandoImagem) return;
+      arrastandoImagem = false;
+      canvas.style.cursor = "grab";
+
+      if (!moveuDuranteClique && e.target === canvas) {
+        posicaoTravada = !posicaoTravada;
+        atualizarTextoStatusEditor();
+        desenharEditorCanvas();
+      }
+    });
+
+    canvas.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 1 && editorImg) {
+        arrastandoImagem = true;
+        posicaoTravada = false;
+        inicioArrastoX = e.touches[0].clientX - editorOffsetX;
+        inicioArrastoY = e.touches[0].clientY - editorOffsetY;
+      }
+    }, { passive: false });
+
+    canvas.addEventListener("touchmove", (e) => {
+      if (arrastandoImagem && e.touches.length === 1) {
+        e.preventDefault();
+        editorOffsetX = e.touches[0].clientX - inicioArrastoX;
+        editorOffsetY = e.touches[0].clientY - inicioArrastoY;
+        desenharEditorCanvas();
+      }
+    }, { passive: false });
+
+    canvas.addEventListener("touchend", () => {
+      arrastandoImagem = false;
+    });
+  }
+}
+
+function atualizarTextoStatusEditor() {
+  const statusEl = document.getElementById("status-enquadramento");
+  if (!statusEl) return;
+  if (posicaoTravada) {
+    statusEl.innerText = "🔒 Posição fixada! Clique em Salvar Produto ou arraste novamente para ajustar";
+    statusEl.style.color = "#1b5e20";
+  } else {
+    statusEl.innerText = "✋ Arraste a foto para enquadrar no quadrado e clique para fixar";
+    statusEl.style.color = "#2e4d30";
+  }
+}
+
+function carregarImagemNoEditor(arquivo) {
+  if (!arquivo || !arquivo.type.startsWith("image/")) {
+    alert("Selecione um arquivo de imagem válido.");
+    return;
+  }
+
+  const leitor = new FileReader();
+  leitor.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      editorImg = img;
+      posicaoTravada = false;
+      document.getElementById("area-instrucao-upload").style.display = "none";
+      document.getElementById("editor-moldura-wrapper").style.display = "flex";
+      document.getElementById("input-prod-icone").value = "";
+      centralizarImagemNoEditor();
+      atualizarTextoStatusEditor();
+      desenharEditorCanvas();
+    };
+    img.src = e.target.result;
+  };
+  leitor.readAsDataURL(arquivo);
+}
+
+function centralizarImagemNoEditor() {
+  if (!editorImg) return;
+  const escala = Math.max(MOLDURA_TAM / editorImg.width, MOLDURA_TAM / editorImg.height);
+  editorZoom = escala;
+
+  const slider = document.getElementById("slider-zoom-foto");
+  slider.min = (editorZoom * 0.5).toFixed(2);
+  slider.max = (editorZoom * 3).toFixed(2);
+  slider.value = editorZoom;
+
+  editorOffsetX = (CANVAS_TAM - editorImg.width * editorZoom) / 2;
+  editorOffsetY = (CANVAS_TAM - editorImg.height * editorZoom) / 2;
+}
+
+function ajustarZoomEditor(novoZoom) {
+  if (!editorImg) return;
+  const zoomAnterior = editorZoom;
+  editorZoom = parseFloat(novoZoom);
+  posicaoTravada = false;
+
+  const centro = CANVAS_TAM / 2;
+  editorOffsetX = centro - ((centro - editorOffsetX) / zoomAnterior) * editorZoom;
+  editorOffsetY = centro - ((centro - editorOffsetY) / zoomAnterior) * editorZoom;
+
+  atualizarTextoStatusEditor();
+  desenharEditorCanvas();
+}
+
+function desenharEditorCanvas() {
+  const canvas = document.getElementById("canvas-editor-foto");
+  if (!canvas || !editorImg) return;
+
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, CANVAS_TAM, CANVAS_TAM);
+
+  ctx.fillStyle = "#1a1a1a";
+  ctx.fillRect(0, 0, CANVAS_TAM, CANVAS_TAM);
+
+  ctx.drawImage(
+    editorImg,
+    editorOffsetX,
+    editorOffsetY,
+    editorImg.width * editorZoom,
+    editorImg.height * editorZoom
+  );
+
+  ctx.fillStyle = "rgba(0, 0, 0, 0.58)";
+  ctx.fillRect(0, 0, CANVAS_TAM, MOLDURA_MARGEM);
+  ctx.fillRect(0, MOLDURA_MARGEM + MOLDURA_TAM, CANVAS_TAM, MOLDURA_MARGEM);
+  ctx.fillRect(0, MOLDURA_MARGEM, MOLDURA_MARGEM, MOLDURA_TAM);
+  ctx.fillRect(MOLDURA_MARGEM + MOLDURA_TAM, MOLDURA_MARGEM, MOLDURA_MARGEM, MOLDURA_TAM);
+
+  ctx.strokeStyle = posicaoTravada ? "#4caf50" : "#ffffff";
+  ctx.lineWidth = posicaoTravada ? 3 : 2;
+  ctx.strokeRect(MOLDURA_MARGEM, MOLDURA_MARGEM, MOLDURA_TAM, MOLDURA_TAM);
+}
+
+function exportarImagemRecortada() {
+  if (!editorImg) return null;
+  const fatorEscala = SAIDA_FINAL_PX / MOLDURA_TAM;
+
+  const canvasFinal = document.createElement("canvas");
+  canvasFinal.width = SAIDA_FINAL_PX;
+  canvasFinal.height = SAIDA_FINAL_PX;
+
+  const ctx = canvasFinal.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, SAIDA_FINAL_PX, SAIDA_FINAL_PX);
+
+  ctx.drawImage(
+    editorImg,
+    (editorOffsetX - MOLDURA_MARGEM) * fatorEscala,
+    (editorOffsetY - MOLDURA_MARGEM) * fatorEscala,
+    editorImg.width * editorZoom * fatorEscala,
+    editorImg.height * editorZoom * fatorEscala
+  );
+
+  return canvasFinal.toDataURL("image/jpeg", 0.8);
+}
+
+function atualizarPreviewPorLink(valor) {
+  const v = valor.trim();
+  if (v.startsWith("http") || v.startsWith("data:image")) {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      editorImg = img;
+      posicaoTravada = false;
+      document.getElementById("area-instrucao-upload").style.display = "none";
+      document.getElementById("editor-moldura-wrapper").style.display = "flex";
+      centralizarImagemNoEditor();
+      atualizarTextoStatusEditor();
+      desenharEditorCanvas();
+    };
+    img.src = v;
+  }
+}
+
+function abrirModalProduto(id = "") {
+  document.getElementById("edit-prod-id").value = id;
+  document.getElementById("input-prod-arquivo").value = "";
+  editorImg = null;
+  posicaoTravada = false;
+
+  if (id) {
+    const prod = listaProdutos.find(p => p.id === id);
+    document.getElementById("input-prod-icone").value = prod.icone || "";
+    document.getElementById("input-prod-nome").value = prod.nome || "";
+    document.getElementById("input-prod-preco-mg").value = prod.precoMG || "";
+    document.getElementById("input-prod-preco-br").value = prod.precoBR || "";
+    document.getElementById("input-prod-desc").value = prod.descricao || "";
+
+    if (prod.icone && (prod.icone.startsWith("http") || prod.icone.startsWith("data:image"))) {
+      atualizarPreviewPorLink(prod.icone);
+    } else {
+      document.getElementById("area-instrucao-upload").style.display = "block";
+      document.getElementById("editor-moldura-wrapper").style.display = "none";
+    }
+  } else {
+    document.getElementById("input-prod-icone").value = "";
+    document.getElementById("input-prod-nome").value = "";
+    document.getElementById("input-prod-preco-mg").value = "";
+    document.getElementById("input-prod-preco-br").value = "";
+    document.getElementById("input-prod-desc").value = "";
+    document.getElementById("area-instrucao-upload").style.display = "block";
+    document.getElementById("editor-moldura-wrapper").style.display = "none";
+  }
+  document.getElementById("modal-produto").style.display = "flex";
+}
+
+function fecharModalProduto() {
+  document.getElementById("modal-produto").style.display = "none";
+}
+
+function salvarProduto() {
+  const idExistente = document.getElementById("edit-prod-id").value;
+  const id = idExistente || "prod_" + Date.now();
+
+  const fotoRecortada = exportarImagemRecortada();
+  const linkOuEmoji = document.getElementById("input-prod-icone").value.trim();
+  const imagemFinal = fotoRecortada || linkOuEmoji || "🌿";
+
+  const dadosProduto = {
+    id: id,
+    icone: imagemFinal,
+    nome: document.getElementById("input-prod-nome").value.trim(),
+    precoMG: parseFloat(document.getElementById("input-prod-preco-mg").value) || 0,
+    precoBR: parseFloat(document.getElementById("input-prod-preco-br").value) || 0,
+    descricao: document.getElementById("input-prod-desc").value.trim()
+  };
+
+  if (!dadosProduto.nome) {
+    alert("Informe o nome do produto.");
+    return;
+  }
+
+  db.ref("produtos/" + id).set(dadosProduto).then(() => {
+    fecharModalProduto();
+  });
 }
