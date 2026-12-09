@@ -414,3 +414,86 @@ button {
 .estrelas-seletor span.ativa {
     color: #f5b301;
 }
+/* =========================================================================
+   TRANSIÇÕES FLUIDAS, JANELAS DESLIZANTES E FOTO DE CAPA
+   ========================================================================= */
+
+/* Deslizamento suave das abas e telas */
+@keyframes deslizarEntrada {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes surgirModal {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animar-aba {
+  animation: deslizarEntrada 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.modal-fundo {
+  backdrop-filter: blur(3px);
+  transition: opacity 0.25s ease;
+}
+
+.modal-conteudo {
+  animation: surgirModal 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Micro-interações nos botões e cards */
+.card-produto, .card-bloco, .btn-principal, .aba-btn, .filtro-btn {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.card-produto:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(46, 77, 48, 0.14);
+}
+
+.btn-principal:active, .aba-btn:active {
+  transform: scale(0.97);
+}
+
+/* Banner / Foto de Capa da Loja */
+.card-topo-com-capa {
+  position: relative;
+  overflow: hidden;
+  padding: 0 !important;
+  border-radius: 12px;
+}
+
+.capa-banner-wrapper {
+  width: 100%;
+  aspect-ratio: 10 / 3;
+  max-height: 220px;
+  background: linear-gradient(135deg, #1b3b1e 0%, #2e4d30 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.capa-banner-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.capa-conteudo-sobreposto {
+  padding: 18px 20px;
+  background: linear-gradient(135deg, #2e4d30 0%, #1f3621 100%);
+  color: #ffffff;
+}
