@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Loja Artesanal — Vitrine & Gestão</title>
+  <title>Minha Loja — Vitrine & Gestão</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Lora:wght@500;700&family=Montserrat:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
@@ -17,15 +17,16 @@
       --text: #3e2723;
       --muted: #7a5c53;
       --green: #2e6b46;
-      --border: rgba(62, 39, 35, 0.14);
-      --font-body: 'Plus Jakarta Sans', sans-serif;
-      --font-title: 'Cormorant Garamond', serif;
+      --border: rgba(62, 39, 35, 0.16);
+      --font-site: 'Plus Jakarta Sans', sans-serif;
       --bg-image: none;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, h1, h2, h3, h4, p, span, a, button, input, select, textarea, label, small, strong, div {
+      font-family: var(--font-site);
+    }
     body {
-      font-family: var(--font-body);
       background-color: var(--bg);
       background-image: var(--bg-image);
       background-size: cover;
@@ -34,15 +35,14 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      transition: background-color 0.2s, color 0.2s;
     }
-    h1, h2, h3, .serif { font-family: var(--font-title); }
-    button, input, select, textarea { font-family: inherit; }
     .hidden { display: none !important; }
 
     .btn {
       border: none; border-radius: 10px; padding: 9px 15px; font-weight: 700;
       font-size: 0.84rem; cursor: pointer; display: inline-flex; align-items: center;
-      justify-content: center; gap: 6px; transition: 0.2s;
+      justify-content: center; gap: 6px; transition: 0.2s; user-select: none;
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--accent); }
@@ -53,10 +53,42 @@
     .btn-green { background: var(--green); color: #fff; }
     .input {
       width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: #fff; color: var(--text); font-size: 0.85rem; outline: none;
+      background: #fff; color: #1f1918; font-size: 0.85rem; outline: none;
     }
     .input:focus { border-color: var(--accent); }
-    label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    label.field-label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+
+    .file-input-hidden {
+      display: none;
+    }
+
+    /* Zona de Arrastar e Soltar (Drag & Drop) */
+    .drop-zone {
+      border: 2px dashed var(--accent);
+      background: #fff;
+      color: #1f1918;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: 0.2s;
+    }
+    .drop-zone.drag-over {
+      background: #fceef0;
+      border-color: var(--primary);
+      transform: scale(1.01);
+    }
+    .drop-hint {
+      font-size: 0.76rem;
+      color: var(--accent);
+      font-weight: 700;
+      text-align: center;
+      padding: 6px;
+      background: #f6ece6;
+      border-radius: 8px;
+      pointer-events: none;
+    }
 
     /* Tela de Login */
     #telaLogin {
@@ -64,7 +96,7 @@
       backdrop-filter: blur(8px); display: grid; place-items: center; padding: 18px;
     }
     .login-box {
-      width: 100%; max-width: 430px; background: var(--card); border-radius: 22px;
+      width: 100%; max-width: 430px; background: var(--card); color: var(--text); border-radius: 22px;
       padding: 28px; box-shadow: 0 24px 60px rgba(0,0,0,0.28); border: 1px solid var(--border);
     }
     .login-tabs {
@@ -75,7 +107,7 @@
       border: none; background: transparent; padding: 8px; border-radius: 8px;
       font-weight: 700; font-size: 0.83rem; cursor: pointer; color: var(--muted);
     }
-    .login-tab.active { background: #fff; color: var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+    .login-tab.active { background: #fff; color: #1f1918; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
     .cep-status {
       font-size: 0.76rem; padding: 8px 10px; border-radius: 9px; margin-top: 8px;
       background: var(--soft); color: var(--text);
@@ -83,8 +115,8 @@
 
     /* Cabeçalho */
     header {
-      position: sticky; top: 0; z-index: 40; background: rgba(255, 253, 249, 0.92);
-      backdrop-filter: blur(12px); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 40; background: var(--card);
+      border-bottom: 1px solid var(--border);
     }
     .topbar {
       max-width: 1200px; margin: 0 auto; padding: 12px 18px;
@@ -96,7 +128,7 @@
       background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 800;
     }
     .search-center { max-width: 460px; width: 100%; justify-self: center; }
-    .search-center input { border-radius: 999px; padding-left: 16px; background: var(--soft); }
+    .search-center input { border-radius: 999px; padding-left: 16px; }
     .top-actions { display: flex; align-items: center; gap: 8px; }
     .badge {
       background: var(--accent); color: #fff; font-size: 0.72rem; padding: 1px 6px;
@@ -119,7 +151,7 @@
     .hero-cover { width: 100%; height: 210px; object-fit: cover; display: block; }
     @media (max-width: 760px) { .hero-banner { grid-template-columns: 1fr; } .hero-cover { height: 150px; } }
 
-    /* Carrossel */
+    /* Carrossel / Vitrine */
     main { max-width: 1200px; width: 100%; margin: 26px auto; padding: 0 18px; flex: 1; }
     .carousel-header {
       display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;
@@ -153,26 +185,31 @@
     .arrow-btn {
       position: absolute; top: 50%; transform: translateY(-50%); z-index: 10;
       width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border);
-      background: rgba(255,255,255,0.95); color: var(--primary); font-size: 1.2rem;
+      background: var(--card); color: var(--primary); font-size: 1.2rem;
       font-weight: 800; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.14);
     }
     .arrow-left { left: -12px; }
     .arrow-right { right: -12px; }
 
+    .empty-vitrine {
+      width: 100%; background: var(--card); border: 1.5px dashed var(--border);
+      border-radius: 18px; padding: 32px 20px; text-align: center;
+    }
+
     /* Rodapé */
-    footer { background: var(--primary); color: #f6ede6; margin-top: 40px; padding: 34px 18px 20px; }
+    footer { background: var(--primary); color: #f6ede6; margin-top: 40px; padding: 34px 18px 20px; transition: background-color 0.2s; }
     .footer-grid {
       max-width: 1200px; margin: 0 auto; display: grid;
       grid-template-columns: 1.2fr 1fr 1.2fr; gap: 24px;
     }
     @media (max-width: 860px) { .footer-grid { grid-template-columns: 1fr; } }
     .footer-box {
-      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
       border-radius: 16px; padding: 16px;
     }
     .cat-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .chip {
-      border: 1px solid rgba(255,255,255,0.22); background: transparent; color: #fff;
+      border: 1px solid rgba(255,255,255,0.28); background: transparent; color: #fff;
       padding: 5px 11px; border-radius: 999px; font-size: 0.76rem; cursor: pointer;
     }
     .chip.active { background: var(--accent); border-color: var(--accent); font-weight: 700; }
@@ -181,12 +218,12 @@
       padding: 8px; font-size: 0.78rem; margin: 8px 0; display: flex; flex-direction: column; gap: 6px;
     }
     .ia-msg { padding: 6px 9px; border-radius: 8px; max-width: 90%; }
-    .ia-bot { background: rgba(255,255,255,0.12); align-self: flex-start; }
+    .ia-bot { background: rgba(255,255,255,0.14); align-self: flex-start; }
     .ia-user { background: var(--accent); align-self: flex-end; }
     .footer-bottom {
       max-width: 1200px; margin: 18px auto 0; padding-top: 14px;
-      border-top: 1px solid rgba(255,255,255,0.12); font-size: 0.76rem;
-      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: #d5c5bc;
+      border-top: 1px solid rgba(255,255,255,0.16); font-size: 0.76rem;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: #e6dad3;
     }
 
     /* Modais / Gavetas */
@@ -199,12 +236,13 @@
       display: grid; place-items: center; padding: 18px;
     }
     .confirm-box {
-      width: 100%; max-width: 420px; background: var(--card); border-radius: 18px;
+      width: 100%; max-width: 420px; background: var(--card); color: var(--text); border-radius: 18px;
       padding: 22px; border: 1.5px solid var(--border); box-shadow: 0 24px 50px rgba(0,0,0,0.35);
     }
     .drawer {
-      width: 100%; max-width: 560px; height: 100%; background: var(--card);
+      width: 100%; max-width: 560px; height: 100%; background: var(--card); color: var(--text);
       overflow-y: auto; padding: 22px; display: flex; flex-direction: column; gap: 14px;
+      position: relative; z-index: 82;
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .col-span-2 { grid-column: 1 / -1; }
@@ -213,13 +251,13 @@
     }
     .pay-methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .pay-opt {
-      border: 1.5px solid var(--border); background: #fff; border-radius: 10px;
+      border: 1.5px solid var(--border); background: #fff; color: #1f1918; border-radius: 10px;
       padding: 9px; font-weight: 700; font-size: 0.78rem; cursor: pointer; text-align: center;
     }
     .pay-opt.active { border-color: var(--accent); background: #fceef0; color: var(--accent); }
 
     .loader-wrap {
-      display: flex; align-items: center; gap: 12px; background: #fff;
+      display: flex; align-items: center; gap: 12px; background: #fff; color: #1f1918;
       border: 1px solid var(--accent); border-radius: 12px; padding: 12px;
     }
     .spinner {
@@ -228,14 +266,18 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .receipt { background: #fff; border: 1.5px solid var(--primary); border-radius: 14px; padding: 16px; font-size: 0.82rem; }
+    .receipt { background: #fff; color: #1f1918; border: 1.5px solid var(--primary); border-radius: 14px; padding: 16px; font-size: 0.82rem; }
     .seller-alert {
-      margin-top: 10px; background: #fceef0; border: 1px dashed var(--accent);
+      margin-top: 10px; background: #fceef0; color: #2b1915; border: 1px dashed var(--accent);
       border-radius: 10px; padding: 10px; font-size: 0.76rem; white-space: pre-line;
     }
     .admin-item {
-      background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      background: #fff; color: #1f1918; border: 1px solid var(--border); border-radius: 10px;
       padding: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px;
+    }
+    .thumb-preview {
+      width: 44px; height: 44px; border-radius: 8px; object-fit: cover;
+      border: 1px solid var(--border); background: #fff; flex-shrink: 0;
     }
     .toast {
       position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
@@ -249,41 +291,41 @@
   <!-- TELA DE ENTRADA / LOGIN -->
   <div id="telaLogin">
     <div class="login-box">
-      <h2 class="serif" style="font-size: 1.8rem; color: var(--primary);" id="loginTituloLoja">Ateliê & Sabores da Roça</h2>
+      <h2 style="font-size: 1.7rem; color: var(--primary);" id="loginTituloLoja">Minha Loja Artesanal</h2>
       <p style="font-size: 0.82rem; color: var(--muted);">Escolha como deseja acessar a plataforma:</p>
 
       <div class="login-tabs">
-        <button id="tabComprador" class="login-tab active" onclick="mudarTipoLogin('comprador')">Sou Comprador</button>
-        <button id="tabAdmin" class="login-tab" onclick="mudarTipoLogin('admin')">Administrador</button>
+        <button type="button" id="tabComprador" class="login-tab active" onclick="mudarTipoLogin('comprador')">Sou Comprador</button>
+        <button type="button" id="tabAdmin" class="login-tab" onclick="mudarTipoLogin('admin')">Administrador</button>
       </div>
 
       <div id="formLoginComprador">
         <div style="margin-bottom: 10px;">
-          <label>Seu Nome</label>
+          <label class="field-label">Seu Nome</label>
           <input id="loginNome" class="input" type="text" placeholder="Ex.: João Silva" />
         </div>
         <div style="margin-bottom: 10px;">
-          <label>Telefone / WhatsApp</label>
+          <label class="field-label">Telefone / WhatsApp</label>
           <input id="loginTel" class="input" type="text" placeholder="(31) 99999-0000" />
         </div>
         <div>
-          <label>CEP de Entrega (ajusta preços MG / Outros Estados)</label>
+          <label class="field-label">CEP de Entrega (ajusta preços MG / Outros Estados)</label>
           <input id="loginCep" class="input" type="text" maxlength="9" placeholder="Ex.: 35420-000" oninput="verificarCepDigitado(this.value)" />
         </div>
         <div id="cepFeedback" class="cep-status">Informe seu CEP para calcular a tabela de preços da sua região.</div>
-        <button class="btn btn-primary" style="width: 100%; margin-top: 14px;" onclick="entrarComoComprador()">Entrar na Loja</button>
+        <button type="button" class="btn btn-primary" style="width: 100%; margin-top: 14px;" onclick="entrarComoComprador()">Entrar na Loja</button>
       </div>
 
       <div id="formLoginAdmin" class="hidden">
         <div style="margin-bottom: 10px;">
-          <label>Usuário Administrador</label>
+          <label class="field-label">Usuário Administrador</label>
           <input id="adminUserLogin" class="input" type="text" value="admin" />
         </div>
         <div style="margin-bottom: 12px;">
-          <label>Senha / PIN de Administrador</label>
+          <label class="field-label">Senha / PIN de Administrador</label>
           <input id="adminPassLogin" class="input" type="password" placeholder="Padrão: 1234" onkeydown="if(event.key==='Enter') entrarComoAdmin()" />
         </div>
-        <button class="btn btn-accent" style="width: 100%;" onclick="entrarComoAdmin()">Acessar Painel do Vendedor</button>
+        <button type="button" class="btn btn-accent" style="width: 100%;" onclick="entrarComoAdmin()">Acessar Painel do Vendedor</button>
       </div>
     </div>
   </div>
@@ -291,12 +333,12 @@
   <!-- TELA 1: VITRINE -->
   <header>
     <div class="topbar">
-      <a href="#" class="brand">
+      <a href="javascript:void(0)" class="brand">
         <img id="imgLogoTopo" class="brand-logo hidden" alt="Logo" />
-        <div id="siglaLogoTopo" class="brand-logo">AR</div>
+        <div id="siglaLogoTopo" class="brand-logo">ML</div>
         <div>
-          <strong id="nomeLojaTopo" style="font-size: 1.05rem; display: block; line-height: 1.1;">Ateliê & Sabores da Roça</strong>
-          <small style="font-size: 0.72rem; color: var(--muted);">Produtos Artesanais</small>
+          <strong id="nomeLojaTopo" style="font-size: 1.05rem; display: block; line-height: 1.1;">Minha Loja Artesanal</strong>
+          <small style="font-size: 0.72rem; color: var(--muted);">Vitrine Online</small>
         </div>
       </a>
 
@@ -305,10 +347,10 @@
       </div>
 
       <div class="top-actions">
-        <button class="btn btn-soft" onclick="abrirContaOuAdmin()">
+        <button type="button" class="btn btn-soft" onclick="abrirContaOuAdmin()">
           <span id="labelContaTopo">Conta / CEP</span>
         </button>
-        <button class="btn btn-primary" onclick="abrirPagamento(null)">
+        <button type="button" class="btn btn-primary" onclick="abrirPagamento(null)">
           <span>Carrinho</span>
           <span id="badgeCarrinho" class="badge">0</span>
         </button>
@@ -320,7 +362,7 @@
     <div class="hero-banner">
       <div class="hero-info">
         <span class="regiao-pill" id="pillRegiaoHero">Tabela: Minas Gerais (Local)</span>
-        <h1 style="font-size: 2.2rem; margin: 10px 0 8px; color: var(--primary);">Sabores e peças feitas com tradição</h1>
+        <h1 style="font-size: 2.1rem; margin: 10px 0 8px; color: var(--primary);" id="tituloHeroLoja">Bem-vindo à nossa vitrine</h1>
         <p style="font-size: 0.9rem; color: var(--muted);">
           Preços ajustados automaticamente pelo seu CEP. Compre direto no produto ou monte seu carrinho com Pix, cartão ou pagamento na entrega.
         </p>
@@ -332,19 +374,19 @@
   <main>
     <div class="carousel-header">
       <div>
-        <h2 style="font-size: 1.7rem; color: var(--primary);">Produtos em Destaque</h2>
+        <h2 style="font-size: 1.65rem; color: var(--primary);">Produtos em Destaque</h2>
         <small style="color: var(--muted);">Deslize pelas setas ou aguarde a rotação automática</small>
       </div>
       <div style="display: flex; gap: 8px; align-items: center;">
-        <button class="btn btn-soft" onclick="moverCarrossel(-1)">‹ Anterior</button>
-        <button class="btn btn-soft" onclick="moverCarrossel(1)">Próximo ›</button>
+        <button type="button" class="btn btn-soft" onclick="moverCarrossel(-1)">‹ Anterior</button>
+        <button type="button" class="btn btn-soft" onclick="moverCarrossel(1)">Próximo ›</button>
       </div>
     </div>
 
     <div class="carousel-wrap" onmouseenter="pausarAutoSlide=true" onmouseleave="pausarAutoSlide=false">
-      <button class="arrow-btn arrow-left" onclick="moverCarrossel(-1)" aria-label="Anterior">‹</button>
+      <button type="button" class="arrow-btn arrow-left" onclick="moverCarrossel(-1)" aria-label="Anterior">‹</button>
       <div id="carrosselProdutos" class="carousel-track"></div>
-      <button class="arrow-btn arrow-right" onclick="moverCarrossel(1)" aria-label="Próximo">›</button>
+      <button type="button" class="arrow-btn arrow-right" onclick="moverCarrossel(1)" aria-label="Próximo">›</button>
     </div>
   </main>
 
@@ -371,7 +413,7 @@
         <p style="font-size: 0.82rem; margin-top: 8px;">WhatsApp / Vendedor: (31) 98247-7418</p>
         <p style="font-size: 0.82rem; margin-top: 4px;">Origem: Vargem do Itacolomi, Mariana - MG</p>
         <p style="font-size: 0.82rem; margin-top: 4px;">Pix Oficial: <strong>31982477418</strong></p>
-        <button class="btn btn-soft" style="margin-top: 12px; width: 100%;" onclick="abrirPainelVendedor()">
+        <button type="button" class="btn btn-soft" style="margin-top: 12px; width: 100%;" onclick="abrirPainelVendedor()">
           Abrir Tela do Vendedor (Admin)
         </button>
       </div>
@@ -383,23 +425,23 @@
         </div>
         <div style="display: flex; gap: 6px;">
           <input id="iaPergunta" class="input" type="text" placeholder="Ex.: Qual o mais barato? Aceita Pix?" onkeydown="if(event.key==='Enter') enviarPerguntaIA()" />
-          <button class="btn btn-accent" onclick="enviarPerguntaIA()">Enviar</button>
+          <button type="button" class="btn btn-accent" onclick="enviarPerguntaIA()">Enviar</button>
         </div>
       </div>
     </div>
 
     <div class="footer-bottom">
-      <span id="footerCopyright">© 2026 Ateliê & Sabores da Roça</span>
+      <span id="footerCopyright">© 2026 Minha Loja Artesanal</span>
       <span>Desenvolvido com <strong>VitrineExpress Web Studio</strong> • Sistema Leve HTML5/JS</span>
     </div>
   </footer>
 
   <!-- TELA DE PAGAMENTO & CARRINHO -->
   <div id="modalPagamento" class="modal-bg hidden" onclick="if(event.target.id==='modalPagamento') fecharModal('modalPagamento')">
-    <div class="drawer">
+    <div class="drawer" onclick="event.stopPropagation()">
       <div style="display: flex; justify-content: space-between; align-items: center;">
         <h3 style="font-size: 1.5rem; color: var(--primary);" id="tituloPagamento">Carrinho & Pagamento</h3>
-        <button class="btn btn-soft" onclick="fecharModal('modalPagamento')">✕</button>
+        <button type="button" class="btn btn-soft" onclick="fecharModal('modalPagamento')">✕</button>
       </div>
 
       <div id="listaItensPagamento" class="card-panel"></div>
@@ -408,22 +450,22 @@
         <strong style="font-size: 0.85rem;">Dados do Comprador & Endereço (via CEP)</strong>
         <div class="grid-2" style="margin-top: 8px;">
           <div>
-            <label>Nome</label>
+            <label class="field-label">Nome</label>
             <input id="pagNome" class="input" type="text" />
           </div>
           <div>
-            <label>CEP</label>
+            <label class="field-label">CEP</label>
             <input id="pagCep" class="input" type="text" maxlength="9" onchange="atualizarCepPagamento(this.value)" />
           </div>
           <div class="col-span-2">
-            <label>Endereço Completo (extraído do CEP + número/complemento)</label>
+            <label class="field-label">Endereço Completo (extraído do CEP + número/complemento)</label>
             <input id="pagEndereco" class="input" type="text" placeholder="Rua, Bairro, Cidade - UF, Número" />
           </div>
         </div>
       </div>
 
       <div>
-        <label>Forma de Pagamento</label>
+        <label class="field-label">Forma de Pagamento</label>
         <div class="pay-methods">
           <button type="button" class="pay-opt active" data-pay="Pix" onclick="selecionarPagamento('Pix')">Pix</button>
           <button type="button" class="pay-opt" data-pay="Cartão" onclick="selecionarPagamento('Cartão')">Cartão</button>
@@ -434,15 +476,15 @@
       <div id="boxCartao" class="card-panel hidden">
         <div class="grid-2">
           <div class="col-span-2">
-            <label>Número do Cartão</label>
+            <label class="field-label">Número do Cartão</label>
             <input id="pagCartaoNum" class="input" type="text" placeholder="0000 0000 0000 0000" />
           </div>
           <div>
-            <label>Validade</label>
+            <label class="field-label">Validade</label>
             <input class="input" type="text" placeholder="MM/AA" />
           </div>
           <div>
-            <label>CVV</label>
+            <label class="field-label">CVV</label>
             <input class="input" type="text" placeholder="123" />
           </div>
         </div>
@@ -453,7 +495,7 @@
         <strong id="valorTotalPagamento" style="font-size: 1.2rem; color: var(--primary);">R$ 0,00</strong>
       </div>
 
-      <button class="btn btn-primary" style="width: 100%; padding: 12px;" onclick="finalizarCompra()">
+      <button type="button" class="btn btn-primary" style="width: 100%; padding: 12px;" onclick="finalizarCompra()">
         Confirmar Pedido e Gerar Recibo
       </button>
 
@@ -468,8 +510,8 @@
       <div id="areaPix" class="card-panel hidden" style="text-align: center;">
         <strong style="color: var(--accent);">Pagamento Pix — Chave: 31982477418</strong>
         <div id="qrPixBox" style="background: #fff; padding: 10px; width: 184px; height: 184px; margin: 10px auto; border-radius: 10px;"></div>
-        <textarea id="codigoPixTexto" class="input" rows="2" readonly style="font-size: 0.72rem; font-family: monospace;"></textarea>
-        <button class="btn btn-soft" style="width: 100%; margin-top: 6px;" onclick="copiarPix()">Copiar Código Pix</button>
+        <textarea id="codigoPixTexto" class="input" rows="2" readonly style="font-size: 0.72rem;"></textarea>
+        <button type="button" class="btn btn-soft" style="width: 100%; margin-top: 6px;" onclick="copiarPix()">Copiar Código Pix</button>
       </div>
 
       <div id="areaRecibo" class="receipt hidden"></div>
@@ -478,135 +520,156 @@
 
   <!-- TELA 2: PAINEL DO VENDEDOR (ADMIN) -->
   <div id="modalVendedor" class="modal-bg hidden" onclick="if(event.target.id==='modalVendedor') solicitarSaidaEdicao()">
-    <div class="drawer">
+    <div class="drawer" onclick="event.stopPropagation()">
       <div style="display: flex; justify-content: space-between; align-items: center;">
         <h3 style="font-size: 1.5rem; color: var(--primary);">Tela 2 — Painel do Vendedor</h3>
-        <button class="btn btn-soft" onclick="solicitarSaidaEdicao()">Sair da Edição</button>
+        <button type="button" class="btn btn-soft" onclick="solicitarSaidaEdicao()">Sair da Edição</button>
       </div>
 
       <div class="card-panel">
-        <strong style="font-size: 0.88rem;">Identidade Visual, Tema & Acesso Admin</strong>
+        <strong style="font-size: 0.88rem;">Identidade Visual, Cores, Fonte & Acesso Admin</strong>
         <div class="grid-2" style="margin-top: 8px;">
           <div>
-            <label>Nome da Loja</label>
-            <input id="cfgNomeLoja" class="input" type="text" />
+            <label class="field-label">Nome da Loja</label>
+            <input id="cfgNomeLoja" class="input" type="text" oninput="aplicarPreviewAoVivo()" />
           </div>
           <div>
-            <label>Layout da Vitrine</label>
-            <select id="cfgLayout" class="input">
+            <label class="field-label">Layout da Vitrine</label>
+            <select id="cfgLayout" class="input" onchange="aplicarPreviewAoVivo()">
               <option value="padrao">Padrão (3 cards)</option>
               <option value="compacto">Compacto (4 cards)</option>
             </select>
           </div>
-          <div>
-            <label>Fonte do Site</label>
-            <select id="cfgFonte" class="input">
-              <option value="'Plus Jakarta Sans', sans-serif">Moderna (Jakarta)</option>
-              <option value="'Roboto', sans-serif">Limpa (Roboto)</option>
-              <option value="'Playfair Display', serif">Clássica (Playfair)</option>
+          <div class="col-span-2">
+            <label class="field-label">Fonte de Todo o Site</label>
+            <select id="cfgFonte" class="input" onchange="aplicarPreviewAoVivo()">
+              <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans (Moderna)</option>
+              <option value="'Poppins', sans-serif">Poppins (Arredondada)</option>
+              <option value="'Montserrat', sans-serif">Montserrat (Geométrica)</option>
+              <option value="'Roboto', sans-serif">Roboto (Limpa)</option>
+              <option value="'Lora', serif">Lora (Editorial Serif)</option>
+              <option value="'Playfair Display', serif">Playfair Display (Clássica)</option>
+              <option value="'Cormorant Garamond', serif">Cormorant Garamond (Artesanal)</option>
             </select>
           </div>
           <div>
-            <label>Cor Principal / Cor Destaque</label>
+            <label class="field-label">Cor Principal (Topo / Títulos / Rodapé)</label>
+            <input id="cfgCorPrimaria" type="color" style="height: 38px; width: 100%; border-radius: 8px; cursor: pointer;" oninput="aplicarPreviewAoVivo()" />
+          </div>
+          <div>
+            <label class="field-label">Cor Destaque (Botões / Promoções)</label>
+            <input id="cfgCorDestaque" type="color" style="height: 38px; width: 100%; border-radius: 8px; cursor: pointer;" oninput="aplicarPreviewAoVivo()" />
+          </div>
+          <div>
+            <label class="field-label">Cor de Fundo da Página</label>
+            <input id="cfgCorFundo" type="color" style="height: 38px; width: 100%; border-radius: 8px; cursor: pointer;" oninput="aplicarPreviewAoVivo()" />
+          </div>
+          <div>
+            <label class="field-label">Cor dos Cartões / Painéis</label>
+            <input id="cfgCorCard" type="color" style="height: 38px; width: 100%; border-radius: 8px; cursor: pointer;" oninput="aplicarPreviewAoVivo()" />
+          </div>
+          <div class="col-span-2">
+            <label class="field-label">Novo Login / Senha Admin</label>
             <div style="display: flex; gap: 6px;">
-              <input id="cfgCorPrimaria" type="color" style="height: 36px; width: 50%;" />
-              <input id="cfgCorDestaque" type="color" style="height: 36px; width: 50%;" />
-            </div>
-          </div>
-          <div>
-            <label>Cor de Fundo</label>
-            <input id="cfgCorFundo" type="color" style="height: 36px; width: 100%;" />
-          </div>
-          <div>
-            <label>Novo Login / Senha Admin</label>
-            <div style="display: flex; gap: 4px;">
               <input id="cfgAdminUser" class="input" type="text" placeholder="Usuário" />
               <input id="cfgAdminPass" class="input" type="text" placeholder="Senha" />
             </div>
           </div>
 
-          <!-- Logo direto da pasta do computador -->
+          <!-- Logo -->
           <div class="col-span-2">
-            <label>Logo da Loja (abre direto a pasta do computador)</label>
-            <div style="display: flex; gap: 6px; align-items: center;">
-              <input id="cfgLogoUrl" class="input" type="text" placeholder="Arquivo local selecionado ou URL..." />
-              <button type="button" class="btn btn-primary" style="white-space: nowrap;" onclick="document.getElementById('fileLogoLocal').click()">Escolher Pasta</button>
-              <input id="fileLogoLocal" type="file" accept="image/*" class="hidden" onchange="carregarArquivoLocal(event, 'cfgLogoUrl')" />
+            <label class="field-label">Logo da Loja</label>
+            <div class="drop-zone" data-target="cfgLogoUrl" data-preview="prevLogo">
+              <div class="drop-hint">Arraste a foto dos Downloads do Opera aqui dentro ou clique em Selecionar</div>
+              <div style="display: flex; gap: 6px; align-items: center;">
+                <img id="prevLogo" class="thumb-preview hidden" alt="Logo" />
+                <input id="cfgLogoUrl" class="input" type="text" placeholder="Arraste a foto acima ou cole URL..." oninput="atualizarPreview('cfgLogoUrl', 'prevLogo'); aplicarPreviewAoVivo();" />
+                <button type="button" class="btn btn-primary" style="white-space: nowrap;" onclick="abrirSeletorArquivo(event, 'fileLogoLocal')">Selecionar</button>
+              </div>
             </div>
           </div>
 
-          <!-- Capa direto da pasta do computador -->
+          <!-- Capa -->
           <div class="col-span-2">
-            <label>Foto de Capa (abre direto a pasta do computador)</label>
-            <div style="display: flex; gap: 6px; align-items: center;">
-              <input id="cfgCapaUrl" class="input" type="text" placeholder="Arquivo local selecionado ou URL..." />
-              <button type="button" class="btn btn-primary" style="white-space: nowrap;" onclick="document.getElementById('fileCapaLocal').click()">Escolher Pasta</button>
-              <input id="fileCapaLocal" type="file" accept="image/*" class="hidden" onchange="carregarArquivoLocal(event, 'cfgCapaUrl')" />
+            <label class="field-label">Foto de Capa</label>
+            <div class="drop-zone" data-target="cfgCapaUrl" data-preview="prevCapa">
+              <div class="drop-hint">Arraste a foto de capa dos Downloads do Opera aqui dentro ou clique em Selecionar</div>
+              <div style="display: flex; gap: 6px; align-items: center;">
+                <img id="prevCapa" class="thumb-preview hidden" alt="Capa" />
+                <input id="cfgCapaUrl" class="input" type="text" placeholder="Arraste a foto acima ou cole URL..." oninput="atualizarPreview('cfgCapaUrl', 'prevCapa'); aplicarPreviewAoVivo();" />
+                <button type="button" class="btn btn-primary" style="white-space: nowrap;" onclick="abrirSeletorArquivo(event, 'fileCapaLocal')">Selecionar</button>
+              </div>
             </div>
           </div>
 
-          <!-- Fundo do site direto da pasta do computador -->
+          <!-- Fundo do site -->
           <div class="col-span-2">
-            <label>Imagem de Fundo do Site (abre direto a pasta do computador)</label>
-            <div style="display: flex; gap: 6px; align-items: center;">
-              <input id="cfgBgUrl" class="input" type="text" placeholder="Arquivo local selecionado ou URL..." />
-              <button type="button" class="btn btn-primary" style="white-space: nowrap;" onclick="document.getElementById('fileBgLocal').click()">Escolher Pasta</button>
-              <input id="fileBgLocal" type="file" accept="image/*" class="hidden" onchange="carregarArquivoLocal(event, 'cfgBgUrl')" />
+            <label class="field-label">Imagem de Fundo do Site</label>
+            <div class="drop-zone" data-target="cfgBgUrl" data-preview="prevBg">
+              <div class="drop-hint">Arraste a imagem de fundo dos Downloads do Opera aqui dentro ou clique em Selecionar</div>
+              <div style="display: flex; gap: 6px; align-items: center;">
+                <img id="prevBg" class="thumb-preview hidden" alt="Fundo" />
+                <input id="cfgBgUrl" class="input" type="text" placeholder="Arraste a foto acima ou deixe vazio..." oninput="atualizarPreview('cfgBgUrl', 'prevBg'); aplicarPreviewAoVivo();" />
+                <button type="button" class="btn btn-primary" style="white-space: nowrap;" onclick="abrirSeletorArquivo(event, 'fileBgLocal')">Selecionar</button>
+              </div>
             </div>
           </div>
         </div>
-        <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="salvarConfigVisual()">Salvar Aparência e Configurações</button>
+        <button type="button" class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="salvarConfigVisual()">Salvar Aparência e Configurações</button>
       </div>
 
       <!-- Cadastrar / Editar Produto -->
       <div class="card-panel">
         <div style="display: flex; justify-content: space-between; align-items: center;">
-          <strong style="font-size: 0.88rem;" id="tituloFormProd">Cadastrar / Editar Produto</strong>
-          <button id="btnLimparFormProd" class="btn btn-soft hidden" style="padding: 4px 8px; font-size: 0.72rem;" onclick="limparFormProduto()">Novo Produto</button>
+          <strong style="font-size: 0.88rem;" id="tituloFormProd">Cadastrar Produto</strong>
+          <button type="button" id="btnLimparFormProd" class="btn btn-soft hidden" style="padding: 4px 8px; font-size: 0.72rem;" onclick="limparFormProduto()">Novo Produto</button>
         </div>
         <input type="hidden" id="prodEditId" />
         <div class="grid-2" style="margin-top: 8px;">
           <div class="col-span-2">
-            <label>Nome do Produto</label>
+            <label class="field-label">Nome do Produto</label>
             <input id="prodNome" class="input" type="text" />
           </div>
           <div>
-            <label>Categoria</label>
+            <label class="field-label">Categoria</label>
             <input id="prodCat" class="input" type="text" />
           </div>
           <div>
-            <label>Preço Minas Gerais (R$)</label>
+            <label class="field-label">Preço Minas Gerais (R$)</label>
             <input id="prodPrecoMG" class="input" type="number" step="0.01" />
           </div>
           <div>
-            <label>Preço Outros Estados (R$)</label>
+            <label class="field-label">Preço Outros Estados (R$)</label>
             <input id="prodPrecoFora" class="input" type="number" step="0.01" />
           </div>
           <div>
-            <label>Promoção Ativa?</label>
+            <label class="field-label">Promoção Ativa?</label>
             <select id="prodPromoAtiva" class="input">
               <option value="nao">Não</option>
               <option value="sim">Sim (Ativar desconto)</option>
             </select>
           </div>
           <div class="col-span-2">
-            <label>Preço Promocional (R$)</label>
+            <label class="field-label">Preço Promocional (R$)</label>
             <input id="prodPrecoPromo" class="input" type="number" step="0.01" />
           </div>
           <div class="col-span-2">
-            <label>Foto do Produto (abre direto a pasta do computador)</label>
-            <div style="display: flex; gap: 6px; align-items: center;">
-              <input id="prodFoto" class="input" type="text" placeholder="Arquivo local selecionado ou URL..." />
-              <button type="button" class="btn btn-primary" style="white-space: nowrap;" onclick="document.getElementById('fileProdLocal').click()">Escolher Pasta</button>
-              <input id="fileProdLocal" type="file" accept="image/*" class="hidden" onchange="carregarArquivoLocal(event, 'prodFoto')" />
+            <label class="field-label">Foto do Produto</label>
+            <div class="drop-zone" data-target="prodFoto" data-preview="prevProd">
+              <div class="drop-hint">Arraste a foto do produto dos Downloads do Opera aqui dentro ou clique em Selecionar</div>
+              <div style="display: flex; gap: 6px; align-items: center;">
+                <img id="prevProd" class="thumb-preview hidden" alt="Produto" />
+                <input id="prodFoto" class="input" type="text" placeholder="Arraste a foto acima ou cole URL..." oninput="atualizarPreview('prodFoto', 'prevProd')" />
+                <button type="button" class="btn btn-primary" style="white-space: nowrap;" onclick="abrirSeletorArquivo(event, 'fileProdLocal')">Selecionar</button>
+              </div>
             </div>
           </div>
           <div class="col-span-2">
-            <label>Descrição do Produto</label>
+            <label class="field-label">Descrição do Produto</label>
             <textarea id="prodDesc" class="input" rows="2"></textarea>
           </div>
         </div>
-        <button class="btn btn-accent" style="width: 100%; margin-top: 10px;" onclick="salvarProduto()">Salvar Produto</button>
+        <button type="button" class="btn btn-accent" style="width: 100%; margin-top: 10px;" onclick="salvarProduto()">Salvar Produto</button>
       </div>
 
       <div class="card-panel">
@@ -621,21 +684,27 @@
     </div>
   </div>
 
+  <!-- Inputs de arquivo isolados fora de links e modais -->
+  <input id="fileLogoLocal" type="file" accept="image/*" class="file-input-hidden" onchange="processarArquivoImagem(event.target.files[0], 'cfgLogoUrl', 'prevLogo')" />
+  <input id="fileCapaLocal" type="file" accept="image/*" class="file-input-hidden" onchange="processarArquivoImagem(event.target.files[0], 'cfgCapaUrl', 'prevCapa')" />
+  <input id="fileBgLocal" type="file" accept="image/*" class="file-input-hidden" onchange="processarArquivoImagem(event.target.files[0], 'cfgBgUrl', 'prevBg')" />
+  <input id="fileProdLocal" type="file" accept="image/*" class="file-input-hidden" onchange="processarArquivoImagem(event.target.files[0], 'prodFoto', 'prevProd')" />
+
   <!-- CONFIRMAÇÃO PARA SAIR DA EDIÇÃO -->
-  <div id="modalConfirmarSaida" class="confirm-bg hidden">
-    <div class="confirm-box">
+  <div id="modalConfirmarSaida" class="confirm-bg hidden" onclick="event.stopPropagation()">
+    <div class="confirm-box" onclick="event.stopPropagation()">
       <h3 style="font-size: 1.45rem; color: var(--primary); margin-bottom: 6px;">Confirmar saída da edição</h3>
       <p style="font-size: 0.84rem; color: var(--muted); margin-bottom: 16px;">
-        Você tem certeza que deseja sair da página de edição? Escolha se quer manter e salvar as alterações feitas do jeito que estão antes de sair.
+        Você tem certeza que deseja sair da página de edição? Escolha se deseja manter as alterações anteriores e salvar do jeito que está.
       </p>
       <div style="display: grid; gap: 8px;">
-        <button class="btn btn-green" style="width: 100%;" onclick="salvarESairEdicao()">
+        <button type="button" class="btn btn-green" style="width: 100%;" onclick="salvarESairEdicao()">
           Sim, manter alterações e salvar do jeito que está
         </button>
-        <button class="btn btn-soft" style="width: 100%; color: #b91c1c;" onclick="sairSemSalvarEdicao()">
+        <button type="button" class="btn btn-soft" style="width: 100%; color: #b91c1c;" onclick="sairSemSalvarEdicao()">
           Sair sem salvar alterações
         </button>
-        <button class="btn btn-primary" style="width: 100%;" onclick="cancelarSaidaEdicao()">
+        <button type="button" class="btn btn-primary" style="width: 100%;" onclick="cancelarSaidaEdicao()">
           Continuar editando
         </button>
       </div>
@@ -646,12 +715,18 @@
 
   <script>
     const DB = {
-      get: (k, d) => JSON.parse(localStorage.getItem(k) || "null") ?? d,
-      set: (k, v) => localStorage.setItem(k, JSON.stringify(v))
+      get: (k, d) => {
+        try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; }
+        catch { return d; }
+      },
+      set: (k, v) => {
+        try { localStorage.setItem(k, JSON.stringify(v)); return true; }
+        catch (e) { toast("Aviso: imagem muito grande para o cache do navegador."); return false; }
+      }
     };
 
-    let config = DB.get("loja_cfg_v5", {
-      nomeLoja: "Ateliê & Sabores da Roça",
+    const CONFIG_PADRAO = {
+      nomeLoja: "Minha Loja Artesanal",
       logoUrl: "",
       capaUrl: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80",
       bgUrl: "",
@@ -660,22 +735,21 @@
       corPrimaria: "#2b1915",
       corDestaque: "#a6535e",
       corFundo: "#fbf6f0",
+      corCard: "#fffdf9",
       adminUser: "admin",
       adminPass: "1234",
       chavePix: "31982477418",
       telefoneVendedor: "(31) 98247-7418"
-    });
+    };
 
-    let produtos = DB.get("loja_prods_v5", [
-      { id: 1, nome: "Queijo Minas Artesanal Curado", categoria: "Queijos", precoMG: 42.00, precoFora: 52.00, promoAtiva: true, precoPromo: 36.90, foto: "https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?auto=format&fit=crop&w=600&q=80", desc: "Maturação natural na fazenda, casca dourada e sabor marcante." },
-      { id: 2, nome: "Doce de Leite no Tacho", categoria: "Doces", precoMG: 28.00, precoFora: 35.00, promoAtiva: false, precoPromo: 24.00, foto: "https://images.unsplash.com/photo-1587132137056-bfbf0166836e?auto=format&fit=crop&w=600&q=80", desc: "Cozido lentamente no tacho de cobre com leite fresco." },
-      { id: 3, nome: "Mel Silvestre Florada Nativa", categoria: "Mel", precoMG: 35.00, precoFora: 43.00, promoAtiva: false, precoPromo: 30.00, foto: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=600&q=80", desc: "Colhido em mata nativa, puro e aromático." },
-      { id: 4, nome: "Broa de Fubá com Erva-Doce", categoria: "Quitandas", precoMG: 22.00, precoFora: 29.00, promoAtiva: true, precoPromo: 18.50, foto: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80", desc: "Receita tradicional de família assada na hora." }
-    ]);
+    let config = DB.get("loja_cfg_v8", { ...CONFIG_PADRAO });
 
-    let usuario = DB.get("loja_user_v5", { tipo: "comprador", nome: "Visitante", tel: "", cep: "35420-000", uf: "MG", endereco: "Mariana - MG" });
-    let carrinho = DB.get("loja_cart_v5", []);
-    let pedidos = DB.get("loja_orders_v5", []);
+    // Começa SEM produtos
+    let produtos = DB.get("loja_prods_v8", []);
+
+    let usuario = DB.get("loja_user_v8", { tipo: "comprador", nome: "Visitante", tel: "", cep: "35420-000", uf: "MG", endereco: "Mariana - MG" });
+    let carrinho = DB.get("loja_cart_v8", []);
+    let pedidos = DB.get("loja_orders_v8", []);
     let compraDiretaItem = null;
     let categoriaAtiva = "Todas";
     let formaPagamento = "Pix";
@@ -686,7 +760,7 @@
     function toast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg; el.classList.remove("hidden");
-      clearTimeout(window._t); window._t = setTimeout(() => el.classList.add("hidden"), 2500);
+      clearTimeout(window._t); window._t = setTimeout(() => el.classList.add("hidden"), 2600);
     }
 
     function obterPrecoProduto(p) {
@@ -739,7 +813,7 @@
       const info = await consultarCepInfo(document.getElementById("loginCep").value.trim());
       if (!info) { toast("Digite um CEP válido com 8 números."); return; }
       usuario = { tipo: "comprador", nome, tel, cep: info.cep, uf: info.uf, endereco: info.endereco };
-      DB.set("loja_user_v5", usuario);
+      DB.set("loja_user_v8", usuario);
       document.getElementById("telaLogin").classList.add("hidden");
       atualizarInterfaceUsuario();
       renderizarVitrine();
@@ -770,29 +844,52 @@
       document.getElementById("badgeCarrinho").textContent = carrinho.reduce((s, i) => s + i.qtd, 0);
     }
 
-    /* Tema */
-    function aplicarTema() {
-      const r = document.documentElement.style;
-      r.setProperty("--primary", config.corPrimaria);
-      r.setProperty("--accent", config.corDestaque);
-      r.setProperty("--bg", config.corFundo);
-      r.setProperty("--font-body", config.fonte);
-      r.setProperty("--bg-image", config.bgUrl ? `url('${config.bgUrl}')` : "none");
-      document.body.classList.toggle("layout-compacto", config.layout === "compacto");
+    /* ================= TEMA, CORES EM TEMPO REAL & FONTE GLOBAL ================= */
+    function corEhEscura(hex) {
+      if (!hex || !hex.startsWith("#") || hex.length < 7) return false;
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return lum < 0.5;
+    }
 
-      document.getElementById("nomeLojaTopo").textContent = config.nomeLoja;
-      document.getElementById("loginTituloLoja").textContent = config.nomeLoja;
-      document.getElementById("footerCopyright").textContent = `© 2026 ${config.nomeLoja}`;
-      document.getElementById("imgCapaLoja").src = config.capaUrl || "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80";
+    function aplicarTema(cfgObj = config) {
+      const r = document.documentElement.style;
+      const cardEscuro = corEhEscura(cfgObj.corCard);
+
+      r.setProperty("--primary", cfgObj.corPrimaria);
+      r.setProperty("--accent", cfgObj.corDestaque);
+      r.setProperty("--bg", cfgObj.corFundo);
+      r.setProperty("--card", cfgObj.corCard);
+      r.setProperty("--soft", cardEscuro ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)");
+      r.setProperty("--text", cardEscuro ? "#f5f0ec" : "#2b1915");
+      r.setProperty("--muted", cardEscuro ? "#cbbcb4" : "#6e554e");
+      r.setProperty("--border", cardEscuro ? "rgba(255,255,255,0.16)" : "rgba(62,39,35,0.16)");
+      r.setProperty("--font-site", cfgObj.fonte);
+      r.setProperty("--bg-image", cfgObj.bgUrl ? `url('${cfgObj.bgUrl}')` : "none");
+
+      document.body.style.fontFamily = cfgObj.fonte;
+      document.body.style.backgroundColor = cfgObj.corFundo;
+      document.body.classList.toggle("layout-compacto", cfgObj.layout === "compacto");
+
+      document.getElementById("nomeLojaTopo").textContent = cfgObj.nomeLoja;
+      document.getElementById("loginTituloLoja").textContent = cfgObj.nomeLoja;
+      document.getElementById("footerCopyright").textContent = `© 2026 ${cfgObj.nomeLoja}`;
+      document.getElementById("imgCapaLoja").src = cfgObj.capaUrl || CONFIG_PADRAO.capaUrl;
 
       const imgLogo = document.getElementById("imgLogoTopo");
       const siglaLogo = document.getElementById("siglaLogoTopo");
-      if (config.logoUrl) {
-        imgLogo.src = config.logoUrl; imgLogo.classList.remove("hidden"); siglaLogo.classList.add("hidden");
+      if (cfgObj.logoUrl) {
+        imgLogo.src = cfgObj.logoUrl; imgLogo.classList.remove("hidden"); siglaLogo.classList.add("hidden");
       } else {
-        siglaLogo.textContent = config.nomeLoja.slice(0, 2).toUpperCase();
+        siglaLogo.textContent = cfgObj.nomeLoja.slice(0, 2).toUpperCase();
         siglaLogo.classList.remove("hidden"); imgLogo.classList.add("hidden");
       }
+    }
+
+    function aplicarPreviewAoVivo() {
+      aplicarTema(coletarConfigFormulario());
     }
 
     /* Vitrine & Carrossel */
@@ -802,8 +899,22 @@
 
       const cats = ["Todas", ...new Set(produtos.map(p => p.categoria))];
       document.getElementById("filtrosCategorias").innerHTML = cats.map(c =>
-        `<button class="chip ${categoriaAtiva === c ? "active" : ""}" onclick="categoriaAtiva='${c}';renderizarVitrine()">${c}</button>`
+        `<button type="button" class="chip ${categoriaAtiva === c ? "active" : ""}" onclick="categoriaAtiva='${c}';renderizarVitrine()">${c}</button>`
       ).join("");
+
+      const track = document.getElementById("carrosselProdutos");
+      if (!produtos.length) {
+        track.innerHTML = `
+          <div class="empty-vitrine">
+            <h3 style="color: var(--primary); font-size: 1.3rem;">Nenhum produto cadastrado ainda</h3>
+            <p style="font-size: 0.85rem; color: var(--muted); margin: 6px 0 14px;">
+              Acesse a Tela do Vendedor (Admin) para cadastrar seus produtos, preços e fotos.
+            </p>
+            <button type="button" class="btn btn-primary" onclick="abrirPainelVendedor()">Cadastrar Primeiro Produto</button>
+          </div>
+        `;
+        return;
+      }
 
       let lista = produtos.filter(p => {
         const okCat = categoriaAtiva === "Todas" || p.categoria === categoriaAtiva;
@@ -816,7 +927,6 @@
       if (ordem === "menor_preco") lista.sort((a, b) => obterPrecoProduto(a).atual - obterPrecoProduto(b).atual);
       if (ordem === "maior_preco") lista.sort((a, b) => obterPrecoProduto(b).atual - obterPrecoProduto(a).atual);
 
-      const track = document.getElementById("carrosselProdutos");
       track.innerHTML = lista.length ? lista.map(p => {
         const preco = obterPrecoProduto(p);
         return `
@@ -826,7 +936,7 @@
             <div class="product-body">
               <div>
                 <small style="color: var(--accent); font-weight: 700;">${p.categoria}</small>
-                <h3 style="font-size: 1.25rem; color: var(--primary);">${p.nome}</h3>
+                <h3 style="font-size: 1.2rem; color: var(--primary);">${p.nome}</h3>
                 <p style="font-size: 0.8rem; color: var(--muted); margin-top: 4px;">${p.desc}</p>
               </div>
               <div>
@@ -835,14 +945,14 @@
                   <span class="price-now">${moeda(preco.atual)}</span>
                 </div>
                 <div class="card-btns">
-                  <button class="btn btn-soft" onclick="adicionarAoCarrinho(${p.id})">+ Carrinho</button>
-                  <button class="btn btn-primary" onclick="abrirPagamento(${p.id})">Comprar Agora</button>
+                  <button type="button" class="btn btn-soft" onclick="adicionarAoCarrinho(${p.id})">+ Carrinho</button>
+                  <button type="button" class="btn btn-primary" onclick="abrirPagamento(${p.id})">Comprar Agora</button>
                 </div>
               </div>
             </div>
           </article>
         `;
-      }).join("") : `<p style="color: var(--muted); padding: 20px;">Nenhum produto encontrado.</p>`;
+      }).join("") : `<p style="color: var(--muted); padding: 20px;">Nenhum produto encontrado nessa busca.</p>`;
     }
 
     function moverCarrossel(dir) {
@@ -851,7 +961,7 @@
 
     setInterval(() => {
       const track = document.getElementById("carrosselProdutos");
-      if (pausarAutoSlide || !track || track.children.length <= 3) return;
+      if (pausarAutoSlide || !track || produtos.length <= 3) return;
       if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 10) {
         track.scrollTo({ left: 0, behavior: "smooth" });
       } else {
@@ -864,7 +974,7 @@
       const item = carrinho.find(i => i.id === id);
       if (item) item.qtd++;
       else carrinho.push({ id, qtd: 1 });
-      DB.set("loja_cart_v5", carrinho);
+      DB.set("loja_cart_v8", carrinho);
       atualizarInterfaceUsuario();
       toast("Adicionado ao carrinho!");
     }
@@ -899,9 +1009,9 @@
           <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border); font-size:0.84rem;">
             <div><strong>${p.nome}</strong><br><small>${moeda(unit)} cada</small></div>
             <div style="display:flex; align-items:center; gap:6px;">
-              <button class="btn btn-soft" style="padding:2px 8px;" onclick="alterarQtdPagamento(${p.id}, -1)">-</button>
+              <button type="button" class="btn btn-soft" style="padding:2px 8px;" onclick="alterarQtdPagamento(${p.id}, -1)">-</button>
               <strong>${item.qtd}</strong>
-              <button class="btn btn-soft" style="padding:2px 8px;" onclick="alterarQtdPagamento(${p.id}, 1)">+</button>
+              <button type="button" class="btn btn-soft" style="padding:2px 8px;" onclick="alterarQtdPagamento(${p.id}, 1)">+</button>
             </div>
           </div>
         `;
@@ -915,7 +1025,7 @@
       if (!item) return;
       item.qtd += delta;
       if (item.qtd <= 0) lista.splice(lista.indexOf(item), 1);
-      if (!compraDiretaItem) { DB.set("loja_cart_v5", carrinho); atualizarInterfaceUsuario(); }
+      if (!compraDiretaItem) { DB.set("loja_cart_v8", carrinho); atualizarInterfaceUsuario(); }
       renderizarItensPagamento();
     }
 
@@ -923,7 +1033,7 @@
       const info = await consultarCepInfo(val);
       if (!info) return;
       usuario.cep = info.cep; usuario.uf = info.uf; usuario.endereco = info.endereco;
-      DB.set("loja_user_v5", usuario);
+      DB.set("loja_user_v8", usuario);
       document.getElementById("pagEndereco").value = info.endereco;
       atualizarInterfaceUsuario();
       renderizarVitrine();
@@ -995,7 +1105,7 @@ Itens: ${itensResumo.join(", ")}
 Total: ${moeda(total)}`;
 
       pedidos.unshift({ codPedido, dataHora, nomeCli, cepCli, endCli, formaPagamento, itensResumo, total, alertaVendedor });
-      DB.set("loja_orders_v5", pedidos);
+      DB.set("loja_orders_v8", pedidos);
 
       const rec = document.getElementById("areaRecibo");
       rec.innerHTML = `
@@ -1012,7 +1122,7 @@ Total: ${moeda(total)}`;
       `;
       rec.classList.remove("hidden");
 
-      if (!compraDiretaItem) { carrinho = []; DB.set("loja_cart_v5", carrinho); atualizarInterfaceUsuario(); }
+      if (!compraDiretaItem) { carrinho = []; DB.set("loja_cart_v8", carrinho); atualizarInterfaceUsuario(); }
       toast("Pedido concluído! Recibo e notificação enviados.");
     }
 
@@ -1036,9 +1146,8 @@ Total: ${moeda(total)}`;
         resp = `Aceitamos Pix instantâneo (chave ${config.chavePix}), Cartão e Pagamento na Entrega!`;
       } else if (txt.includes("cep") || txt.includes("frete") || txt.includes("minas") || txt.includes("preço")) {
         resp = `Seu CEP atual é ${usuario.cep} (${usuario.uf}). Os preços na vitrine já estão ajustados para sua região!`;
-      } else if (txt.includes("promo") || txt.includes("barato") || txt.includes("desconto")) {
-        const promos = produtos.filter(p => p.promoAtiva).map(p => `${p.nome} (${moeda(obterPrecoProduto(p).atual)})`);
-        resp = promos.length ? `Em promoção agora: ${promos.join(", ")}.` : "Preços de tabela regional ativos.";
+      } else if (!produtos.length) {
+        resp = "A loja ainda está preparando o catálogo de produtos.";
       } else {
         const match = produtos.find(p => txt.includes(p.nome.toLowerCase().split(" ")[0]));
         resp = match
@@ -1052,7 +1161,106 @@ Total: ${moeda(total)}`;
       }, 250);
     }
 
-    /* Tela 2: Vendedor, Pasta Local & Confirmação de Saída */
+    /* ================= ARQUIVOS & DRAG AND DROP ================= */
+    function abrirSeletorArquivo(event, inputFileId) {
+      event.preventDefault();
+      event.stopPropagation();
+      const inp = document.getElementById(inputFileId);
+      if (inp) {
+        inp.value = "";
+        inp.click();
+      }
+    }
+
+    function atualizarPreview(inputId, imgId) {
+      const val = document.getElementById(inputId).value.trim();
+      const img = document.getElementById(imgId);
+      if (!img) return;
+      if (val) {
+        img.src = val;
+        img.classList.remove("hidden");
+      } else {
+        img.classList.add("hidden");
+      }
+    }
+
+    function processarArquivoImagem(file, targetInputId, previewImgId) {
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        toast("Selecione apenas arquivos de imagem (PNG, JPG, WEBP).");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxLado = targetInputId === "cfgLogoUrl" ? 400 : 1200;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxLado || h > maxLado) {
+            if (w > h) { h = Math.round((h * maxLado) / w); w = maxLado; }
+            else { w = Math.round((w * maxLado) / h); h = maxLado; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+
+          const formato = file.type === "image/png" ? "image/png" : "image/jpeg";
+          const dataUrlLeve = canvas.toDataURL(formato, 0.82);
+
+          document.getElementById(targetInputId).value = dataUrlLeve;
+          if (previewImgId) atualizarPreview(targetInputId, previewImgId);
+
+          if (targetInputId === "cfgLogoUrl" || targetInputId === "cfgCapaUrl" || targetInputId === "cfgBgUrl") {
+            config = coletarConfigFormulario();
+            DB.set("loja_cfg_v8", config);
+            aplicarTema(config);
+            toast(`"${file.name}" aplicada e salva no site!`);
+          } else {
+            toast(`Foto "${file.name}" carregada no produto!`);
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    window.addEventListener("dragover", (e) => e.preventDefault());
+    window.addEventListener("drop", (e) => e.preventDefault());
+
+    document.querySelectorAll(".drop-zone").forEach((zone) => {
+      zone.addEventListener("dragenter", (e) => { e.preventDefault(); zone.classList.add("drag-over"); });
+      zone.addEventListener("dragover", (e) => { e.preventDefault(); zone.classList.add("drag-over"); });
+      zone.addEventListener("dragleave", () => zone.classList.remove("drag-over"));
+      zone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        zone.classList.remove("drag-over");
+
+        const targetId = zone.dataset.target;
+        const previewId = zone.dataset.preview;
+        const file = e.dataTransfer?.files?.[0];
+        if (file) {
+          processarArquivoImagem(file, targetId, previewId);
+          return;
+        }
+        const urlArrastada = e.dataTransfer?.getData("text/uri-list") || e.dataTransfer?.getData("text/plain");
+        if (urlArrastada && urlArrastada.startsWith("http")) {
+          document.getElementById(targetId).value = urlArrastada.trim();
+          atualizarPreview(targetId, previewId);
+          if (targetId !== "prodFoto") {
+            config = coletarConfigFormulario();
+            DB.set("loja_cfg_v8", config);
+            aplicarTema(config);
+          }
+          toast("Imagem aplicada!");
+        }
+      });
+    });
+
+    /* Tela 2: Painel do Vendedor & Confirmação de Saída */
     function abrirPainelVendedor() {
       if (!adminLogado) {
         mudarTipoLogin("admin");
@@ -1065,11 +1273,16 @@ Total: ${moeda(total)}`;
       document.getElementById("cfgCorPrimaria").value = config.corPrimaria;
       document.getElementById("cfgCorDestaque").value = config.corDestaque;
       document.getElementById("cfgCorFundo").value = config.corFundo;
+      document.getElementById("cfgCorCard").value = config.corCard || "#fffdf9";
       document.getElementById("cfgAdminUser").value = config.adminUser;
       document.getElementById("cfgAdminPass").value = config.adminPass;
       document.getElementById("cfgLogoUrl").value = config.logoUrl;
       document.getElementById("cfgCapaUrl").value = config.capaUrl;
       document.getElementById("cfgBgUrl").value = config.bgUrl;
+
+      atualizarPreview("cfgLogoUrl", "prevLogo");
+      atualizarPreview("cfgCapaUrl", "prevCapa");
+      atualizarPreview("cfgBgUrl", "prevBg");
 
       renderizarListaAdminProdutos();
       renderizarNotificacoesVendedor();
@@ -1077,19 +1290,6 @@ Total: ${moeda(total)}`;
     }
 
     function fecharModal(id) { document.getElementById(id).classList.add("hidden"); }
-
-    // Abre a pasta local do computador e carrega a imagem sem pedir senha
-    function carregarArquivoLocal(event, targetInputId) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        document.getElementById(targetInputId).value = e.target.result;
-        toast(`Imagem "${file.name}" carregada da pasta!`);
-      };
-      reader.readAsDataURL(file);
-      event.target.value = "";
-    }
 
     function coletarConfigFormulario() {
       return {
@@ -1100,6 +1300,7 @@ Total: ${moeda(total)}`;
         corPrimaria: document.getElementById("cfgCorPrimaria").value,
         corDestaque: document.getElementById("cfgCorDestaque").value,
         corFundo: document.getElementById("cfgCorFundo").value,
+        corCard: document.getElementById("cfgCorCard").value,
         adminUser: document.getElementById("cfgAdminUser").value.trim() || config.adminUser,
         adminPass: document.getElementById("cfgAdminPass").value.trim() || config.adminPass,
         logoUrl: document.getElementById("cfgLogoUrl").value.trim(),
@@ -1110,12 +1311,11 @@ Total: ${moeda(total)}`;
 
     function salvarConfigVisual() {
       config = coletarConfigFormulario();
-      DB.set("loja_cfg_v5", config);
-      aplicarTema();
-      toast("Aparência e configurações salvas!");
+      DB.set("loja_cfg_v8", config);
+      aplicarTema(config);
+      toast("Cores, fonte e aparência salvas!");
     }
 
-    // Confirmação antes de sair da página de edição
     function solicitarSaidaEdicao() {
       document.getElementById("modalConfirmarSaida").classList.remove("hidden");
     }
@@ -1126,30 +1326,38 @@ Total: ${moeda(total)}`;
 
     function salvarESairEdicao() {
       config = coletarConfigFormulario();
-      DB.set("loja_cfg_v5", config);
-      aplicarTema();
+      DB.set("loja_cfg_v8", config);
+      aplicarTema(config);
       document.getElementById("modalConfirmarSaida").classList.add("hidden");
       document.getElementById("modalVendedor").classList.add("hidden");
-      toast("Alterações mantidas e salvas do jeito que estão!");
+      toast("Alterações mantidas e salvas do jeito que está!");
     }
 
     function sairSemSalvarEdicao() {
-      aplicarTema();
+      aplicarTema(config);
       document.getElementById("modalConfirmarSaida").classList.add("hidden");
       document.getElementById("modalVendedor").classList.add("hidden");
       toast("Você saiu da edição sem salvar novas alterações.");
     }
 
     function renderizarListaAdminProdutos() {
-      document.getElementById("listaAdminProdutos").innerHTML = produtos.map(p => `
+      const box = document.getElementById("listaAdminProdutos");
+      if (!produtos.length) {
+        box.innerHTML = `<p style="font-size: 0.8rem; color: var(--muted); margin-top: 6px;">Nenhum produto cadastrado ainda.</p>`;
+        return;
+      }
+      box.innerHTML = produtos.map(p => `
         <div class="admin-item">
-          <div>
-            <strong>${p.nome}</strong> ${p.promoAtiva ? '<span class="badge">PROMO</span>' : ''}
-            <div style="font-size:0.75rem; color:var(--muted);">MG: ${moeda(p.precoMG)} | Fora: ${moeda(p.precoFora)}</div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <img src="${p.foto}" class="thumb-preview" alt="" />
+            <div>
+              <strong>${p.nome}</strong> ${p.promoAtiva ? '<span class="badge">PROMO</span>' : ''}
+              <div style="font-size:0.75rem; color:#666;">MG: ${moeda(p.precoMG)} | Fora: ${moeda(p.precoFora)}</div>
+            </div>
           </div>
           <div style="display:flex; gap:5px;">
-            <button class="btn btn-soft" style="padding:5px 9px;" onclick="carregarProdutoParaEditar(${p.id})">Editar</button>
-            <button class="btn btn-soft" style="padding:5px 9px; color:#b91c1c;" onclick="excluirProduto(${p.id})">Excluir</button>
+            <button type="button" class="btn btn-soft" style="padding:5px 9px;" onclick="carregarProdutoParaEditar(${p.id})">Editar</button>
+            <button type="button" class="btn btn-soft" style="padding:5px 9px; color:#b91c1c;" onclick="excluirProduto(${p.id})">Excluir</button>
           </div>
         </div>
       `).join("");
@@ -1167,6 +1375,7 @@ Total: ${moeda(total)}`;
       document.getElementById("prodPrecoPromo").value = p.precoPromo || "";
       document.getElementById("prodFoto").value = p.foto || "";
       document.getElementById("prodDesc").value = p.desc || "";
+      atualizarPreview("prodFoto", "prevProd");
       document.getElementById("tituloFormProd").textContent = `Editando: ${p.nome}`;
       document.getElementById("btnLimparFormProd").classList.remove("hidden");
     }
@@ -1174,7 +1383,8 @@ Total: ${moeda(total)}`;
     function limparFormProduto() {
       ["prodEditId","prodNome","prodCat","prodPrecoMG","prodPrecoFora","prodPrecoPromo","prodFoto","prodDesc"].forEach(id => document.getElementById(id).value = "");
       document.getElementById("prodPromoAtiva").value = "nao";
-      document.getElementById("tituloFormProd").textContent = "Cadastrar / Editar Produto";
+      atualizarPreview("prodFoto", "prevProd");
+      document.getElementById("tituloFormProd").textContent = "Cadastrar Produto";
       document.getElementById("btnLimparFormProd").classList.add("hidden");
     }
 
@@ -1194,10 +1404,10 @@ Total: ${moeda(total)}`;
         desc: document.getElementById("prodDesc").value.trim() || (existente?.desc || "")
       };
 
-      if (existente) { Object.assign(existente, dados); toast("Produto atualizado sem perder dados!"); }
+      if (existente) { Object.assign(existente, dados); toast("Produto atualizado!"); }
       else { produtos.push(dados); toast("Produto cadastrado!"); }
 
-      DB.set("loja_prods_v5", produtos);
+      DB.set("loja_prods_v8", produtos);
       limparFormProduto();
       renderizarListaAdminProdutos();
       renderizarVitrine();
@@ -1206,7 +1416,7 @@ Total: ${moeda(total)}`;
     function excluirProduto(id) {
       if (!confirm("Remover este produto?")) return;
       produtos = produtos.filter(p => p.id !== id);
-      DB.set("loja_prods_v5", produtos);
+      DB.set("loja_prods_v8", produtos);
       renderizarListaAdminProdutos();
       renderizarVitrine();
     }
@@ -1219,7 +1429,7 @@ Total: ${moeda(total)}`;
         : `<small style="color:var(--muted);">Nenhuma venda registrada ainda.</small>`;
     }
 
-    aplicarTema();
+    aplicarTema(config);
     atualizarInterfaceUsuario();
     renderizarVitrine();
   </script>
