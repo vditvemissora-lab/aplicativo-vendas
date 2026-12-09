@@ -441,7 +441,7 @@
     @media (max-width: 760px) { .footer-inner { grid-template-columns: 1fr; } }
     .footer-copy { text-align: center; font-size: 0.8rem; color: #bcaaa4; margin-top: 18px; }
 
-    /* Overlay & Gaveta Lateral (Sacola + Arquivo + Painel Admin) */
+    /* Overlay & Gaveta Lateral */
     .overlay {
       display: none;
       position: fixed;
@@ -626,7 +626,7 @@
       transition: background 0.2s;
     }
     .btn-executar:hover:not(:disabled) { background: var(--rosa-600); }
-    .btn-executar:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-executar:disabled { opacity: 0.75; cursor: not-allowed; }
 
     .btn-outline {
       width: 100%;
@@ -641,7 +641,7 @@
       margin-top: 8px;
     }
 
-    /* Spinner & Processamento */
+    /* Spinner & Processamento Profissional */
     .spinner {
       width: 17px;
       height: 17px;
@@ -650,26 +650,69 @@
       border-radius: 50%;
       animation: spin 0.75s linear infinite;
     }
-    .spinner-lg {
-      width: 30px;
-      height: 30px;
-      border: 3px solid rgba(166, 83, 94, 0.2);
-      border-top-color: var(--rosa-600);
-      border-radius: 50%;
-      animation: spin 0.75s linear infinite;
+
+    .loader-anel-duplo {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
     }
+    .loader-anel-duplo::before,
+    .loader-anel-duplo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid transparent;
+    }
+    .loader-anel-duplo::before {
+      border-top-color: var(--rosa-600);
+      border-right-color: var(--rosa-500);
+      animation: spin 0.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    .loader-anel-duplo::after {
+      inset: 7px;
+      border-bottom-color: var(--marrom-800);
+      border-left-color: var(--dourado);
+      animation: spinReverse 1.15s linear infinite;
+    }
+
     @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes spinReverse { to { transform: rotate(-360deg); } }
 
     .box-proc {
       display: none;
-      background: var(--creme);
-      border: 1px solid var(--rosa-500);
-      border-radius: 14px;
+      background: linear-gradient(145deg, var(--papel), var(--creme));
+      border: 1.5px solid rgba(166, 83, 94, 0.45);
+      border-radius: 16px;
       padding: 16px;
+      box-shadow: 0 12px 26px rgba(43, 25, 21, 0.08);
     }
-    .box-proc.ativo { display: block; }
-    .etapas { list-style: none; margin-top: 10px; display: grid; gap: 6px; font-size: 0.83rem; }
-    .etapa { color: var(--marrom-400); }
+    .box-proc.ativo { display: block; animation: surgir 0.25s var(--transicao); }
+
+    @keyframes surgir {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .barra-progresso-trilha {
+      width: 100%;
+      height: 6px;
+      background: var(--creme-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+    .barra-progresso-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--marrom-800), var(--rosa-600));
+      border-radius: 999px;
+      transition: width 0.4s var(--transicao);
+    }
+
+    .etapas { list-style: none; margin-top: 12px; display: grid; gap: 6px; font-size: 0.82rem; }
+    .etapa { color: var(--marrom-400); transition: color 0.2s; }
     .etapa.ativa { color: var(--rosa-600); font-weight: 700; }
     .etapa.ok { color: var(--verde); font-weight: 600; }
 
@@ -682,7 +725,7 @@
       padding: 16px;
       text-align: center;
     }
-    .box-pix.ativo { display: block; }
+    .box-pix.ativo { display: block; animation: surgir 0.25s var(--transicao); }
 
     .qr-moldura {
       width: 196px;
@@ -717,7 +760,7 @@
       border-radius: 14px;
       padding: 18px;
     }
-    .box-recibo.ativo { display: block; }
+    .box-recibo.ativo { display: block; animation: surgir 0.25s var(--transicao); }
 
     .rec-cabecalho {
       display: flex;
@@ -978,7 +1021,7 @@
     <div class="footer-copy">© 2026 <span id="footerCopyNome">Ateliê & Sabores da Roça</span> — Todos os direitos reservados.</div>
   </footer>
 
-  <!-- Gaveta Lateral: Sacola/Pagamento, Arquivo de Pedidos e Painel Admin -->
+  <!-- Gaveta Lateral -->
   <div id="overlayGaveta" class="overlay" onclick="fecharSeFora(event)">
     <div class="gaveta">
       <div class="gaveta-topo">
@@ -1079,14 +1122,23 @@
           <span id="textoBtnFinalizar">Finalizar Compra com Pix</span>
         </button>
 
+        <!-- Processamento profissional com anel duplo e barra de progresso -->
         <div id="boxProcessando" class="box-proc" style="margin-top: 12px;">
-          <div style="display: flex; align-items: center; gap: 12px;">
-            <div class="spinner-lg"></div>
-            <div>
-              <div id="tituloProc" style="font-weight: 800; font-size: 0.92rem;">Processando solicitação...</div>
-              <div style="font-size: 0.76rem; color: var(--marrom-400);">Validando dados e preparando comprovante</div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div class="loader-anel-duplo"></div>
+              <div>
+                <div id="tituloProc" style="font-weight: 800; font-size: 0.92rem; color: var(--marrom-900);">Processando solicitação...</div>
+                <div id="subtituloProc" style="font-size: 0.76rem; color: var(--marrom-600);">Conferindo dados do pedido e preparando cobrança</div>
+              </div>
             </div>
+            <span id="pctProgresso" style="font-size: 0.8rem; font-weight: 800; color: var(--rosa-600);">0%</span>
           </div>
+
+          <div class="barra-progresso-trilha">
+            <div id="barraProgressoFill" class="barra-progresso-fill"></div>
+          </div>
+
           <ul class="etapas">
             <li id="ep1" class="etapa">○ 1. Conferindo itens e armazenamento</li>
             <li id="ep2" class="etapa">○ 2. Processando forma de pagamento</li>
@@ -1150,7 +1202,6 @@
 
       <!-- ABA 3: PAINEL DE ADMINISTRAÇÃO & DISTRIBUIÇÃO -->
       <div id="painelAdmin" style="display: none;">
-        <!-- Tela de bloqueio por PIN -->
         <div id="adminBloqueado" class="admin-card" style="text-align: center; padding: 24px 16px;">
           <h4 style="font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; margin-bottom: 6px;">Acesso Administrativo</h4>
           <p style="font-size: 0.82rem; color: var(--marrom-600); margin-bottom: 14px;">
@@ -1162,14 +1213,12 @@
           <button class="btn-executar" style="max-width: 240px; margin: 0 auto;" onclick="desbloquearAdmin()">Entrar no Painel</button>
         </div>
 
-        <!-- Conteúdo desbloqueado do Painel Admin -->
         <div id="adminDesbloqueado" style="display: none;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
             <strong style="font-size: 0.88rem; color: var(--marrom-900);">Painel de Distribuição & Controle</strong>
             <button onclick="bloquearAdmin()" class="btn-mini">Bloquear Painel</button>
           </div>
 
-          <!-- Resumo rápido -->
           <div class="admin-stats">
             <div class="stat-box">
               <div class="stat-val" id="statProdutos">0</div>
@@ -1185,7 +1234,6 @@
             </div>
           </div>
 
-          <!-- Adicionar / Editar Produto -->
           <div class="admin-card">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
               <strong id="tituloFormProduto" style="font-size: 0.88rem;">Adicionar Novo Produto</strong>
@@ -1217,13 +1265,11 @@
             <button class="btn-executar" style="margin-top: 10px;" onclick="salvarProdutoAdmin()">Salvar Produto na Vitrine</button>
           </div>
 
-          <!-- Lista de Produtos para Editar, Disponibilizar/Ocultar ou Apagar -->
           <div class="admin-card">
             <strong style="display: block; font-size: 0.88rem; margin-bottom: 8px;">Gerenciar Produtos & Disponibilidade</strong>
             <div id="adminListaProdutos"></div>
           </div>
 
-          <!-- Configurações Gerais da Loja & Pix -->
           <div class="admin-card">
             <strong style="display: block; font-size: 0.88rem; margin-bottom: 8px;">Configurações da Loja, Chave Pix & Segurança</strong>
             <div class="form-grid">
@@ -1263,7 +1309,6 @@
             <button class="btn-executar" style="margin-top: 10px;" onclick="salvarConfiguracoesLoja()">Salvar Todas as Configurações</button>
           </div>
 
-          <!-- Backup, Restauração e Limpeza -->
           <div class="admin-card">
             <strong style="display: block; font-size: 0.88rem; margin-bottom: 8px;">Backup, Restauração & Manutenção</strong>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
@@ -1332,23 +1377,10 @@
       window._toastTimer = setTimeout(() => t.classList.remove("visivel"), 2500);
     }
 
-    function salvarCatalogo() {
-      localStorage.setItem(KEY_CATALOGO, JSON.stringify(catalogo));
-    }
-
-    function salvarConfig() {
-      localStorage.setItem(KEY_CONFIG, JSON.stringify(config));
-    }
-
-    function salvarSacola() {
-      localStorage.setItem(KEY_SACOLA, JSON.stringify(sacola));
-      atualizarContadores();
-    }
-
-    function salvarArquivo() {
-      localStorage.setItem(KEY_ARQUIVO, JSON.stringify(arquivoPedidos));
-      atualizarContadores();
-    }
+    function salvarCatalogo() { localStorage.setItem(KEY_CATALOGO, JSON.stringify(catalogo)); }
+    function salvarConfig() { localStorage.setItem(KEY_CONFIG, JSON.stringify(config)); }
+    function salvarSacola() { localStorage.setItem(KEY_SACOLA, JSON.stringify(sacola)); atualizarContadores(); }
+    function salvarArquivo() { localStorage.setItem(KEY_ARQUIVO, JSON.stringify(arquivoPedidos)); atualizarContadores(); }
 
     function aplicarConfiguracoesNaTela() {
       document.title = `${config.nomeLoja} — Loja Artesanal & Gestão`;
@@ -1365,7 +1397,6 @@
       document.getElementById("vendedorOrigem").value = config.origem;
       document.getElementById("vendedorTel").value = config.telefone;
 
-      // Preenche campos do painel Admin
       document.getElementById("cfgNomeLoja").value = config.nomeLoja;
       document.getElementById("cfgMonograma").value = config.monograma;
       document.getElementById("cfgSubtitulo").value = config.subtitulo;
@@ -1553,6 +1584,13 @@
       if (aba === "admin" && adminAutenticado) renderizarPainelAdmin();
     }
 
+    function atualizarProgresso(pct, titulo, subtitulo) {
+      document.getElementById("barraProgressoFill").style.width = `${pct}%`;
+      document.getElementById("pctProgresso").textContent = `${pct}%`;
+      if (titulo) document.getElementById("tituloProc").textContent = titulo;
+      if (subtitulo) document.getElementById("subtituloProc").textContent = subtitulo;
+    }
+
     function setEtapa(id, estado, texto) {
       const el = document.getElementById(id);
       el.className = `etapa ${estado}`;
@@ -1662,6 +1700,7 @@ Valor final: ${moeda(pedido.total)}`;
       setEtapa("ep2", "", "2. Processando forma de pagamento");
       setEtapa("ep3", "", "3. Enviando notificação ao telefone do vendedor");
       setEtapa("ep4", "", "4. Arquivando pedido e emitindo recibo");
+      atualizarProgresso(18, "Conferindo pedido...", "Validando sacola, quantidades e total");
 
       const total = totalSacolaValor();
       const codigo = "PED-" + Math.floor(100000 + Math.random() * 900000);
@@ -1693,18 +1732,23 @@ Valor final: ${moeda(pedido.total)}`;
       await esperar(550);
       setEtapa("ep1", "ok", "1. Itens conferidos e armazenados");
       setEtapa("ep2", "ativa", "2. Processando forma de pagamento");
+      atualizarProgresso(45, metodoSelecionado === "Pix" ? "Gerando QR Code Pix..." : "Autorizando pagamento...", "Estruturando cobrança e dados da transação");
 
       await esperar(650);
       setEtapa("ep2", "ok", "2. Pagamento preparado");
       setEtapa("ep3", "ativa", "3. Enviando notificação ao telefone do vendedor");
+      atualizarProgresso(75, "Notificando o vendedor...", `Enviando resumo do pedido para ${pedido.vendedorTel}`);
 
       await esperar(550);
       setEtapa("ep3", "ok", "3. Vendedor notificado");
       setEtapa("ep4", "ativa", "4. Arquivando pedido e emitindo recibo");
+      atualizarProgresso(95, "Finalizando registro...", "Salvando no arquivo e gerando comprovante");
 
       await esperar(400);
       setEtapa("ep4", "ok", "4. Concluído");
+      atualizarProgresso(100, "Tudo pronto!", "Operação concluída com sucesso");
 
+      await esperar(220);
       boxProc.classList.remove("ativo");
       btn.disabled = false;
       selecionarMetodo(metodoSelecionado);
