@@ -28,7 +28,8 @@ let ultimoPedidoGerado = null;
 let configLoja = {
   nomeSite: "Produtos Vargem do Itacolomi",
   descSite: "Escolha seus produtos, acompanhe o envio e confirme o recebimento direto por aqui.",
-  senhaAdmin: "1234"
+  senhaAdmin: "1234",
+  capaUrl: ""
 };
 
 let configPixAtual = {
@@ -136,6 +137,27 @@ function aplicarConfiguracoesNaTela() {
     document.getElementById("conf-nome-site").value = configLoja.nomeSite;
     document.getElementById("conf-desc-site").value = configLoja.descSite;
   }
+
+  // Aplica foto de capa no Login e na Vitrine
+  const temCapa = configLoja.capaUrl && configLoja.capaUrl.trim() !== "";
+  const vitrineWrap = document.getElementById("vitrine-capa-wrapper");
+  const vitrineImg = document.getElementById("vitrine-capa-img");
+  const loginWrap = document.getElementById("login-capa-wrapper");
+  const loginImg = document.getElementById("login-capa-img");
+
+  if (temCapa) {
+    if (vitrineWrap && vitrineImg) {
+      vitrineImg.src = configLoja.capaUrl;
+      vitrineWrap.style.display = "block";
+    }
+    if (loginWrap && loginImg) {
+      loginImg.src = configLoja.capaUrl;
+      loginWrap.style.display = "block";
+    }
+  } else {
+    if (vitrineWrap) vitrineWrap.style.display = "none";
+    if (loginWrap) loginWrap.style.display = "none";
+  }
 }
 
 // =========================================================================
@@ -144,6 +166,7 @@ function aplicarConfiguracoesNaTela() {
 window.addEventListener("DOMContentLoaded", () => {
   iniciarListenersFirebase();
   configurarEventosEditorFoto();
+  configurarEventosEditorCapa();
 
   const sessaoSalva = localStorage.getItem("vdi_usuario_logado");
   if (sessaoSalva) {
@@ -238,11 +261,23 @@ function sairDaConta() {
 }
 
 // =========================================================================
-// 4. NAVEGAÇÃO ENTRE ABAS (COMPRADOR E VENDEDOR)
+// 4. NAVEGAÇÃO DESLIZANTE ENTRE ABAS (COMPRADOR E VENDEDOR)
 // =========================================================================
+function reiniciarAnimacaoDeslizante(el) {
+  if (!el) return;
+  el.classList.remove("animar-aba");
+  void el.offsetWidth; // Reinicia a animação CSS suavemente
+  el.classList.add("animar-aba");
+}
+
 function mudarAbaComprador(aba) {
-  document.getElementById("sub-comprador-vitrine").style.display = aba === "vitrine" ? "block" : "none";
-  document.getElementById("sub-comprador-pedidos").style.display = aba === "pedidos" ? "block" : "none";
+  const vitrineEl = document.getElementById("sub-comprador-vitrine");
+  const pedidosEl = document.getElementById("sub-comprador-pedidos");
+
+  vitrineEl.style.display = aba === "vitrine" ? "block" : "none";
+  pedidosEl.style.display = aba === "pedidos" ? "block" : "none";
+
+  reiniciarAnimacaoDeslizante(aba === "vitrine" ? vitrineEl : pedidosEl);
 
   document.getElementById("tab-comp-vitrine").classList.toggle("ativa", aba === "vitrine");
   document.getElementById("tab-comp-pedidos").classList.toggle("ativa", aba === "pedidos");
@@ -251,8 +286,11 @@ function mudarAbaComprador(aba) {
 function mudarAbaVendedor(aba) {
   const abas = ["pedidos", "produtos", "avaliacoes", "config"];
   abas.forEach(item => {
-    document.getElementById(`sub-vendedor-${item}`).style.display = item === aba ? "block" : "none";
-    document.getElementById(`tab-vend-${item}`).classList.toggle("ativa", item === aba);
+    const el = document.getElementById(`sub-vendedor-${item}`);
+    const ativa = item === aba;
+    el.style.display = ativa ? "block" : "none";
+    if (ativa) reiniciarAnimacaoDeslizante(el);
+    document.getElementById(`tab-vend-${item}`).classList.toggle("ativa", ativa);
   });
 }
 
@@ -716,7 +754,7 @@ function renderizarPedidosVendedor() {
   filtrados.forEach(p => {
     const itensHtml = (p.itens || []).map(i => `${i.quantidade}x ${i.nome}`).join("<br>");
     const card = document.createElement("div");
-    card.className = "card-bloco";
+    card.className = "card-bloco animar-aba";
     card.style.marginBottom = "10px";
     card.innerHTML = `
       <div style="display:flex; justify-content:space-between;">
@@ -810,7 +848,8 @@ function salvarConfiguracoes() {
   const atualizacao = {
     nomeSite: nomeSite || configLoja.nomeSite,
     descSite: descSite || configLoja.descSite,
-    senhaAdmin: novaSenha || configLoja.senhaAdmin
+    senhaAdmin: novaSenha || configLoja.senhaAdmin,
+    capaUrl: configLoja.capaUrl || ""
   };
 
   db.ref("configuracoes/loja").set(atualizacao)
@@ -835,7 +874,209 @@ function salvarConfiguracoesNuvem() {
 }
 
 // =========================================================================
-// 10. EDITOR 1:1 PADRÃO COM MÁSCARA SEMITRANSPARENTE E TRAVA POR CLIQUE
+// 10. EDITOR DE FOTO DE CAPA (CANVA 10:3 COM MÁSCARA TRANSPARENTE)
+// =========================================================================
+let capaImg = null;
+let capaZoom = 1;
+let capaOffsetX = 0;
+let capaOffsetY = 0;
+let arrastandoCapa = false;
+let inicioCapaX = 0;
+let inicioCapaY = 0;
+
+// Canvas 340x140 | Moldura útil panorâmica 300x90 (proporção 10:3, igual a 1200x360 no Canva)
+const CAPA_CANVAS_W = 340;
+const CAPA_CANVAS_H = 140;
+const CAPA_MOLDURA_W = 300;
+const CAPA_MOLDURA_H = 90;
+const CAPA_MARGEM_X = (CAPA_CANVAS_W - CAPA_MOLDURA_W) / 2;
+const CAPA_MARGEM_Y = (CAPA_CANVAS_H - CAPA_MOLDURA_H) / 2;
+
+function configurarEventosEditorCapa() {
+  const dropzone = document.getElementById("dropzone-capa");
+  const canvas = document.getElementById("canvas-editor-capa");
+
+  if (dropzone) {
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.style.background = "#e0efe0";
+    });
+    dropzone.addEventListener("dragleave", () => {
+      dropzone.style.background = "#f4f8f4";
+    });
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.style.background = "#f4f8f4";
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        carregarCapaNoEditor(e.dataTransfer.files[0]);
+      }
+    });
+  }
+
+  if (canvas) {
+    canvas.addEventListener("mousedown", (e) => {
+      if (e.button !== 0 || !capaImg) return;
+      arrastandoCapa = true;
+      inicioCapaX = e.clientX - capaOffsetX;
+      inicioCapaY = e.clientY - capaOffsetY;
+      canvas.style.cursor = "grabbing";
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!arrastandoCapa || !capaImg) return;
+      capaOffsetX = e.clientX - inicioCapaX;
+      capaOffsetY = e.clientY - inicioCapaY;
+      desenharEditorCapa();
+    });
+
+    window.addEventListener("mouseup", () => {
+      arrastandoCapa = false;
+      canvas.style.cursor = "grab";
+    });
+
+    canvas.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 1 && capaImg) {
+        arrastandoCapa = true;
+        inicioCapaX = e.touches[0].clientX - capaOffsetX;
+        inicioCapaY = e.touches[0].clientY - capaOffsetY;
+      }
+    }, { passive: false });
+
+    canvas.addEventListener("touchmove", (e) => {
+      if (arrastandoCapa && e.touches.length === 1) {
+        e.preventDefault();
+        capaOffsetX = e.touches[0].clientX - inicioCapaX;
+        capaOffsetY = e.touches[0].clientY - inicioCapaY;
+        desenharEditorCapa();
+      }
+    }, { passive: false });
+
+    canvas.addEventListener("touchend", () => {
+      arrastandoCapa = false;
+    });
+  }
+}
+
+function carregarCapaNoEditor(arquivo) {
+  if (!arquivo || !arquivo.type.startsWith("image/")) {
+    alert("Selecione uma imagem válida (PNG ou JPG exportada do Canva).");
+    return;
+  }
+
+  const leitor = new FileReader();
+  leitor.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      capaImg = img;
+      document.getElementById("instrucao-upload-capa").style.display = "none";
+      document.getElementById("editor-capa-wrapper").style.display = "flex";
+      document.getElementById("conf-capa-url").value = "";
+
+      const escala = Math.max(CAPA_MOLDURA_W / img.width, CAPA_MOLDURA_H / img.height);
+      capaZoom = escala;
+
+      const slider = document.getElementById("slider-zoom-capa");
+      slider.min = (capaZoom * 0.4).toFixed(2);
+      slider.max = (capaZoom * 3).toFixed(2);
+      slider.value = capaZoom;
+
+      capaOffsetX = (CAPA_CANVAS_W - img.width * capaZoom) / 2;
+      capaOffsetY = (CAPA_CANVAS_H - img.height * capaZoom) / 2;
+      desenharEditorCapa();
+    };
+    img.src = e.target.result;
+  };
+  leitor.readAsDataURL(arquivo);
+}
+
+function ajustarZoomCapa(novoZoom) {
+  if (!capaImg) return;
+  const zoomAnterior = capaZoom;
+  capaZoom = parseFloat(novoZoom);
+
+  const centroX = CAPA_CANVAS_W / 2;
+  const centroY = CAPA_CANVAS_H / 2;
+  capaOffsetX = centroX - ((centroX - capaOffsetX) / zoomAnterior) * capaZoom;
+  capaOffsetY = centroY - ((centroY - capaOffsetY) / zoomAnterior) * capaZoom;
+  desenharEditorCapa();
+}
+
+function desenharEditorCapa() {
+  const canvas = document.getElementById("canvas-editor-capa");
+  if (!canvas || !capaImg) return;
+
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#1a1a1a";
+  ctx.fillRect(0, 0, CAPA_CANVAS_W, CAPA_CANVAS_H);
+
+  ctx.drawImage(capaImg, capaOffsetX, capaOffsetY, capaImg.width * capaZoom, capaImg.height * capaZoom);
+
+  // Máscara transparente ao redor da moldura panorâmica
+  ctx.fillStyle = "rgba(0, 0, 0, 0.58)";
+  ctx.fillRect(0, 0, CAPA_CANVAS_W, CAPA_MARGEM_Y);
+  ctx.fillRect(0, CAPA_MARGEM_Y + CAPA_MOLDURA_H, CAPA_CANVAS_W, CAPA_MARGEM_Y);
+  ctx.fillRect(0, CAPA_MARGEM_Y, CAPA_MARGEM_X, CAPA_MOLDURA_H);
+  ctx.fillRect(CAPA_MARGEM_X + CAPA_MOLDURA_W, CAPA_MARGEM_Y, CAPA_MARGEM_X, CAPA_MOLDURA_H);
+
+  ctx.strokeStyle = "#4caf50";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(CAPA_MARGEM_X, CAPA_MARGEM_Y, CAPA_MOLDURA_W, CAPA_MOLDURA_H);
+}
+
+function exportarCapaRecortada() {
+  if (!capaImg) return null;
+  const outW = 1000;
+  const outH = 300;
+  const fator = outW / CAPA_MOLDURA_W;
+
+  const canvasFinal = document.createElement("canvas");
+  canvasFinal.width = outW;
+  canvasFinal.height = outH;
+
+  const ctx = canvasFinal.getContext("2d");
+  ctx.fillStyle = "#2e4d30";
+  ctx.fillRect(0, 0, outW, outH);
+
+  ctx.drawImage(
+    capaImg,
+    (capaOffsetX - CAPA_MARGEM_X) * fator,
+    (capaOffsetY - CAPA_MARGEM_Y) * fator,
+    capaImg.width * capaZoom * fator,
+    capaImg.height * capaZoom * fator
+  );
+
+  return canvasFinal.toDataURL("image/jpeg", 0.82);
+}
+
+function salvarCapaLoja() {
+  const capaRecortada = exportarCapaRecortada();
+  const linkUrl = document.getElementById("conf-capa-url").value.trim();
+  const capaFinal = capaRecortada || linkUrl;
+
+  if (!capaFinal) {
+    alert("Escolha uma imagem do Canva ou cole um link antes de salvar.");
+    return;
+  }
+
+  db.ref("configuracoes/loja/capaUrl").set(capaFinal)
+    .then(() => {
+      alert("Foto de capa salva e publicada na loja!");
+    })
+    .catch(err => alert("Erro ao salvar capa: " + err.message));
+}
+
+function removerCapaLoja() {
+  if (confirm("Remover a foto de capa atual?")) {
+    capaImg = null;
+    document.getElementById("conf-capa-url").value = "";
+    document.getElementById("instrucao-upload-capa").style.display = "block";
+    document.getElementById("editor-capa-wrapper").style.display = "none";
+    db.ref("configuracoes/loja/capaUrl").set("");
+  }
+}
+
+// =========================================================================
+// 11. EDITOR DE PRODUTO 1:1 COM MÁSCARA SEMITRANSPARENTE E TRAVA POR CLIQUE
 // =========================================================================
 let editorImg = null;
 let editorZoom = 1;
