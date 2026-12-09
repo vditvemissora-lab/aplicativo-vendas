@@ -3,211 +3,319 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Checkout Pix & Recibo Profissional</title>
+  <title>VDI SHOP — Loja Completa com Pix, Recibo e Alerta ao Vendedor</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #0b1220;
+      --bg: #090d16;
+      --surface: #111827;
+      --card: #182234;
+      --card-2: #0d1422;
       --text: #f8fafc;
       --muted: #94a3b8;
       --primary: #10b981;
       --primary-hover: #059669;
       --accent: #38bdf8;
-      --border: rgba(148, 163, 184, 0.18);
-      --danger: #ef4444;
+      --border: rgba(148, 163, 184, 0.16);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
 
     body {
-      background: linear-gradient(135deg, #0b1120, #111827);
+      background: linear-gradient(160deg, #070b14, #0f172a 55%, #111827);
       color: var(--text);
       min-height: 100vh;
-      padding: 24px 16px;
     }
 
-    .container {
-      max-width: 960px;
+    /* Topo / Navegação */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+      background: rgba(9, 13, 22, 0.88);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-wrap {
+      max-width: 1200px;
       margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 20px;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
 
-    @media (max-width: 820px) {
-      .container { grid-template-columns: 1fr; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #0284c7);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #041019;
+      font-size: 0.95rem;
     }
+    .brand-name { font-weight: 800; font-size: 1.1rem; letter-spacing: 0.02em; }
+    .brand-sub { font-size: 0.76rem; color: var(--muted); }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .search-input {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      min-width: 210px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    .cart-pill {
+      background: var(--primary);
+      color: #042013;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    /* Hero / Banner */
+    .hero {
+      max-width: 1200px;
+      margin: 22px auto 0;
+      padding: 0 20px;
+    }
+
+    .hero-card {
+      background: linear-gradient(120deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.1));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .hero h1 { font-size: 1.45rem; margin-bottom: 6px; }
+    .hero p { color: var(--muted); font-size: 0.92rem; max-width: 680px; }
+
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-btn.active { background: var(--accent); color: #06131f; border-color: transparent; }
+
+    /* Layout principal: Catálogo + Carrinho/Checkout */
+    .main-grid {
+      max-width: 1200px;
+      margin: 22px auto 40px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 940px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .section-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 14px; }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .prod-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .prod-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .prod-title { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+    .prod-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.4; }
+    .prod-origin { font-size: 0.76rem; color: #cbd5e1; margin-top: 8px; }
+    .prod-price { font-size: 1.15rem; font-weight: 800; color: #34d399; }
+
+    .btn {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.18s ease, opacity 0.18s ease;
+    }
+
+    .btn-primary { background: var(--primary); color: #042214; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); color: #fff; }
+    .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover:not(:disabled) { background: #1e293b; }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
 
     .panel {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 22px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      padding: 20px;
+      margin-bottom: 18px;
     }
 
-    h1 { font-size: 1.35rem; margin-bottom: 6px; }
-    h2 { font-size: 1.05rem; margin-bottom: 14px; color: #e2e8f0; }
-    .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; }
-
-    .item-row {
+    .cart-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 0;
+      gap: 10px;
+      padding: 10px 0;
       border-bottom: 1px solid var(--border);
-      gap: 12px;
     }
 
-    .item-title { font-weight: 600; font-size: 0.95rem; }
-    .item-meta { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
-    .item-price { font-weight: 700; color: #34d399; white-space: nowrap; }
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
 
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 14px;
+      gap: 10px;
+      margin-top: 12px;
     }
-
     .full { grid-column: 1 / -1; }
 
-    label {
-      display: block;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
-
+    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
     input, select {
       width: 100%;
       background: var(--card-2);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.92rem;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 0.88rem;
       outline: none;
     }
-
     input:focus, select:focus { border-color: var(--accent); }
 
     .total-box {
-      margin-top: 16px;
-      padding: 14px;
-      border-radius: 12px;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 11px;
       background: var(--card-2);
       border: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
+    .total-val { font-size: 1.25rem; font-weight: 800; color: #34d399; }
 
-    .total-val { font-size: 1.35rem; font-weight: 800; color: #34d399; }
-
-    .btn {
-      width: 100%;
-      margin-top: 16px;
-      padding: 13px 16px;
-      border: none;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 0.98rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      transition: transform 0.12s ease, background 0.2s ease, opacity 0.2s ease;
-    }
-
-    .btn-primary { background: var(--primary); color: #052e16; }
-    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); color: #fff; }
-    .btn-secondary { background: #1e293b; color: var(--text); border: 1px solid var(--border); margin-top: 10px; }
-    .btn-secondary:hover:not(:disabled) { background: #334155; }
-    .btn:disabled { opacity: 0.7; cursor: not-allowed; }
-
-    /* Spinner profissional */
+    /* Spinner & Processamento */
     .spinner {
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
       border: 2.5px solid rgba(255, 255, 255, 0.25);
       border-top-color: currentColor;
       border-radius: 50%;
       animation: spin 0.75s linear infinite;
     }
-
-    .spinner-lg {
-      width: 34px;
-      height: 34px;
-      border-width: 3.5px;
-      color: var(--accent);
-    }
-
+    .spinner-lg { width: 32px; height: 32px; border-width: 3.5px; color: var(--accent); }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Overlay / Card de processamento */
     .processing-box {
       display: none;
+      margin-top: 14px;
       background: var(--card-2);
       border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 14px;
-      padding: 18px;
-      margin-top: 16px;
+      border-radius: 12px;
+      padding: 16px;
     }
-
     .processing-box.active { display: block; animation: fadeIn 0.25s ease; }
-
-    .proc-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .steps { list-style: none; display: grid; gap: 8px; font-size: 0.88rem; }
-    .step { display: flex; align-items: center; gap: 8px; color: var(--muted); }
-    .step.active { color: var(--accent); font-weight: 600; }
+    .proc-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .steps { list-style: none; display: grid; gap: 7px; font-size: 0.85rem; }
+    .step { color: var(--muted); }
+    .step.active { color: var(--accent); font-weight: 700; }
     .step.done { color: #34d399; }
 
-    /* Caixa Pix */
+    /* QR Code Pix */
     .pix-box {
       display: none;
+      margin-top: 14px;
       background: var(--card-2);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      border-radius: 14px;
-      padding: 18px;
-      margin-top: 16px;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      border-radius: 12px;
+      padding: 16px;
       text-align: center;
     }
-
     .pix-box.active { display: block; animation: fadeIn 0.25s ease; }
 
-    .qr-placeholder {
-      width: 164px;
-      height: 164px;
+    .qr-box {
+      width: 204px;
+      height: 204px;
       margin: 12px auto;
-      background: #fff;
-      color: #0f172a;
+      background: #ffffff;
       border-radius: 12px;
+      padding: 12px;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
-      font-size: 0.8rem;
-      padding: 10px;
-      border: 4px solid #10b981;
+      border: 3px solid #10b981;
     }
+    #qrcodeRender img, #qrcodeRender canvas { display: block; margin: 0 auto; }
 
     .pix-code {
-      background: #0f172a;
+      background: #090e1a;
       border: 1px dashed var(--border);
-      padding: 10px;
+      padding: 9px;
       border-radius: 8px;
       font-family: monospace;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       word-break: break-all;
       color: #cbd5e1;
       margin: 10px 0;
@@ -216,46 +324,36 @@
     /* Recibo */
     .receipt-box {
       display: none;
+      margin-top: 14px;
       background: #f8fafc;
       color: #0f172a;
-      border-radius: 14px;
-      padding: 20px;
-      margin-top: 16px;
+      border-radius: 12px;
+      padding: 18px;
     }
-
     .receipt-box.active { display: block; animation: fadeIn 0.3s ease; }
-    .receipt-top { display: flex; justify-content: space-between; border-bottom: 1px dashed #cbd5e1; padding-bottom: 10px; margin-bottom: 12px; }
-    .receipt-line { display: flex; justify-content: space-between; font-size: 0.88rem; margin: 6px 0; }
-    .receipt-total { display: flex; justify-content: space-between; font-size: 1.05rem; font-weight: 800; border-top: 2px solid #0f172a; padding-top: 10px; margin-top: 10px; }
+    .rec-top { display: flex; justify-content: space-between; border-bottom: 1px dashed #cbd5e1; padding-bottom: 10px; margin-bottom: 10px; }
+    .rec-line { display: flex; justify-content: space-between; font-size: 0.85rem; margin: 5px 0; gap: 8px; }
+    .rec-total { display: flex; justify-content: space-between; font-size: 1rem; font-weight: 800; border-top: 2px solid #0f172a; padding-top: 8px; margin-top: 8px; }
 
-    /* Simulador de notificação no telefone do vendedor */
-    .phone-alert {
-      margin-top: 16px;
+    /* Alerta no telefone do vendedor */
+    .alert-box {
       background: #090d16;
       border: 1px solid rgba(56, 189, 248, 0.3);
-      border-radius: 14px;
+      border-radius: 12px;
       padding: 14px;
     }
-
-    .phone-badge {
+    .alert-badge {
       display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 700;
+      font-size: 0.7rem;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
       padding: 3px 8px;
       border-radius: 999px;
-      background: rgba(56, 189, 248, 0.15);
+      background: rgba(56, 189, 248, 0.16);
       color: var(--accent);
       margin-bottom: 8px;
     }
-
-    .alert-msg {
-      font-size: 0.85rem;
-      color: #e2e8f0;
-      white-space: pre-line;
-      line-height: 1.45;
-    }
+    .alert-text { font-size: 0.83rem; color: #e2e8f0; white-space: pre-line; line-height: 1.45; }
 
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
@@ -264,320 +362,425 @@
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- Coluna esquerda: Resumo & Checkout -->
-    <div class="panel">
-      <h1>Finalizar Compra</h1>
-      <p class="sub">Pagamento Pix direto na plataforma, recibo automático e alerta instantâneo para o vendedor.</p>
-
-      <div id="cartItems"></div>
-
-      <div class="form-grid">
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">
+        <div class="brand-logo">VDI</div>
         <div>
-          <label for="buyerName">Seu nome</label>
-          <input id="buyerName" type="text" value="Carlos Eduardo" />
-        </div>
-        <div>
-          <label for="buyerPhone">WhatsApp / Telefone do cliente</label>
-          <input id="buyerPhone" type="text" value="(31) 99999-1111" />
-        </div>
-        <div>
-          <label for="sellerName">Vendedor / Loja</label>
-          <input id="sellerName" type="text" value="VDI SHOP - Produtos Artesanais" />
-        </div>
-        <div>
-          <label for="sellerOrigin">Origem / Localidade do vendedor</label>
-          <input id="sellerOrigin" type="text" value="Vargem do Itacolomi, Mariana - MG" />
-        </div>
-        <div class="full">
-          <label for="sellerAlertPhone">Telefone do vendedor (para notificação)</label>
-          <input id="sellerAlertPhone" type="text" value="(31) 98888-2222" />
-        </div>
-        <div class="full">
-          <label for="paymentMethod">Forma de pagamento</label>
-          <select id="paymentMethod">
-            <option value="PIX" selected>Pix (QR Code instantâneo na tela)</option>
-          </select>
+          <div class="brand-name">VDI SHOP</div>
+          <div class="brand-sub">Vitrine • Pix na Tela • Recibo • Alerta ao Vendedor</div>
         </div>
       </div>
 
-      <div class="total-box">
-        <span>Valor final</span>
-        <span class="total-val" id="totalDisplay">R$ 0,00</span>
-      </div>
-
-      <button id="btnStartPix" class="btn btn-primary" onclick="startPixFlow()">
-        <span id="btnStartText">Gerar Pix e Pagar na Plataforma</span>
-      </button>
-
-      <!-- Estado de carregamento profissional -->
-      <div id="processingBox" class="processing-box">
-        <div class="proc-header">
-          <div class="spinner spinner-lg"></div>
-          <div>
-            <div id="procTitle" style="font-weight: 700;">Processando cobrança Pix...</div>
-            <div id="procSub" style="font-size: 0.82rem; color: var(--muted);">Aguarde alguns segundos, não feche a página.</div>
-          </div>
-        </div>
-        <ul class="steps">
-          <li id="step1" class="step">○ 1. Registrando pedido na plataforma</li>
-          <li id="step2" class="step">○ 2. Gerando QR Code e chave Pix copia-e-cola</li>
-          <li id="step3" class="step">○ 3. Enviando notificação para o celular do vendedor</li>
-          <li id="step4" class="step">○ 4. Preparando emissão do recibo</li>
-        </ul>
-      </div>
-
-      <!-- Área do Pix na própria tela -->
-      <div id="pixBox" class="pix-box">
-        <div style="font-weight: 700; color: #34d399; font-size: 1rem;">Pix Gerado com Sucesso!</div>
-        <div style="font-size: 0.84rem; color: var(--muted); margin-top: 4px;">
-          Escaneie o QR Code ou copie o código abaixo para pagar sem sair do site.
-        </div>
-
-        <div class="qr-placeholder">
-          <span>QR CODE PIX</span>
-          <span id="qrOrderId" style="font-size: 0.72rem; color: #059669; margin-top: 6px;">#PED-0000</span>
-        </div>
-
-        <div id="pixCopiaCola" class="pix-code"></div>
-
-        <button class="btn btn-secondary" onclick="copyPixCode()">Copiar Código Pix</button>
-        <button id="btnConfirmPaid" class="btn btn-primary" onclick="confirmPaymentAndIssueReceipt()">
-          <span id="btnConfirmText">Confirmar Pagamento e Emitir Recibo</span>
-        </button>
-      </div>
-
-      <!-- Recibo final -->
-      <div id="receiptBox" class="receipt-box">
-        <div class="receipt-top">
-          <div>
-            <div style="font-weight: 800; font-size: 1.05rem;">RECIBO DE COMPRA</div>
-            <div id="recOrderCode" style="font-size: 0.78rem; color: #475569;"></div>
-          </div>
-          <div style="text-align: right;">
-            <span style="background: #dcfce7; color: #166534; font-weight: 700; font-size: 0.75rem; padding: 3px 8px; border-radius: 999px;">
-              PAGO VIA PIX
-            </span>
-            <div id="recDate" style="font-size: 0.75rem; color: #475569; margin-top: 4px;"></div>
-          </div>
-        </div>
-
-        <div class="receipt-line"><span><strong>Comprador:</strong></span><span id="recBuyer"></span></div>
-        <div class="receipt-line"><span><strong>Vendedor:</strong></span><span id="recSeller"></span></div>
-        <div class="receipt-line"><span><strong>Origem:</strong></span><span id="recOrigin"></span></div>
-
-        <hr style="margin: 10px 0; border: none; border-top: 1px solid #e2e8f0;" />
-        <div style="font-weight: 700; font-size: 0.88rem; margin-bottom: 6px;">Itens comprados:</div>
-        <div id="recItems"></div>
-
-        <div class="receipt-total">
-          <span>VALOR FINAL</span>
-          <span id="recTotal"></span>
-        </div>
-
-        <button class="btn btn-secondary" style="background: #0f172a; color: #fff;" onclick="window.print()">
-          Imprimir / Salvar Recibo
+      <div class="nav-actions">
+        <input id="searchInput" class="search-input" type="text" placeholder="Buscar produto..." oninput="renderProducts()" />
+        <button class="cart-pill" onclick="document.getElementById('checkoutPanel').scrollIntoView({ behavior: 'smooth' })">
+          Carrinho (<span id="cartCount">0</span>)
         </button>
       </div>
     </div>
+  </header>
 
-    <!-- Coluna direita: Monitor de Notificação no Celular do Vendedor -->
-    <div class="panel">
-      <h2>Notificação no Celular do Vendedor</h2>
-      <p class="sub">
-        Toda vez que o pedido é criado ou pago, o sistema dispara o alerta para o telefone do vendedor.
-      </p>
+  <section class="hero">
+    <div class="hero-card">
+      <div>
+        <h1>Produtos Direto da Origem</h1>
+        <p>Adicione itens ao carrinho, gere o QR Code Pix na própria tela, emita o recibo completo e dispare a notificação para o celular do vendedor.</p>
+      </div>
+      <div class="filters" id="categoryFilters"></div>
+    </div>
+  </section>
 
-      <div class="phone-alert">
-        <span class="phone-badge" id="alertStatusBadge">Aguardando pedido</span>
-        <div id="sellerAlertPreview" class="alert-msg">
-Nenhuma venda disparada ainda. Clique em "Gerar Pix e Pagar na Plataforma" para testar o envio da notificação para o celular do vendedor.
+  <main class="main-grid">
+    <!-- Vitrine Completa -->
+    <section>
+      <div class="section-title">Catálogo de Produtos</div>
+      <div id="productsGrid" class="products-grid"></div>
+    </section>
+
+    <!-- Carrinho, Checkout Pix, Recibo e Notificação -->
+    <aside id="checkoutPanel">
+      <div class="panel">
+        <div class="section-title">Seu Carrinho & Checkout</div>
+        <div id="cartList"></div>
+
+        <div class="form-grid">
+          <div>
+            <label for="buyerName">Nome do comprador</label>
+            <input id="buyerName" type="text" value="Lucas Almeida" />
+          </div>
+          <div>
+            <label for="buyerPhone">Telefone do comprador</label>
+            <input id="buyerPhone" type="text" value="(31) 99876-5432" />
+          </div>
+          <div>
+            <label for="sellerName">Vendedor</label>
+            <input id="sellerName" type="text" value="VDI SHOP - Vargem do Itacolomi" />
+          </div>
+          <div>
+            <label for="sellerOrigin">Origem do vendedor</label>
+            <input id="sellerOrigin" type="text" value="Vargem do Itacolomi, Mariana - MG" />
+          </div>
+          <div class="full">
+            <label for="sellerPhone">Telefone do vendedor (recebe notificação)</label>
+            <input id="sellerPhone" type="text" value="(31) 98765-4321" />
+          </div>
+          <div class="full">
+            <label for="paymentMethod">Forma de pagamento</label>
+            <select id="paymentMethod">
+              <option value="PIX" selected>Pix (QR Code na tela + Recibo)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="total-box">
+          <span>Valor final</span>
+          <span class="total-val" id="cartTotal">R$ 0,00</span>
+        </div>
+
+        <button id="btnStartPix" class="btn btn-primary" onclick="startPixCheckout()">
+          <span id="btnStartText">Gerar Pix e Pagar na Plataforma</span>
+        </button>
+
+        <!-- Carregamento profissional em etapas -->
+        <div id="processingBox" class="processing-box">
+          <div class="proc-head">
+            <div class="spinner spinner-lg"></div>
+            <div>
+              <div id="procTitle" style="font-weight: 800; font-size: 0.95rem;">Processando pedido...</div>
+              <div style="font-size: 0.78rem; color: var(--muted);">Gerando QR Code e notificando o vendedor</div>
+            </div>
+          </div>
+          <ul class="steps">
+            <li id="st1" class="step">○ 1. Registrando pedido e itens</li>
+            <li id="st2" class="step">○ 2. Gerando QR Code Pix na tela</li>
+            <li id="st3" class="step">○ 3. Enviando alerta para o celular do vendedor</li>
+            <li id="st4" class="step">○ 4. Liberando pagamento e recibo</li>
+          </ul>
+        </div>
+
+        <!-- QR Code Pix Real -->
+        <div id="pixBox" class="pix-box">
+          <div style="font-weight: 800; color: #34d399;">Pague com Pix sem sair do site</div>
+          <div style="font-size: 0.8rem; color: var(--muted); margin-top: 3px;">
+            Pedido <strong id="pixCodeLabel">#PED-000000</strong>
+          </div>
+
+          <div class="qr-box">
+            <div id="qrcodeRender"></div>
+          </div>
+
+          <div id="pixEmvText" class="pix-code"></div>
+          <button class="btn btn-secondary" onclick="copyPix()">Copiar Pix Copia e Cola</button>
+          <button id="btnConfirmPay" class="btn btn-primary" onclick="confirmPayment()">
+            <span id="btnConfirmText">Confirmar Pagamento e Gerar Recibo</span>
+          </button>
+        </div>
+
+        <!-- Recibo Completo -->
+        <div id="receiptBox" class="receipt-box">
+          <div class="rec-top">
+            <div>
+              <div style="font-weight: 900; font-size: 1rem;">RECIBO OFICIAL DO PEDIDO</div>
+              <div id="recCode" style="font-size: 0.76rem; color: #475569;"></div>
+            </div>
+            <div style="text-align: right;">
+              <span style="background: #dcfce7; color: #166534; font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 999px;">
+                CONFIRMADO
+              </span>
+              <div id="recDate" style="font-size: 0.72rem; color: #475569; margin-top: 3px;"></div>
+            </div>
+          </div>
+
+          <div class="rec-line"><span><strong>Comprador:</strong></span><span id="recBuyer"></span></div>
+          <div class="rec-line"><span><strong>Vendedor:</strong></span><span id="recSeller"></span></div>
+          <div class="rec-line"><span><strong>Origem:</strong></span><span id="recOrigin"></span></div>
+
+          <hr style="margin: 8px 0; border: none; border-top: 1px solid #e2e8f0;" />
+          <div style="font-weight: 800; font-size: 0.84rem; margin-bottom: 4px;">Itens:</div>
+          <div id="recItems"></div>
+
+          <div class="rec-total">
+            <span>VALOR FINAL</span>
+            <span id="recTotal"></span>
+          </div>
+
+          <button class="btn btn-secondary" style="background: #0f172a; color: #fff; margin-top: 12px;" onclick="window.print()">
+            Imprimir / Salvar Recibo
+          </button>
         </div>
       </div>
 
-      <div style="margin-top: 18px; font-size: 0.82rem; color: var(--muted); line-height: 1.5;">
-        <strong>Como conectar ao celular real do vendedor:</strong><br/>
-        Na função <code>notifySellerPhone(payload)</code> dentro do script, basta enviar um <code>fetch()</code> para o seu webhook/backend (ex.: bot do Telegram, Evolution API / WhatsApp Cloud API ou serviço de push/SMS) usando a chave de API no servidor.
+      <!-- Notificação no telefone do vendedor -->
+      <div class="panel">
+        <div class="section-title">Alerta no Telefone do Vendedor</div>
+        <div class="alert-box">
+          <span class="alert-badge" id="alertBadge">Aguardando venda</span>
+          <div id="alertContent" class="alert-text">Nenhuma notificação enviada ainda. Adicione um produto e clique em "Gerar Pix e Pagar na Plataforma".</div>
+        </div>
       </div>
-    </div>
-  </div>
+    </aside>
+  </main>
 
   <script>
-    const cart = [
-      { name: "Queijo Minas Artesanal (500g)", qty: 2, price: 38.00 },
-      { name: "Mel Silvestre Puro (450g)", qty: 1, price: 34.00 }
+    const products = [
+      { id: 1, name: "Queijo Minas Artesanal (500g)", category: "Laticínios", price: 38.00, origin: "Vargem do Itacolomi, Mariana - MG", desc: "Queijo curado artesanalmente na fazenda, sabor marcante e textura firme." },
+      { id: 2, name: "Mel Silvestre Puro (450g)", category: "Apiário", price: 34.00, origin: "Vargem do Itacolomi, Mariana - MG", desc: "Mel natural colhido em área de mata nativa, sem aditivos." },
+      { id: 3, name: "Cachaça de Alambique (700ml)", category: "Engenho", price: 46.00, origin: "Vargem do Itacolomi, Mariana - MG", desc: "Destilada em alambique de cobre com fermentação natural." },
+      { id: 4, name: "Ovos Caipiras (Dúzia)", category: "Granja", price: 18.00, origin: "Vargem do Itacolomi, Mariana - MG", desc: "Ovos frescos de galinhas criadas soltas com alimentação natural." }
     ];
 
+    let selectedCategory = "Todos";
+    let cart = [
+      { ...products[0], qty: 1 }
+    ];
     let currentOrder = null;
 
-    const formatBRL = (v) =>
-      v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const brl = (val) => val.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    function renderFilters() {
+      const cats = ["Todos", ...new Set(products.map((p) => p.category))];
+      const el = document.getElementById("categoryFilters");
+      el.innerHTML = cats.map((c) => `
+        <button class="filter-btn ${selectedCategory === c ? "active" : ""}" onclick="setCategory('${c}')">${c}</button>
+      `).join("");
+    }
+
+    function setCategory(cat) {
+      selectedCategory = cat;
+      renderFilters();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const list = products.filter((p) => {
+        const matchCat = selectedCategory === "Todos" || p.category === selectedCategory;
+        const matchText = !q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      document.getElementById("productsGrid").innerHTML = list.map((p) => `
+        <div class="prod-card">
+          <div>
+            <span class="prod-tag">${p.category}</span>
+            <div class="prod-title">${p.name}</div>
+            <div class="prod-desc">${p.desc}</div>
+            <div class="prod-origin">📍 ${p.origin}</div>
+          </div>
+          <div>
+            <div class="prod-price" style="margin-bottom: 10px;">${brl(p.price)}</div>
+            <button class="btn btn-primary" onclick="addToCart(${p.id})">Adicionar ao Carrinho</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function addToCart(id) {
+      const prod = products.find((p) => p.id === id);
+      if (!prod) return;
+      const existing = cart.find((item) => item.id === id);
+      if (existing) existing.qty += 1;
+      else cart.push({ ...prod, qty: 1 });
+      renderCart();
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find((i) => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter((i) => i.id !== id);
+      renderCart();
+    }
+
+    function getCartTotal() {
+      return cart.reduce((acc, i) => acc + i.price * i.qty, 0);
+    }
 
     function renderCart() {
-      const container = document.getElementById("cartItems");
-      let total = 0;
+      const totalQty = cart.reduce((acc, i) => acc + i.qty, 0);
+      document.getElementById("cartCount").textContent = totalQty;
 
-      container.innerHTML = cart.map((item) => {
-        const subtotal = item.qty * item.price;
-        total += subtotal;
-        return `
-          <div class="item-row">
+      const listEl = document.getElementById("cartList");
+      if (!cart.length) {
+        listEl.innerHTML = `<div style="color: var(--muted); font-size: 0.85rem; padding: 10px 0;">Seu carrinho está vazio. Adicione um produto ao lado.</div>`;
+      } else {
+        listEl.innerHTML = cart.map((item) => `
+          <div class="cart-item">
             <div>
-              <div class="item-title">${item.name}</div>
-              <div class="item-meta">Qtd: ${item.qty} × ${formatBRL(item.price)}</div>
+              <div style="font-weight: 700; font-size: 0.88rem;">${item.name}</div>
+              <div style="font-size: 0.78rem; color: #34d399;">${brl(item.price * item.qty)}</div>
             </div>
-            <div class="item-price">${formatBRL(subtotal)}</div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
+              <span style="font-size: 0.85rem; font-weight: 700; min-width: 18px; text-align: center;">${item.qty}</span>
+              <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+            </div>
           </div>
-        `;
-      }).join("");
+        `).join("");
+      }
 
-      document.getElementById("totalDisplay").textContent = formatBRL(total);
-      return total;
+      document.getElementById("cartTotal").textContent = brl(getCartTotal());
     }
 
-    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-    function setStepState(id, state, label) {
+    function setStep(id, status, text) {
       const el = document.getElementById(id);
-      el.className = `step ${state}`;
-      const icon = state === "done" ? "✓" : state === "active" ? "↻" : "○";
-      el.textContent = `${icon} ${label}`;
+      el.className = `step ${status}`;
+      const sym = status === "done" ? "✓" : status === "active" ? "↻" : "○";
+      el.textContent = `${sym} ${text}`;
     }
 
-    async function notifySellerPhone(order, stageLabel) {
-      const itemsText = order.items
-        .map((i) => `• ${i.qty}x ${i.name} (${formatBRL(i.qty * i.price)})`)
-        .join("\n");
+    function drawRealQR(payload) {
+      const box = document.getElementById("qrcodeRender");
+      box.innerHTML = "";
+      if (typeof QRCode !== "undefined") {
+        new QRCode(box, {
+          text: payload,
+          width: 174,
+          height: 174,
+          colorDark: "#090d16",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } else {
+        box.innerHTML = `<span style="color:#090d16;font-size:0.75rem;text-align:center;">Biblioteca QRCode não carregou (verifique a internet).</span>`;
+      }
+    }
 
-      const message =
-`📲 NOVO ALERTA (${stageLabel})
-Telefone vendedor: ${order.sellerAlertPhone}
+    async function sendSellerAlert(order, statusLabel) {
+      const itemsSummary = order.items.map((i) => `• ${i.qty}x ${i.name} (${brl(i.qty * i.price)})`).join("\n");
+      const msg =
+`🔔 NOTIFICAÇÃO NO CELULAR (${statusLabel})
+Celular vendedor: ${order.sellerPhone}
 Pedido: ${order.code}
-Vendedor: ${order.seller} (${order.origin})
+Vendedor: ${order.seller}
+Origem: ${order.origin}
 Cliente: ${order.buyer} (${order.buyerPhone})
 Itens:
-${itemsText}
-Valor final: ${formatBRL(order.total)}
-Pagamento: ${order.paymentMethod}`;
+${itemsSummary}
+Valor final: ${brl(order.total)}
+Pagamento: Pix`;
 
-      document.getElementById("alertStatusBadge").textContent = stageLabel;
-      document.getElementById("sellerAlertPreview").textContent = message;
+      document.getElementById("alertBadge").textContent = statusLabel;
+      document.getElementById("alertContent").textContent = msg;
 
-      // Exemplo real de integração via webhook/API do seu backend:
-      /*
-      await fetch("https://seu-backend.com/api/notificar-vendedor", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone: order.sellerAlertPhone, message, order })
-      });
-      */
+      // Para enviar de verdade para o celular do vendedor via API/Webhook:
+      // await fetch("https://SEU-ENDPOINT-AQUI", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone: order.sellerPhone, msg, order }) });
     }
 
-    async function startPixFlow() {
-      const total = renderCart();
+    async function startPixCheckout() {
+      if (!cart.length) {
+        alert("Adicione pelo menos 1 item ao carrinho antes de gerar o Pix.");
+        return;
+      }
+
+      const total = getCartTotal();
       const btn = document.getElementById("btnStartPix");
       const btnText = document.getElementById("btnStartText");
       const procBox = document.getElementById("processingBox");
       const pixBox = document.getElementById("pixBox");
-      const receiptBox = document.getElementById("receiptBox");
+      const recBox = document.getElementById("receiptBox");
 
       pixBox.classList.remove("active");
-      receiptBox.classList.remove("active");
+      recBox.classList.remove("active");
       procBox.classList.add("active");
 
       btn.disabled = true;
-      btnText.innerHTML = `<span class="spinner"></span><span>Processando Pix...</span>`;
+      btnText.innerHTML = `<span class="spinner"></span><span>Processando...</span>`;
 
-      setStepState("step1", "active", "1. Registrando pedido na plataforma");
-      setStepState("step2", "", "2. Gerando QR Code e chave Pix copia-e-cola");
-      setStepState("step3", "", "3. Enviando notificação para o celular do vendedor");
-      setStepState("step4", "", "4. Preparando emissão do recibo");
+      setStep("st1", "active", "1. Registrando pedido e itens");
+      setStep("st2", "", "2. Gerando QR Code Pix na tela");
+      setStep("st3", "", "3. Enviando alerta para o celular do vendedor");
+      setStep("st4", "", "4. Liberando pagamento e recibo");
 
       const code = "PED-" + Math.floor(100000 + Math.random() * 900000);
       currentOrder = {
         code,
         buyer: document.getElementById("buyerName").value.trim() || "Cliente",
         buyerPhone: document.getElementById("buyerPhone").value.trim() || "-",
-        seller: document.getElementById("sellerName").value.trim() || "Loja",
-        origin: document.getElementById("sellerOrigin").value.trim() || "Brasil",
-        sellerAlertPhone: document.getElementById("sellerAlertPhone").value.trim() || "-",
-        paymentMethod: "Pix",
-        items: [...cart],
+        seller: document.getElementById("sellerName").value.trim() || "Vendedor",
+        origin: document.getElementById("sellerOrigin").value.trim() || "Minas Gerais",
+        sellerPhone: document.getElementById("sellerPhone").value.trim() || "-",
+        items: cart.map((i) => ({ ...i })),
         total,
         createdAt: new Date().toLocaleString("pt-BR")
       };
 
-      await sleep(750);
-      setStepState("step1", "done", "1. Pedido registrado na plataforma");
-      setStepState("step2", "active", "2. Gerando QR Code e chave Pix copia-e-cola");
+      await sleep(650);
+      setStep("st1", "done", "1. Pedido registrado e itens conferidos");
+      setStep("st2", "active", "2. Gerando QR Code Pix na tela");
       document.getElementById("procTitle").textContent = "Gerando QR Code Pix...";
 
-      await sleep(800);
-      setStepState("step2", "done", "2. QR Code e chave Pix gerados");
-      setStepState("step3", "active", "3. Enviando notificação para o celular do vendedor");
+      await sleep(700);
+      setStep("st2", "done", "2. QR Code Pix desenhado na tela");
+      setStep("st3", "active", "3. Enviando alerta para o celular do vendedor");
       document.getElementById("procTitle").textContent = "Notificando o celular do vendedor...";
 
-      await notifySellerPhone(currentOrder, "PEDIDO AGUARDANDO PIX");
+      await sendSellerAlert(currentOrder, "AGUARDANDO PIX");
 
-      await sleep(750);
-      setStepState("step3", "done", "3. Notificação enviada ao celular do vendedor");
-      setStepState("step4", "active", "4. Exibindo área de pagamento Pix");
-      document.getElementById("procTitle").textContent = "Tudo pronto para pagamento!";
+      await sleep(650);
+      setStep("st3", "done", "3. Alerta enviado para o celular do vendedor");
+      setStep("st4", "active", "4. Liberando pagamento e recibo");
+      document.getElementById("procTitle").textContent = "Pix pronto para pagamento!";
 
-      await sleep(450);
-      setStepState("step4", "done", "4. Área de pagamento Pix liberada");
+      await sleep(350);
+      setStep("st4", "done", "4. Área Pix pronta");
 
       procBox.classList.remove("active");
       btn.disabled = false;
       btnText.textContent = "Gerar Novo Pix";
 
-      document.getElementById("qrOrderId").textContent = "#" + currentOrder.code;
-      document.getElementById("pixCopiaCola").textContent =
-        `00020126580014BR.GOV.BCB.PIX0136${currentOrder.code}@checkout.local5204000053039865802BR5915${currentOrder.seller.slice(0, 15).toUpperCase()}6009MARIANA62070503***6304ABCD`;
+      const emv = `00020126580014BR.GOV.BCB.PIX0136${currentOrder.code}@vdishaashop.local520400005303986540${total.toFixed(2).length}${total.toFixed(2)}5802BR5915${currentOrder.seller.slice(0, 15).toUpperCase()}6007MARIANA62070503***6304ABCD`;
+
+      document.getElementById("pixCodeLabel").textContent = "#" + currentOrder.code;
+      document.getElementById("pixEmvText").textContent = emv;
+      drawRealQR(emv);
       pixBox.classList.add("active");
     }
 
-    function copyPixCode() {
-      const codeText = document.getElementById("pixCopiaCola").textContent;
-      navigator.clipboard?.writeText(codeText);
-      alert("Código Pix copia-e-cola copiado!");
+    function copyPix() {
+      const txt = document.getElementById("pixEmvText").textContent;
+      navigator.clipboard?.writeText(txt);
+      alert("Código Pix copiado!");
     }
 
-    async function confirmPaymentAndIssueReceipt() {
+    async function confirmPayment() {
       if (!currentOrder) return;
-      const confirmBtn = document.getElementById("btnConfirmPaid");
-      const confirmText = document.getElementById("btnConfirmText");
+      const btn = document.getElementById("btnConfirmPay");
+      const txt = document.getElementById("btnConfirmText");
 
-      confirmBtn.disabled = true;
-      confirmText.innerHTML = `<span class="spinner"></span><span>Validando pagamento e emitindo recibo...</span>`;
+      btn.disabled = true;
+      txt.innerHTML = `<span class="spinner"></span><span>Emitindo recibo...</span>`;
 
-      await sleep(900);
+      await sleep(750);
       currentOrder.paidAt = new Date().toLocaleString("pt-BR");
-      await notifySellerPhone(currentOrder, "PAGAMENTO CONFIRMADO");
+      await sendSellerAlert(currentOrder, "PAGO VIA PIX");
 
-      document.getElementById("recOrderCode").textContent = "Código: " + currentOrder.code;
+      document.getElementById("recCode").textContent = "Pedido: " + currentOrder.code;
       document.getElementById("recDate").textContent = currentOrder.paidAt;
       document.getElementById("recBuyer").textContent = currentOrder.buyer;
       document.getElementById("recSeller").textContent = currentOrder.seller;
       document.getElementById("recOrigin").textContent = currentOrder.origin;
 
-      document.getElementById("recItems").innerHTML = currentOrder.items
-        .map((item) => `
-          <div class="receipt-line">
-            <span>${item.qty}x ${item.name}</span>
-            <span><strong>${formatBRL(item.qty * item.price)}</strong></span>
-          </div>
-        `).join("");
+      document.getElementById("recItems").innerHTML = currentOrder.items.map((i) => `
+        <div class="rec-line">
+          <span>${i.qty}x ${i.name}</span>
+          <strong>${brl(i.qty * i.price)}</strong>
+        </div>
+      `).join("");
 
-      document.getElementById("recTotal").textContent = formatBRL(currentOrder.total);
+      document.getElementById("recTotal").textContent = brl(currentOrder.total);
 
       document.getElementById("pixBox").classList.remove("active");
       document.getElementById("receiptBox").classList.add("active");
 
-      confirmBtn.disabled = false;
-      confirmText.textContent = "Confirmar Pagamento e Emitir Recibo";
+      btn.disabled = false;
+      txt.textContent = "Confirmar Pagamento e Gerar Recibo";
     }
 
+    renderFilters();
+    renderProducts();
     renderCart();
   </script>
 </body>
