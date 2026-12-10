@@ -65,6 +65,14 @@
     .input:focus { border-color: var(--accent); }
     label.field-label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
 
+    .check-row {
+      display: flex; align-items: center; gap: 8px; margin-top: 10px;
+      font-size: 0.78rem; font-weight: 600; color: var(--text); cursor: pointer; user-select: none;
+    }
+    .check-row input[type="checkbox"] {
+      width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer;
+    }
+
     .cpf-status { margin-top: 5px; font-size: 0.74rem; font-weight: 700; }
     .cpf-ok { color: var(--green); }
     .cpf-err { color: var(--danger); }
@@ -90,24 +98,28 @@
 
     #telaLogin {
       position: fixed; inset: 0; z-index: 100; background: rgba(28, 16, 14, 0.78);
-      display: grid; place-items: center; padding: 18px;
+      display: grid; place-items: center; padding: 18px; overflow-y: auto;
     }
     .login-box {
-      width: 100%; max-width: 430px; background: var(--card); color: var(--text); border-radius: 22px;
-      padding: 28px; box-shadow: 0 24px 60px rgba(0,0,0,0.28); border: 1px solid var(--border);
+      width: 100%; max-width: 450px; background: var(--card); color: var(--text); border-radius: 22px;
+      padding: 26px; box-shadow: 0 24px 60px rgba(0,0,0,0.28); border: 1px solid var(--border);
     }
     .login-tabs {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--soft);
-      padding: 5px; border-radius: 12px; margin: 16px 0;
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; background: var(--soft);
+      padding: 5px; border-radius: 12px; margin: 14px 0;
     }
     .login-tab {
-      border: none; background: transparent; padding: 8px; border-radius: 8px;
-      font-weight: 700; font-size: 0.83rem; cursor: pointer; color: var(--muted);
+      border: none; background: transparent; padding: 8px 6px; border-radius: 8px;
+      font-weight: 700; font-size: 0.78rem; cursor: pointer; color: var(--muted);
     }
     .login-tab.active { background: #fff; color: #1f1918; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
     .cep-status {
       font-size: 0.76rem; padding: 8px 10px; border-radius: 9px; margin-top: 8px;
       background: var(--soft); color: var(--text);
+    }
+    .saved-card {
+      background: var(--soft); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-bottom: 12px; font-size: 0.82rem;
     }
 
     header {
@@ -301,17 +313,57 @@
 </head>
 <body>
 
+  <!-- TELA DE ACESSO / LOGIN / CADASTRO -->
   <div id="telaLogin">
     <div class="login-box">
-      <h2 style="font-size: 1.7rem; color: var(--primary);" id="loginTituloLoja">Produtos Vargem do Itacolomi</h2>
-      <p style="font-size: 0.82rem; color: var(--muted);">Escolha como deseja acessar a plataforma:</p>
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+        <div>
+          <h2 style="font-size: 1.65rem; color: var(--primary);" id="loginTituloLoja">Produtos Vargem do Itacolomi</h2>
+          <p style="font-size: 0.82rem; color: var(--muted);">Entre direto com seu cadastro salvo ou faça um novo:</p>
+        </div>
+        <button type="button" id="btnFecharLogin" class="btn btn-soft hidden" style="padding: 5px 10px;" onclick="fecharTelaLogin()">✕</button>
+      </div>
 
       <div class="login-tabs">
-        <button type="button" id="tabComprador" class="login-tab active" onclick="mudarTipoLogin('comprador')">Sou Comprador</button>
+        <button type="button" id="tabEntrar" class="login-tab active" onclick="mudarTipoLogin('entrar')">Já tenho Cadastro</button>
+        <button type="button" id="tabComprador" class="login-tab" onclick="mudarTipoLogin('comprador')">Novo Cadastro</button>
         <button type="button" id="tabAdmin" class="login-tab" onclick="mudarTipoLogin('admin')">Administrador</button>
       </div>
 
-      <div id="formLoginComprador">
+      <!-- ABA 1: ENTRAR COM CADASTRO EXISTENTE -->
+      <div id="formLoginEntrar">
+        <div id="blocoContaSalva" class="saved-card hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <strong id="savedNomeTxt">Cliente Salvo</strong>
+              <div id="savedInfoTxt" style="font-size:0.75rem; color:var(--muted);">CEP • Telefone</div>
+            </div>
+            <button type="button" class="btn btn-green" style="padding:7px 12px;" onclick="entrarDiretoComSalvo()">Entrar Direto</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 10px;">
+          <label class="field-label">Telefone / WhatsApp ou Nome cadastrado</label>
+          <input id="buscaLoginInput" class="input" type="text" placeholder="Ex.: (31) 99999-0000 ou João" onkeydown="if(event.key==='Enter') entrarComCadastroExistente()" />
+        </div>
+
+        <label class="check-row">
+          <input type="checkbox" id="chkLembrarEntrar" checked />
+          <span>Manter meu login salvo para entrar direto nas próximas vezes</span>
+        </label>
+
+        <button type="button" class="btn btn-primary" style="width: 100%; margin-top: 12px;" onclick="entrarComCadastroExistente()">
+          Entrar na Loja
+        </button>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top: 10px; font-size:0.76rem;">
+          <a href="javascript:void(0)" style="color: var(--accent); font-weight: 700;" onclick="mudarTipoLogin('comprador')">Ainda não tem cadastro? Cadastrar agora</a>
+          <a href="javascript:void(0)" id="linkSairConta" class="hidden" style="color: var(--danger); font-weight: 700;" onclick="sairDaConta()">Sair da conta</a>
+        </div>
+      </div>
+
+      <!-- ABA 2: NOVO CADASTRO DE COMPRADOR -->
+      <div id="formLoginComprador" class="hidden">
         <div style="margin-bottom: 10px;">
           <label class="field-label">Seu Nome</label>
           <input id="loginNome" class="input" type="text" placeholder="Ex.: João Silva" />
@@ -325,19 +377,30 @@
           <input id="loginCep" class="input" type="text" maxlength="9" placeholder="Ex.: 35420-000" oninput="verificarCepDigitado(this.value)" />
         </div>
         <div id="cepFeedback" class="cep-status">Informe seu CEP para calcular a tabela de preços da sua região.</div>
-        <button type="button" class="btn btn-primary" style="width: 100%; margin-top: 14px;" onclick="entrarComoComprador()">Entrar na Loja</button>
+
+        <label class="check-row">
+          <input type="checkbox" id="chkSalvarCadastro" checked />
+          <span>Salvar meu cadastro e login para entrar direto da próxima vez</span>
+        </label>
+
+        <button type="button" class="btn btn-primary" style="width: 100%; margin-top: 14px;" onclick="entrarComoComprador()">Salvar Cadastro e Entrar</button>
       </div>
 
+      <!-- ABA 3: ADMINISTRADOR -->
       <div id="formLoginAdmin" class="hidden">
         <div style="margin-bottom: 10px;">
           <label class="field-label">Usuário Administrador</label>
           <input id="adminUserLogin" class="input" type="text" value="admin" />
         </div>
-        <div style="margin-bottom: 12px;">
+        <div style="margin-bottom: 8px;">
           <label class="field-label">Senha / PIN de Administrador</label>
           <input id="adminPassLogin" class="input" type="password" placeholder="Padrão: 1234" onkeydown="if(event.key==='Enter') entrarComoAdmin()" />
         </div>
-        <button type="button" class="btn btn-accent" style="width: 100%;" onclick="entrarComoAdmin()">Acessar Painel do Vendedor</button>
+        <label class="check-row">
+          <input type="checkbox" id="chkLembrarAdmin" checked />
+          <span>Salvar login de Administrador neste aparelho</span>
+        </label>
+        <button type="button" class="btn btn-accent" style="width: 100%; margin-top: 12px;" onclick="entrarComoAdmin()">Acessar Painel do Vendedor</button>
       </div>
     </div>
   </div>
@@ -456,6 +519,7 @@
     </div>
   </footer>
 
+  <!-- MODAL CARRINHO & PAGAMENTO -->
   <div id="modalPagamento" class="modal-bg hidden" onclick="if(event.target.id==='modalPagamento') fecharModal('modalPagamento')">
     <div class="drawer" onclick="event.stopPropagation()">
       <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -537,6 +601,7 @@
     </div>
   </div>
 
+  <!-- MODAL PAINEL DO VENDEDOR (ADMIN) -->
   <div id="modalVendedor" class="modal-bg hidden" onclick="if(event.target.id==='modalVendedor') solicitarSaidaEdicao()">
     <div class="drawer" onclick="event.stopPropagation()">
       <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -811,17 +876,21 @@
       telefoneVendedor: "(31) 98247-7418"
     };
 
+    const USUARIO_PADRAO = { tipo: "comprador", nome: "Visitante", tel: "", cep: "35420-000", uf: "MG", endereco: "Mariana - MG", cadastrado: false };
+
     let config = DB.get("loja_cfg_v14", { ...CONFIG_PADRAO });
     let categorias = DB.get("loja_cats_v14", [...CATEGORIAS_PADRAO]);
     let produtos = DB.get("loja_prods_v14", []);
-    let usuario = DB.get("loja_user_v14", { tipo: "comprador", nome: "Visitante", tel: "", cep: "35420-000", uf: "MG", endereco: "Mariana - MG" });
+    let usuario = DB.get("loja_user_v14", { ...USUARIO_PADRAO });
+    let clientesSalvos = DB.get("loja_clientes_v14", []);
+    let sessaoAtiva = DB.get("loja_sessao_v14", null);
     let carrinho = DB.get("loja_cart_v14", []);
     let pedidos = DB.get("loja_orders_v14", []);
     let compraDiretaItem = null;
     let categoriaAtiva = "Todas";
     let formaPagamento = "Pix";
     let pausarAutoSlide = false;
-    let adminLogado = false;
+    let adminLogado = Boolean(sessaoAtiva && sessaoAtiva.tipo === "admin" && sessaoAtiva.autoEntrar);
     let salvandoLocal = false;
     let sugestaoManualUsuario = false;
 
@@ -837,6 +906,246 @@
         || !document.getElementById("modalPagamento").classList.contains("hidden")
         || !document.getElementById("modalConfirmarSaida").classList.contains("hidden")
         || !document.getElementById("telaLogin").classList.contains("hidden");
+    }
+
+    /* ================= LOGIN SALVO & ENTRADA DIRETA ================= */
+    function normalizarTextoBusca(str) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    }
+
+    function apenasNumeros(str) {
+      return String(str || "").replace(/\D/g, "");
+    }
+
+    function salvarClienteNoBanco(clienteObj) {
+      const chaveCliente = apenasNumeros(clienteObj.tel) || normalizarTextoBusca(clienteObj.nome).replace(/\s+/g, "_");
+      if (!chaveCliente) return;
+
+      const idx = clientesSalvos.findIndex(c =>
+        (apenasNumeros(c.tel) && apenasNumeros(c.tel) === apenasNumeros(clienteObj.tel)) ||
+        normalizarTextoBusca(c.nome) === normalizarTextoBusca(clienteObj.nome)
+      );
+
+      const registro = { ...clienteObj, cadastrado: true, atualizadoEm: Date.now() };
+      if (idx >= 0) clientesSalvos[idx] = registro;
+      else clientesSalvos.push(registro);
+
+      DB.set("loja_clientes_v14", clientesSalvos);
+      if (rtdb) {
+        rtdb.ref("clientes/" + chaveCliente).set(registro).catch(() => {});
+      }
+    }
+
+    function atualizarCartaoContaSalva() {
+      const bloco = document.getElementById("blocoContaSalva");
+      const linkSair = document.getElementById("linkSairConta");
+      const btnFechar = document.getElementById("btnFecharLogin");
+
+      if (usuario && usuario.cadastrado && usuario.nome !== "Visitante") {
+        bloco.classList.remove("hidden");
+        linkSair.classList.remove("hidden");
+        btnFechar.classList.remove("hidden");
+        document.getElementById("savedNomeTxt").textContent = usuario.nome;
+        document.getElementById("savedInfoTxt").textContent = `CEP ${usuario.cep} (${usuario.uf})${usuario.tel ? " • " + usuario.tel : ""}`;
+      } else if (adminLogado) {
+        bloco.classList.remove("hidden");
+        linkSair.classList.remove("hidden");
+        btnFechar.classList.remove("hidden");
+        document.getElementById("savedNomeTxt").textContent = `Administrador (${config.adminUser})`;
+        document.getElementById("savedInfoTxt").textContent = "Sessão de administrador salva neste aparelho";
+      } else {
+        bloco.classList.add("hidden");
+        linkSair.classList.add("hidden");
+        btnFechar.classList.add("hidden");
+      }
+    }
+
+    function inicializarAcessoAutomatico() {
+      atualizarCartaoContaSalva();
+      if (sessaoAtiva && sessaoAtiva.autoEntrar) {
+        if (sessaoAtiva.tipo === "admin") {
+          adminLogado = true;
+          document.getElementById("telaLogin").classList.add("hidden");
+          return;
+        }
+        if (sessaoAtiva.tipo === "comprador" && usuario && usuario.cadastrado) {
+          document.getElementById("telaLogin").classList.add("hidden");
+          return;
+        }
+      }
+      mudarTipoLogin(usuario && usuario.cadastrado ? "entrar" : "comprador");
+    }
+
+    function fecharTelaLogin() {
+      document.getElementById("telaLogin").classList.add("hidden");
+    }
+
+    function entrarDiretoComSalvo() {
+      if (adminLogado) {
+        document.getElementById("telaLogin").classList.add("hidden");
+        abrirPainelVendedor();
+        return;
+      }
+      if (usuario && usuario.cadastrado) {
+        const manter = document.getElementById("chkLembrarEntrar").checked;
+        sessaoAtiva = { tipo: "comprador", autoEntrar: manter };
+        DB.set("loja_sessao_v14", sessaoAtiva);
+        document.getElementById("telaLogin").classList.add("hidden");
+        atualizarInterfaceUsuario();
+        renderizarVitrine();
+        toast(`Bem-vindo de volta, ${usuario.nome}!`);
+      }
+    }
+
+    async function entrarComCadastroExistente() {
+      const termo = document.getElementById("buscaLoginInput").value.trim();
+      if (!termo) {
+        if ((usuario && usuario.cadastrado) || adminLogado) {
+          entrarDiretoComSalvo();
+          return;
+        }
+        toast("Digite seu telefone ou nome cadastrado.");
+        return;
+      }
+
+      const termoNorm = normalizarTextoBusca(termo);
+      const termoNums = apenasNumeros(termo);
+
+      let encontrado = clientesSalvos.find(c =>
+        (termoNums && apenasNumeros(c.tel) === termoNums) ||
+        normalizarTextoBusca(c.nome) === termoNorm
+      );
+
+      if (!encontrado && rtdb) {
+        try {
+          const snap = await rtdb.ref("clientes").once("value");
+          const val = snap.val();
+          if (val) {
+            const listaRemota = Object.values(val).filter(Boolean);
+            encontrado = listaRemota.find(c =>
+              (termoNums && apenasNumeros(c.tel) === termoNums) ||
+              normalizarTextoBusca(c.nome) === termoNorm
+            );
+          }
+        } catch (e) {}
+      }
+
+      if (!encontrado) {
+        toast("Cadastro não encontrado. Confira os dados ou clique em 'Novo Cadastro'.");
+        return;
+      }
+
+      const manter = document.getElementById("chkLembrarEntrar").checked;
+      usuario = { ...encontrado, tipo: "comprador", cadastrado: true };
+      DB.set("loja_user_v14", usuario);
+      sessaoAtiva = { tipo: "comprador", autoEntrar: manter };
+      DB.set("loja_sessao_v14", sessaoAtiva);
+
+      atualizarCartaoContaSalva();
+      document.getElementById("telaLogin").classList.add("hidden");
+      atualizarInterfaceUsuario();
+      renderizarVitrine();
+      toast(`Bem-vindo de volta, ${usuario.nome}!`);
+    }
+
+    function sairDaConta() {
+      adminLogado = false;
+      sessaoAtiva = null;
+      usuario = { ...USUARIO_PADRAO };
+      DB.set("loja_sessao_v14", null);
+      DB.set("loja_user_v14", usuario);
+      atualizarInterfaceUsuario();
+      atualizarCartaoContaSalva();
+      renderizarVitrine();
+      mudarTipoLogin("entrar");
+      toast("Você saiu da conta salva.");
+    }
+
+    function mudarTipoLogin(tipo) {
+      document.getElementById("tabEntrar").classList.toggle("active", tipo === "entrar");
+      document.getElementById("tabComprador").classList.toggle("active", tipo === "comprador");
+      document.getElementById("tabAdmin").classList.toggle("active", tipo === "admin");
+      document.getElementById("formLoginEntrar").classList.toggle("hidden", tipo !== "entrar");
+      document.getElementById("formLoginComprador").classList.toggle("hidden", tipo !== "comprador");
+      document.getElementById("formLoginAdmin").classList.toggle("hidden", tipo !== "admin");
+    }
+
+    async function consultarCepInfo(cepRaw) {
+      const cep = cepRaw.replace(/\D/g, "");
+      if (cep.length !== 8) return null;
+      const prefixo = parseInt(cep.slice(0, 2), 10);
+      let uf = (prefixo >= 30 && prefixo <= 39) ? "MG" : "OUTRO";
+      let endereco = uf === "MG" ? `CEP ${cep} - Minas Gerais (MG)` : `CEP ${cep} - Fora de MG`;
+      try {
+        const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+        const data = await res.json();
+        if (!data.erro) {
+          uf = data.uf;
+          endereco = `${data.logradouro || "Centro"}, ${data.bairro || "Bairro"} - ${data.localidade}/${data.uf} (CEP ${data.cep})`;
+        }
+      } catch (e) {}
+      return { cep, uf, endereco };
+    }
+
+    async function verificarCepDigitado(val) {
+      const fb = document.getElementById("cepFeedback");
+      const info = await consultarCepInfo(val);
+      if (!info) { fb.textContent = "Digite os 8 dígitos do CEP para identificar MG ou outros estados."; return; }
+      const tabela = info.uf === "MG" ? "Tabela Local: Minas Gerais (MG)" : `Tabela Interestadual (${info.uf})`;
+      fb.innerHTML = `<strong>${tabela}</strong><br>${info.endereco}`;
+      usuario.cep = info.cep; usuario.uf = info.uf; usuario.endereco = info.endereco;
+    }
+
+    async function entrarComoComprador() {
+      const nome = document.getElementById("loginNome").value.trim();
+      if (!nome) { toast("Digite seu nome para salvar o cadastro."); return; }
+      const tel = document.getElementById("loginTel").value.trim();
+      const info = await consultarCepInfo(document.getElementById("loginCep").value.trim());
+      if (!info) { toast("Digite um CEP válido com 8 números."); return; }
+
+      const salvarAuto = document.getElementById("chkSalvarCadastro").checked;
+      usuario = { tipo: "comprador", nome, tel, cep: info.cep, uf: info.uf, endereco: info.endereco, cadastrado: true };
+      DB.set("loja_user_v14", usuario);
+      salvarClienteNoBanco(usuario);
+
+      sessaoAtiva = { tipo: "comprador", autoEntrar: salvarAuto };
+      DB.set("loja_sessao_v14", sessaoAtiva);
+
+      atualizarCartaoContaSalva();
+      document.getElementById("telaLogin").classList.add("hidden");
+      atualizarInterfaceUsuario();
+      renderizarVitrine();
+      toast(salvarAuto
+        ? `Cadastro salvo, ${nome}! Da próxima vez você entra direto.`
+        : `Bem-vindo, ${nome}! Preços ajustados para ${info.uf}.`
+      );
+    }
+
+    function entrarComoAdmin() {
+      const u = document.getElementById("adminUserLogin").value.trim();
+      const p = document.getElementById("adminPassLogin").value.trim();
+      if (u === config.adminUser && p === config.adminPass) {
+        adminLogado = true;
+        const salvarAdmin = document.getElementById("chkLembrarAdmin").checked;
+        sessaoAtiva = { tipo: "admin", autoEntrar: salvarAdmin };
+        DB.set("loja_sessao_v14", sessaoAtiva);
+        atualizarCartaoContaSalva();
+        document.getElementById("telaLogin").classList.add("hidden");
+        abrirPainelVendedor();
+        toast(salvarAdmin ? "Login de Administrador salvo! Acesso liberado." : "Acesso administrativo liberado!");
+      } else {
+        toast("Usuário ou senha incorretos.");
+      }
+    }
+
+    function abrirContaOuAdmin() {
+      atualizarCartaoContaSalva();
+      mudarTipoLogin(usuario && usuario.cadastrado ? "entrar" : "comprador");
+      document.getElementById("telaLogin").classList.remove("hidden");
     }
 
     /* ================= COMPARTILHAR LINK ================= */
@@ -1165,67 +1474,6 @@
       });
     }
 
-    function mudarTipoLogin(tipo) {
-      document.getElementById("tabComprador").classList.toggle("active", tipo === "comprador");
-      document.getElementById("tabAdmin").classList.toggle("active", tipo === "admin");
-      document.getElementById("formLoginComprador").classList.toggle("hidden", tipo !== "comprador");
-      document.getElementById("formLoginAdmin").classList.toggle("hidden", tipo !== "admin");
-    }
-
-    async function consultarCepInfo(cepRaw) {
-      const cep = cepRaw.replace(/\D/g, "");
-      if (cep.length !== 8) return null;
-      const prefixo = parseInt(cep.slice(0, 2), 10);
-      let uf = (prefixo >= 30 && prefixo <= 39) ? "MG" : "OUTRO";
-      let endereco = uf === "MG" ? `CEP ${cep} - Minas Gerais (MG)` : `CEP ${cep} - Fora de MG`;
-      try {
-        const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
-        const data = await res.json();
-        if (!data.erro) {
-          uf = data.uf;
-          endereco = `${data.logradouro || "Centro"}, ${data.bairro || "Bairro"} - ${data.localidade}/${data.uf} (CEP ${data.cep})`;
-        }
-      } catch (e) {}
-      return { cep, uf, endereco };
-    }
-
-    async function verificarCepDigitado(val) {
-      const fb = document.getElementById("cepFeedback");
-      const info = await consultarCepInfo(val);
-      if (!info) { fb.textContent = "Digite os 8 dígitos do CEP para identificar MG ou outros estados."; return; }
-      const tabela = info.uf === "MG" ? "Tabela Local: Minas Gerais (MG)" : `Tabela Interestadual (${info.uf})`;
-      fb.innerHTML = `<strong>${tabela}</strong><br>${info.endereco}`;
-      usuario.cep = info.cep; usuario.uf = info.uf; usuario.endereco = info.endereco;
-    }
-
-    async function entrarComoComprador() {
-      const nome = document.getElementById("loginNome").value.trim() || "Cliente";
-      const tel = document.getElementById("loginTel").value.trim();
-      const info = await consultarCepInfo(document.getElementById("loginCep").value.trim());
-      if (!info) { toast("Digite um CEP válido com 8 números."); return; }
-      usuario = { tipo: "comprador", nome, tel, cep: info.cep, uf: info.uf, endereco: info.endereco };
-      DB.set("loja_user_v14", usuario);
-      document.getElementById("telaLogin").classList.add("hidden");
-      atualizarInterfaceUsuario();
-      renderizarVitrine();
-      toast(`Bem-vindo, ${nome}! Preços ajustados para ${info.uf}.`);
-    }
-
-    function entrarComoAdmin() {
-      const u = document.getElementById("adminUserLogin").value.trim();
-      const p = document.getElementById("adminPassLogin").value.trim();
-      if (u === config.adminUser && p === config.adminPass) {
-        adminLogado = true;
-        document.getElementById("telaLogin").classList.add("hidden");
-        abrirPainelVendedor();
-        toast("Acesso administrativo liberado!");
-      } else {
-        toast("Usuário ou senha incorretos.");
-      }
-    }
-
-    function abrirContaOuAdmin() { document.getElementById("telaLogin").classList.remove("hidden"); }
-
     function atualizarInterfaceUsuario() {
       const isMG = usuario.uf === "MG";
       document.getElementById("labelContaTopo").textContent = `${usuario.nome.split(" ")[0]} (${usuario.uf})`;
@@ -1480,6 +1728,7 @@
       if (!info) return;
       usuario.cep = info.cep; usuario.uf = info.uf; usuario.endereco = info.endereco;
       DB.set("loja_user_v14", usuario);
+      if (usuario.cadastrado) salvarClienteNoBanco(usuario);
       document.getElementById("pagEndereco").value = info.endereco;
       atualizarInterfaceUsuario();
       renderizarVitrine();
@@ -2044,6 +2293,7 @@ Total: ${moeda(total)}`;
     aplicarTema(config);
     atualizarInterfaceUsuario();
     renderizarVitrine();
+    inicializarAcessoAutomatico();
     iniciarListenerFirebase();
   </script>
 </body>
